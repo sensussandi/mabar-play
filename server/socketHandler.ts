@@ -157,6 +157,7 @@ export function registerSocketHandlers(
     const active: ActiveGame = {
       gameId: room.selectedGame,
       engine,
+      botDriver,
       lastTickMs: Date.now(),
       interval: setInterval(() => {
         const currentRoom = roomManager.getRoom(room.code);

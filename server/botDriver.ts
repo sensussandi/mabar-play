@@ -80,16 +80,16 @@ export class BotDriver {
         engine.releaseCharge(botId);
       }
 
-      // Edge safety
+      // Edge safety: prioritize steering back toward center before chasing opponents
       const dist = Math.hypot(bot.x, bot.y);
       if (dist > state.arenaRadius * 0.72) {
         const nx = -bot.x / dist;
         const ny = -bot.y / dist;
         engine.setInput(botId, nx, ny);
-        if (dist > state.arenaRadius * 0.85 && bot.dashCooldownLeft <= 0 && bot.exhaustedLeft <= 0) {
+        if (dist > state.arenaRadius * 0.84 && bot.dashCooldownLeft <= 0 && bot.exhaustedLeft <= 0) {
           engine.dash(botId);
-          continue;
         }
+        continue;
       }
 
       // Power-up grab
@@ -136,21 +136,21 @@ export class BotDriver {
       }
 
       if (nearestOpponent && (this.decisionCooldown.get(botId) ?? 0) <= 0) {
-        // If opponent is dashing/charging within 105 units, consider guarding
+        // If opponent is dashing/charging within 130 units, trigger Guard / Perfect Counter
         const oppDashing = nearestOpponent.dashActiveLeft > 0 || nearestOpponent.charging;
         if (
           oppDashing &&
-          minOppDist <= 105 &&
+          minOppDist <= 130 &&
           bot.exhaustedLeft <= 0 &&
           bot.stamina > 25 &&
           !bot.guarding &&
           !bot.charging
         ) {
           engine.setGuard(botId, true);
-          this.guardHoldLeft.set(botId, 0.4);
-          this.decisionCooldown.set(botId, 1.2);
+          this.guardHoldLeft.set(botId, 0.42);
+          this.decisionCooldown.set(botId, 1.1);
         } else if (
-          minOppDist <= 145 &&
+          minOppDist <= 190 &&
           bot.dashCooldownLeft <= 0 &&
           bot.exhaustedLeft <= 0 &&
           bot.stamina >= 35 &&
@@ -160,7 +160,7 @@ export class BotDriver {
           engine.startCharge(botId);
           const hold = 0.35 + Math.random() * 0.45;
           this.chargeHoldLeft.set(botId, hold);
-          this.decisionCooldown.set(botId, 0.9);
+          this.decisionCooldown.set(botId, 0.85);
         }
       }
     }

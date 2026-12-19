@@ -1,5 +1,6 @@
 import { MIN_PLAYERS } from '../../../../shared/constants';
 import type { Player, RoomState, RoundResult } from '../../../../shared/types';
+import '../../styles/sumo3d-mobile.css';
 
 interface ResultsControllerProps {
   room: RoomState;
@@ -18,9 +19,98 @@ export function ResultsController({
   onReturnToLobby,
   onBackToRemote,
 }: ResultsControllerProps) {
-  const myStanding = results?.standings.find((s) => s.playerId === me.id);
   const host = room.players.find((p) => p.isHost);
   const canPlayAgain = room.players.length >= MIN_PLAYERS;
+  const myStanding = results?.standings.find((s) => s.playerId === me.id);
+
+  const sessionRank = useMemoSessionRank(results, me.id, me.score);
+
+  if (results?.gameId === 'sumo') {
+    const hasNextRound = (results.round ?? 1) < (results.totalRounds ?? 1);
+    const primaryLabel = hasNextRound
+      ? 'Lanjut ke Ronde ' + ((results.round ?? 1) + 1)
+      : 'Main Lagi (Ronde 1)';
+
+    return (
+      <div className="sumo-results-shell">
+        <header className="sumo-topbar">
+          {onBackToRemote ? (
+            <button
+              type="button"
+              className="sumo-remote-btn"
+              onClick={onBackToRemote}
+            >
+              Remote
+            </button>
+          ) : (
+            <span />
+          )}
+          <span className="sumo-topbar-title">
+            SUMO ARENA 3D • HASIL R{results.round ?? 1}
+          </span>
+          <span className="sumo-pill sumo-pill--gold">ROOM {room.code}</span>
+        </header>
+
+        <section className="sumo-results-card">
+          <span
+            className={
+              myStanding?.rank === 1
+                ? 'sumo-rank-pill sumo-rank-pill--gold'
+                : 'sumo-rank-pill sumo-rank-pill--dark'
+            }
+          >
+            {myStanding?.rank === 1
+              ? 'JUARA #1 RONDE INI!'
+              : 'PERINGKAT #' + (myStanding?.rank ?? '-')}
+          </span>
+          <div className="sumo-score-readout">
+            +{myStanding?.pointsEarned ?? 0} pts
+          </div>
+          <p className="sumo-score-sub">
+            Total Skor Sesi: {me.score} pts (Peringkat #{sessionRank})
+          </p>
+        </section>
+
+        <section className="sumo-host-section">
+          <div className="sumo-host-label">
+            KONTROL HOST ({(host?.name ?? 'HOST').toUpperCase()})
+          </div>
+          {me.isHost ? (
+            <>
+              <button
+                type="button"
+                className="sumo-btn sumo-btn--crimson"
+                onClick={onPlayAgain}
+                disabled={!canPlayAgain}
+              >
+                {primaryLabel}
+              </button>
+              <button
+                type="button"
+                className="sumo-btn sumo-btn--dark"
+                onClick={onReturnToLobby}
+              >
+                Kembali ke Remote (Ganti Game)
+              </button>
+              {!canPlayAgain && (
+                <div className="sumo-footer-line">
+                  Butuh minimal {MIN_PLAYERS} pemain untuk melanjutkan.
+                </div>
+              )}
+            </>
+          ) : (
+            <div className="sumo-footer-line">
+              Menunggu {host?.name ?? 'Host'} (Host) memilih aksi berikutnya...
+            </div>
+          )}
+        </section>
+
+        <footer className="sumo-footer-line">
+          Semua layar otomatis mengikuti pilihan Host
+        </footer>
+      </div>
+    );
+  }
 
   return (
     <div className="play-shell" style={{ justifyContent: 'space-between' }}>
@@ -111,4 +201,18 @@ export function ResultsController({
       )}
     </div>
   );
+}
+
+function useMemoSessionRank(
+  results: RoundResult | null,
+  meId: string,
+  sessionScore: number,
+): number {
+  const standings = results?.standings ?? [];
+  let rank = 1;
+  for (const s of standings) {
+    const total = s.totalScore ?? sessionScore;
+    if (s.playerId !== meId && total > sessionScore) rank += 1;
+  }
+  return rank;
 }

@@ -5,6 +5,7 @@ import type {
   RemoteDirection,
   RoomState,
   RoundResult,
+  SumoMode,
 } from '../../../shared/types';
 import { JoinForm } from '../components/controller/JoinForm';
 import { LaunchController } from '../components/controller/LaunchController';
@@ -154,6 +155,18 @@ export function PlayPage({ onNavigate }: PlayPageProps) {
     getSocket().emit('controller:sumoInput', { dx, dy });
   }, []);
 
+  const handleSumoDash = useCallback(() => {
+    getSocket().emit('controller:sumoDash');
+  }, []);
+
+  const handleSumoSelectMode = useCallback((mode: SumoMode) => {
+    getSocket().emit('sumo:selectMode', { mode });
+  }, []);
+
+  const handleSumoStartRound = useCallback(() => {
+    getSocket().emit('sumo:startRound');
+  }, []);
+
   const handleQuizAnswer = useCallback((optionIndex: number) => {
     getSocket().emit('controller:quizAnswer', { optionIndex });
   }, []);
@@ -210,7 +223,16 @@ export function PlayPage({ onNavigate }: PlayPageProps) {
     const onBack = me.isHost ? handleReturnToLobby : undefined;
     if (gameState.gameId === 'sumo') {
       return (
-        <SumoController me={me} state={gameState} onInput={handleSumoInput} onBackToRemote={onBack} />
+        <SumoController
+          roomCode={room.code}
+          me={me}
+          state={gameState}
+          onInput={handleSumoInput}
+          onDash={handleSumoDash}
+          onSelectMode={handleSumoSelectMode}
+          onStartRound={handleSumoStartRound}
+          onBackToRemote={onBack}
+        />
       );
     }
     if (gameState.gameId === 'quiz') {

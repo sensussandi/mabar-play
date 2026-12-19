@@ -1,0 +1,291 @@
+/* FigCraft alignment overrides. Loaded after global.css. */
+
+/* ==================== SPACE BACKDROP ==================== */
+.space-backdrop {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+html,
+body,
+#root {
+  background: #06142A;
+}
+
+.landing-page,
+.catalog-page,
+.screen-shell,
+.play-shell {
+  position: relative;
+  z-index: 1;
+}
+
+/* ==================== BRAND MARK ==================== */
+.brand-mark-box {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: #A5D7E8;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.brand-mark-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #0B2447;
+}
+
+.brand-mark-box.is-compact {
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+}
+
+.brand-mark-box.is-compact .brand-mark-dot {
+  width: 10px;
+  height: 10px;
+}
+
+/* ==================== HERO CTA PILL ==================== */
+.hero-code-pill {
+  background: #19376D;
+  border: 1px solid #5B79BD;
+  border-radius: 12px;
+  padding: 6px 8px 6px 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.hero-code-pill .hero-code-label {
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: #C9D8F2;
+  white-space: nowrap;
+}
+
+.hero-code-btn {
+  padding: 8px 14px;
+  min-height: 38px;
+}
+
+@media (max-width: 480px) {
+  .hero-code-pill {
+    flex-direction: column;
+    padding: 8px 10px;
+    gap: 8px;
+    width: 100%;
+  }
+
+  .hero-code-btn {
+    width: 100%;
+  }
+}
+
+/* ==================== TV STAGE + OVERLAPPING REMOTE ==================== */
+.tv-stage-wrap {
+  position: relative;
+  max-width: 780px;
+  margin: 28px auto 52px;
+}
+
+.tv-frame {
+  background: #11274E;
+  border: 1.5px solid #5B79BD;
+  border-radius: 20px;
+  padding: 22px 24px 26px;
+  width: 100%;
+}
+
+.tv-frame-title {
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: var(--text-secondary);
+  margin: 0 0 16px;
+}
+
+.tv-grid-2x3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  padding-right: 170px;
+}
+
+.tv-tile {
+  appearance: none;
+  font-family: inherit;
+  color: var(--text-primary);
+  min-height: 64px;
+  padding: 10px 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-weight: 800;
+  font-size: 0.88rem;
+  background: var(--surface-deep);
+  border: 1.5px solid var(--border-subtle-soft);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: background-color 0.12s ease, border-color 0.12s ease, transform 0.08s ease;
+}
+
+.tv-tile.teaser {
+  opacity: 0.5;
+  cursor: default;
+  background: transparent;
+  border-style: dashed;
+  box-shadow: none;
+}
+
+.tv-tile.is-highlighted {
+  border: 2px solid #A5D7E8;
+  background: #2D4A8A;
+}
+
+.tv-tile:not(.teaser):active {
+  transform: translateY(2px);
+}
+
+.tv-status {
+  margin-top: 16px;
+  font-size: 0.84rem;
+  color: var(--text-secondary);
+}
+
+.tv-status strong {
+  color: var(--accent-sky);
+}
+
+/* Remote HP card overlapping the TV bottom-right */
+.tv-remote-float {
+  position: absolute;
+  right: 14px;
+  bottom: -26px;
+  width: 168px;
+  background: #19376D;
+  border: 1.5px solid #7B96DC;
+  border-radius: 20px;
+  padding: 14px 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.tv-remote-label {
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--text-secondary);
+}
+
+/* Mini 3x3 dpad: arrows on the four sides, OK in the center */
+.dpad-grid-mini {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  gap: 6px;
+  width: 132px;
+  height: 132px;
+  justify-items: center;
+  align-items: center;
+}
+
+.dpad-arrow {
+  appearance: none;
+  font-family: inherit;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  border: 1px solid #5B79BD;
+  background: #23407A;
+  color: #F4F8FB;
+  font-size: 0.95rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 2px 0 #0A1833;
+  transition: background-color 0.12s ease, transform 0.08s ease;
+}
+
+.dpad-arrow:hover {
+  background: #2E5196;
+}
+
+.dpad-arrow:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #0A1833;
+}
+
+.dpad-arrow[data-dir='up'] {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.dpad-arrow[data-dir='left'] {
+  grid-column: 1;
+  grid-row: 2;
+}
+
+.dpad-arrow[data-dir='right'] {
+  grid-column: 3;
+  grid-row: 2;
+}
+
+.dpad-arrow[data-dir='down'] {
+  grid-column: 2;
+  grid-row: 3;
+}
+
+/* Circular matte emerald OK button, dead center of the 3x3 */
+.dpad-ok-emerald {
+  grid-column: 2;
+  grid-row: 2;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: #22C55E;
+  color: #052012;
+  border: 1px solid #16A34A;
+  box-shadow: 0 2px 0 #14532D;
+  font-weight: 900;
+  font-size: 0.88rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.12s ease, transform 0.08s ease;
+}
+
+.dpad-ok-emerald:hover {
+  background: #34D399;
+}
+
+.dpad-ok-emerald:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #14532D;
+}
+
+@media (max-width: 720px) {
+  .tv-grid-2x3 {
+    padding-right: 0;
+  }
+
+  .tv-remote-float {
+    position: static;
+    margin: 16px auto 0;
+    width: auto;
+    max-width: 220px;
+  }
+}

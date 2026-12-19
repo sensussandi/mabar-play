@@ -12,6 +12,7 @@ import {
   ROOM_CODE_LENGTH,
   PROFILE_COLORS,
 } from '../../../../shared/constants';
+import { BrandMark } from '../BrandMark';
 
 interface JoinFormProps {
   initialRoomCode: string;
@@ -85,17 +86,7 @@ export function JoinForm({
   return (
     <div className="play-shell">
       <header className="play-topbar">
-        <button
-          type="button"
-          className="brand-row"
-          onClick={onNavigateHome}
-          style={{ fontSize: '1.05rem' }}
-        >
-          <span className="brand-badge" style={{ width: 28, height: 28, fontSize: '0.95rem' }}>
-            M
-          </span>
-          <span>MabarPlay</span>
-        </button>
+        <BrandMark compact onClick={onNavigateHome} />
         <span className="pill pill-magenta">CONTROLLER HP</span>
       </header>
 

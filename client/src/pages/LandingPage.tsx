@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { GAME_CATALOG } from '../../../shared/constants';
 import type { GameId } from '../../../shared/types';
+import { BrandMark } from '../components/BrandMark';
 
 interface LandingPageProps {
   onNavigate: (path: string) => void;
@@ -10,6 +11,12 @@ const PREVIEW_GAMES: readonly { id: GameId; label: string; short: string }[] = [
   { id: 'sumo', label: 'Sumo Arena', short: 'Sumo Arena' },
   { id: 'quiz', label: 'Kuis Kilat', short: 'Kuis Kilat' },
   { id: 'tap-race', label: 'Adu Cepat', short: 'Adu Cepat' },
+];
+
+const TEASER_GAMES: readonly { label: string; short: string }[] = [
+  { label: 'Tebak Gambar', short: 'Tebak Gambar' },
+  { label: 'Bom Waktu', short: 'Bom Waktu' },
+  { label: 'Lompat Awan', short: 'Lompat Awan' },
 ];
 
 export function LandingPage({ onNavigate }: LandingPageProps) {
@@ -36,10 +43,7 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
   return (
     <div className="landing-page">
       <header className="landing-nav">
-        <button type="button" className="brand-row" onClick={() => onNavigate('/')}>
-          <span className="brand-badge" aria-hidden="true">M</span>
-          <span>MabarPlay</span>
-        </button>
+        <BrandMark onClick={() => onNavigate('/')} />
 
         <nav className="landing-nav-links" aria-label="Navigasi utama">
           <a href="#cara-main">Cara Main</a>
@@ -62,11 +66,11 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
         </nav>
 
         <div className="landing-nav-actions">
-          <button type="button" className="btn btn-ghost" onClick={() => onNavigate('/play')}>
+          <button type="button" className="btn btn-indigo" onClick={() => onNavigate('/play')}>
             Gabung Room (HP)
           </button>
-          <button type="button" className="btn btn-indigo" onClick={() => onNavigate('/screen')}>
-            Buka Layar Utama
+          <button type="button" className="btn btn-emerald" onClick={() => onNavigate('/screen')}>
+            Mulai Main
           </button>
         </div>
       </header>
@@ -84,93 +88,59 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
               className="btn btn-emerald hero-primary-cta"
               onClick={() => onNavigate('/screen')}
             >
-              Mulai Main Sekarang
+              ▶ Mulai Main Sekarang
             </button>
-            <button
-              type="button"
-              className="btn btn-indigo hero-primary-cta"
-              onClick={() => onNavigate('/play')}
-            >
-              Masuk Pakai Kode Room →
-            </button>
+            <span className="hero-code-pill">
+              <span className="hero-code-label">Punya kode room?</span>
+              <button
+                type="button"
+                className="btn btn-indigo hero-code-btn"
+                onClick={() => onNavigate('/play')}
+              >
+                Masuk HP →
+              </button>
+            </span>
           </div>
           <p className="hero-sub-hint">
             Gratis di browser, cukup satu laptop atau TV dan HP teman di Wi-Fi yang sama.
           </p>
         </section>
 
-        {/* Interactive TV + 4-Way Remote Preview */}
-        <section className="tv-preview-section" aria-label="Simulasi interaksi Layar Utama dan Remote HP">
-          <div className="tv-preview">
-            <div className="tv-preview-main">
-              <div className="tv-preview-head">
-                <span>MABARPLAY • LAYAR UTAMA</span>
-                <span className="tv-preview-hint">Coba klik remote di samping</span>
-              </div>
-              <div className="tv-shelf">
-                {PREVIEW_GAMES.map((item, idx) => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    className={`tv-shelf-tile ${idx === previewIdx ? 'is-highlighted' : ''}`}
-                    onClick={() => setPreviewIdx(idx)}
-                  >
-                    {item.short}
-                  </button>
-                ))}
-              </div>
-              <div className="tv-preview-status">
-                Disorot: <strong>{activePreview.label}</strong> (tekan OK untuk langsung buka room)
-              </div>
+        <div className="tv-stage-wrap">
+          <div className="tv-frame">
+            <h2 className="tv-frame-title">MABARPLAY • LAYAR UTAMA (ROOM: KR7X)</h2>
+            <div className="tv-grid-2x3">
+              {PREVIEW_GAMES.map((item, idx) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  className={`tv-tile ${idx === previewIdx ? 'is-highlighted' : ''}`}
+                  onClick={() => setPreviewIdx(idx)}
+                >
+                  {item.short}
+                </button>
+              ))}
+              {TEASER_GAMES.map((item) => (
+                <div key={item.short} className="tv-tile teaser" aria-hidden="true">
+                  {item.short}
+                </div>
+              ))}
             </div>
-
-            <div className="phone-remote">
-              <div className="phone-remote-label">REMOTE 4 ARAH • HP</div>
-              <div className="dpad-grid dpad-grid-mini">
-                <button
-                  type="button"
-                  className="btn btn-indigo dpad-btn dpad-up"
-                  aria-label="Geser pilihan ke sebelumnya"
-                  onClick={() => stepPreview(-1)}
-                >
-                  ▲
-                </button>
-                <button
-                  type="button"
-                  className="btn btn-indigo dpad-btn dpad-left"
-                  aria-label="Geser pilihan ke kiri"
-                  onClick={() => stepPreview(-1)}
-                >
-                  ◄
-                </button>
-                <button
-                  type="button"
-                  className="btn btn-sky dpad-btn dpad-ok"
-                  aria-label={`Buka room ${activePreview.label}`}
-                  onClick={() => onNavigate(`/screen?game=${activePreview.id}`)}
-                >
-                  OK
-                </button>
-                <button
-                  type="button"
-                  className="btn btn-indigo dpad-btn dpad-right"
-                  aria-label="Geser pilihan ke kanan"
-                  onClick={() => stepPreview(1)}
-                >
-                  ►
-                </button>
-                <button
-                  type="button"
-                  className="btn btn-indigo dpad-btn dpad-down"
-                  aria-label="Geser pilihan ke berikutnya"
-                  onClick={() => stepPreview(1)}
-                >
-                  ▼
-                </button>
-              </div>
+            <p className="tv-status">
+              Disorot: <strong>{activePreview.label}</strong> (tekan OK untuk buka room)
+            </p>
+          </div>
+          <div className="tv-remote-float">
+            <div className="tv-remote-label">REMOTE 4 ARAH • HP</div>
+            <div className="dpad-grid-mini" role="group" aria-label="4-way remote">
+              <button type="button" className="dpad-arrow" data-dir="up" aria-label="Move selection up" onClick={() => stepPreview(-1)}>▲</button>
+              <button type="button" className="dpad-arrow" data-dir="left" aria-label="Move selection left" onClick={() => stepPreview(-1)}>◄</button>
+              <button type="button" className="dpad-ok-emerald" aria-label={`Open room ${activePreview.label}`} onClick={() => onNavigate(`/screen?game=${activePreview.id}`)}>OK</button>
+              <button type="button" className="dpad-arrow" data-dir="right" aria-label="Move selection right" onClick={() => stepPreview(1)}>►</button>
+              <button type="button" className="dpad-arrow" data-dir="down" aria-label="Move selection down" onClick={() => stepPreview(1)}>▼</button>
             </div>
           </div>
-        </section>
+        </div>
 
         <section className="cara-main-section" id="cara-main">
           <div className="cara-main-intro">
@@ -220,7 +190,7 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
                 className={`library-card ${idx === 0 ? 'library-card-featured' : ''}`}
                 onClick={() => onNavigate(`/screen?game=${game.id}`)}
               >
-                <span className="library-card-cat">{game.category ?? 'Party'} • 2–8 Pemain</span>
+                <span className="library-card-cat">{game.category ?? 'Party'} • 2-8 Pemain</span>
                 <span className="library-card-title">{game.title}</span>
                 <span className="library-card-sub">{game.tagline}</span>
               </button>

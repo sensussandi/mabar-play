@@ -3,6 +3,7 @@ import { CatalogPage } from './pages/CatalogPage';
 import { LandingPage } from './pages/LandingPage';
 import { PlayPage } from './pages/PlayPage';
 import { ScreenPage } from './pages/ScreenPage';
+import { SpaceBackdrop } from './components/SpaceBackdrop';
 
 function getCurrentRoute(): string {
   return window.location.pathname;
@@ -23,16 +24,36 @@ export function App() {
   }, []);
 
   if (pathname.startsWith('/screen')) {
-    return <ScreenPage onNavigate={navigate} />;
+    return (
+      <>
+        <SpaceBackdrop />
+        <ScreenPage onNavigate={navigate} />
+      </>
+    );
   }
 
   if (pathname.startsWith('/catalog') || pathname.startsWith('/play-catalog')) {
-    return <CatalogPage onNavigate={navigate} />;
+    return (
+      <>
+        <SpaceBackdrop />
+        <CatalogPage onNavigate={navigate} />
+      </>
+    );
   }
 
   if (pathname.startsWith('/play')) {
-    return <PlayPage onNavigate={navigate} />;
+    return (
+      <>
+        <SpaceBackdrop />
+        <PlayPage onNavigate={navigate} />
+      </>
+    );
   }
 
-  return <LandingPage onNavigate={navigate} />;
+  return (
+    <>
+      <SpaceBackdrop />
+      <LandingPage onNavigate={navigate} />
+    </>
+  );
 }

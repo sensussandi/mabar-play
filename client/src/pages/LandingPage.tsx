@@ -1,23 +1,11 @@
-import { useState, type FormEvent } from 'react';
-import { ROOM_CODE_LENGTH } from '../../../shared/constants';
+import { useState } from 'react';
 
 interface LandingPageProps {
   onNavigate: (path: string) => void;
 }
 
 export function LandingPage({ onNavigate }: LandingPageProps) {
-  const [roomCode, setRoomCode] = useState('');
   const [showHelp, setShowHelp] = useState(false);
-
-  const handleJoinSubmit = (e: FormEvent) => {
-    e.preventDefault();
-    const cleaned = roomCode.trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
-    if (cleaned) {
-      onNavigate(`/play?room=${encodeURIComponent(cleaned)}`);
-    } else {
-      onNavigate('/play');
-    }
-  };
 
   return (
     <div className="landing-page">
@@ -78,7 +66,7 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
             <button className="btn btn-indigo dpad-btn dpad-left">◀</button>
             <button className="btn btn-sky dpad-btn dpad-ok">OK</button>
             <button className="btn btn-indigo dpad-btn dpad-right">▶</button>
-            <button className="btn btn-indigo dpad-btn">▼</button>
+            <button className="btn btn-indigo dpad-btn dpad-down">▼</button>
           </div>
         </div>
       </div>
@@ -129,7 +117,7 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
 
       {showHelp && (
         <div className="help-modal-overlay" onClick={() => setShowHelp(false)}>
-          <div className="help-modal">
+          <div className="help-modal" onClick={(e) => e.stopPropagation()}>
             <h2>Bantuan MabarPlay</h2>
             <ul>
               <li><strong>Wi-Fi LAN:</strong> Pastikan semua HP dan Laptop berada di jaringan Wi-Fi yang sama untuk latensi terbaik.</li>

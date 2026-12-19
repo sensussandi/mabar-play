@@ -37,9 +37,9 @@ export function ScreenLobby(props: ScreenLobbyProps) {
         </button>
 
         <div className="stepper">
-          <div className={`stepper-step ${room.lobbyStage === 'station' ? 'is-active' : ''}`}>1. Hubungkan HP</div>
+          <div className={`stepper-step ${room.lobbyStage === 'station' ? 'is-active' : 'is-done'}`}>1. Hubungkan HP</div>
           <div className="stepper-arrow">→</div>
-          <div className={`stepper-step ${room.lobbyStage === 'crew' ? 'is-active' : ''}`}>2. Kru Masuk ({room.players.length}/8)</div>
+          <div className={`stepper-step ${room.lobbyStage === 'crew' ? 'is-active' : room.lobbyStage === 'launch' ? 'is-done' : ''}`}>2. Kru Masuk ({room.players.length}/8)</div>
           <div className="stepper-arrow">→</div>
           <div className={`stepper-step ${room.lobbyStage === 'launch' ? 'is-active' : ''}`}>3. Siap Main!</div>
         </div>
@@ -66,8 +66,11 @@ export function ScreenLobby(props: ScreenLobbyProps) {
           </div>
           <div className="scan-dock">
             <h3>Scan dari HP Kamu</h3>
-            <div className="qr-frame">{qrDataUrl && <img src={qrDataUrl} />}</div>
-            <span className="qr-caption">Scan pakai kamera HP</span>
+            <div className="qr-frame">
+              {qrDataUrl && <img src={qrDataUrl} />}
+              <span className="qr-caption">Scan pakai kamera HP</span>
+            </div>
+            <div className="scan-code-box">{room.code}</div>
             <div className="wifi-hint">Buka di browser HP: <strong>{joinUrl}</strong></div>
             <button className="btn btn-indigo" onClick={openController}>+ Buka Controller (Tab Baru)</button>
           </div>
@@ -107,7 +110,7 @@ export function ScreenLobby(props: ScreenLobbyProps) {
           <div className="mini-invite-dock">
             <h3>Undang Teman Lain</h3>
             <div className="qr-frame">{qrDataUrl && <img src={qrDataUrl} />}</div>
-            <div>{room.code}</div>
+            <div className="scan-code-box">{room.code}</div>
             <button className="btn btn-indigo" onClick={openController}>+ Buka Controller (Tab Baru)</button>
           </div>
         </section>
@@ -115,9 +118,9 @@ export function ScreenLobby(props: ScreenLobbyProps) {
 
       {room.lobbyStage === 'launch' && (
         <section className="launch-deck">
-          <span className="launch-badge">CONTROLLER HP AKTIF • SIAP MULAI</span>
           <div className="launch-deck-inner">
             <div>
+              <span className="launch-badge" style={{ alignSelf: 'flex-start', display: 'inline-flex', marginBottom: 8 }}>CONTROLLER HP AKTIF • SIAP MULAI</span>
               <h2 className="launch-game-title">{selectedGame.title}</h2>
               <p className="launch-game-desc">HP semua pemain sudah beralih ke Mode Controller {selectedGame.title}. {selectedGame.controlsHint}.</p>
               <div className="launch-player-chips">

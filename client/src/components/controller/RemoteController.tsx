@@ -67,15 +67,17 @@ export function RemoteController({
         )}
       </section>
 
-      <div className="dpad-grid" style={{ margin: '20px auto' }}>
-        <button type="button" className="btn btn-indigo dpad-btn dpad-up" onClick={() => me.isHost && onNavigate('up')} disabled={!me.isHost}>▲</button>
-        <button type="button" className="btn btn-indigo dpad-btn dpad-left" onClick={() => me.isHost && onNavigate('left')} disabled={!me.isHost}>◄</button>
-        <button type="button" className="btn btn-sky dpad-btn dpad-ok" onClick={() => me.isHost && onConfirm()} disabled={!me.isHost}>
-          <div style={{ fontSize: '0.7rem', fontWeight: 900 }}>OK</div>
-          <div style={{ fontSize: '0.55rem' }}>PILIH</div>
-        </button>
-        <button type="button" className="btn btn-indigo dpad-btn dpad-right" onClick={() => me.isHost && onNavigate('right')} disabled={!me.isHost}>►</button>
-        <button type="button" className="btn btn-indigo dpad-btn dpad-down" onClick={() => me.isHost && onNavigate('down')} disabled={!me.isHost}>▼</button>
+      <div className="dpad-housing">
+        <div className="dpad-grid">
+          <button type="button" className="btn btn-indigo dpad-btn dpad-up" onClick={() => me.isHost && onNavigate('up')} disabled={!me.isHost}>▲</button>
+          <button type="button" className="btn btn-indigo dpad-btn dpad-left" onClick={() => me.isHost && onNavigate('left')} disabled={!me.isHost}>◄</button>
+          <button type="button" className="btn btn-sky dpad-btn dpad-ok" onClick={() => me.isHost && onConfirm()} disabled={!me.isHost}>
+            <span style={{ fontSize: '0.95rem', fontWeight: 900 }}>OK</span>
+            <span style={{ fontSize: '0.58rem', fontWeight: 700 }}>PILIH</span>
+          </button>
+          <button type="button" className="btn btn-indigo dpad-btn dpad-right" onClick={() => me.isHost && onNavigate('right')} disabled={!me.isHost}>►</button>
+          <button type="button" className="btn btn-indigo dpad-btn dpad-down" onClick={() => me.isHost && onNavigate('down')} disabled={!me.isHost}>▼</button>
+        </div>
       </div>
 
       <p style={{ textAlign: 'center', fontSize: '0.82rem', color: 'var(--text-secondary)', margin: '0 10px' }}>

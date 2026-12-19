@@ -126,7 +126,7 @@ export function CatalogPage({ onNavigate }: CatalogPageProps) {
         <div className="shelf-header">
           <h2>Populer &amp; Siap Dimainkan</h2>
           <span className="shelf-hint">
-            Gunakan Remote 4 Arahan (▲▼◄►) untuk geser rak, lalu tekan OK
+            Gunakan Remote 4 Arah (▲▼◄►) untuk geser rak, lalu tekan OK
           </span>
         </div>
 
@@ -140,7 +140,7 @@ export function CatalogPage({ onNavigate }: CatalogPageProps) {
                 className={`shelf-card ${isSelected ? 'selected' : ''}`}
                 onClick={() => setSelectedGameId(game.id)}
               >
-                <div className="pill pill-sky" style={{ fontSize: '0.68rem', padding: '3px 8px' }}>
+                <div className="pill pill-sky" style={{ fontSize: '0.68rem', padding: '3px 8px', alignSelf: 'flex-start' }}>
                   2–8 PEMAIN
                 </div>
                 <div className="shelf-card-art">
@@ -155,20 +155,18 @@ export function CatalogPage({ onNavigate }: CatalogPageProps) {
           })}
 
           {/* Tebak Gambar upcoming placeholder inside shelf 1 */}
-          <button
-            type="button"
-            className="shelf-card dimmed"
-            onClick={() => setSelectedGameId('sumo')}
-          >
-            <span className="upcoming-tag">SEGERA HADIR</span>
-            <div className="shelf-card-art">
-              <span style={{ fontSize: '2.8rem' }}>🎨</span>
+          {(activeCategory === 'Semua Game' || activeCategory === 'Party 2-8P') && (
+            <div className="shelf-card dimmed">
+              <span className="upcoming-tag">SEGERA HADIR</span>
+              <div className="shelf-card-art">
+                <span style={{ fontSize: '2.8rem' }}>🎨</span>
+              </div>
+              <div className="shelf-card-title">Tebak Gambar</div>
+              <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+                Tebak gambar seru
+              </div>
             </div>
-            <div className="shelf-card-title">Tebak Gambar</div>
-            <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
-              Tebak gambar seru
-            </div>
-          </button>
+          )}
         </div>
       </section>
 

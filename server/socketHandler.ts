@@ -196,6 +196,7 @@ export function registerSocketHandlers(
       const code = payload && typeof payload === 'object' ? payload.code : '';
       const name = payload && typeof payload === 'object' ? payload.name : '';
       const avatar = payload && typeof payload === 'object' ? payload.avatar : undefined;
+      const color = payload && typeof payload === 'object' ? (payload as { color?: unknown }).color : undefined;
 
       const normalizedCode = typeof code === 'string' ? code.trim().toUpperCase() : '';
       const prevInfo = roomManager.getRoomBySocket(socket.id);
@@ -203,7 +204,7 @@ export function registerSocketHandlers(
         handleSocketLeave(socket);
       }
 
-      const res = roomManager.joinRoom(code, socket.id, name, avatar, payload.color);
+      const res = roomManager.joinRoom(code, socket.id, name, avatar, color as string | undefined);
       if (!res.ok) {
         if (typeof callback === 'function') {
           callback(res);
@@ -320,6 +321,7 @@ export function registerSocketHandlers(
       const info = roomManager.getRoomBySocket(socket.id);
       if (!info || info.role !== 'screen') return;
       if (!payload || typeof payload !== 'object') return;
+      if (payload.stage !== 'station' && payload.stage !== 'crew' && payload.stage !== 'launch') return;
 
       const updated = roomManager.setLobbyStage(info.room.code, payload.stage);
       if (updated) {

@@ -139,94 +139,127 @@ input:focus-visible,
 .pill-cyan { color: var(--accent-sky); border-color: rgba(165,215,232,0.45); background: rgba(165,215,232,0.1); }
 .pill-magenta { color: var(--accent-sky); border-color: rgba(165,215,232,0.5); background: rgba(165,215,232,0.12); }
 
-/* ==================== BUTTONS ==================== */
+/* ==================== BUTTONS (Matte Tactile Console Keys — Zero Glow/Gloss) ==================== */
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  border: none;
-  border-radius: var(--radius-sm);
-  font-weight: 800;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
   cursor: pointer;
-  transition: transform 0.1s ease, box-shadow 0.15s ease, opacity 0.15s ease;
-  padding: 12px 20px;
-  font-size: 0.95rem;
+  transition: background-color 0.12s ease, border-color 0.12s ease, transform 0.08s ease, box-shadow 0.08s ease;
+  padding: 11px 20px;
+  font-size: 0.94rem;
+  min-height: 44px;
 }
 
 .btn:active:not(:disabled) {
   transform: translateY(2px);
+  box-shadow: none;
 }
 
 .btn:disabled {
-  opacity: 0.45;
+  opacity: 0.42;
   cursor: not-allowed;
 }
 
+/* Primary Launch CTA — Solid Matte Emerald (7.54:1 contrast) */
 .btn-emerald {
-  background: linear-gradient(180deg, #4ADE80 0%, #22C55E 100%);
-  color: #062315;
+  background: #22C55E;
+  color: #052012;
   font-weight: 800;
-  border: 1.5px solid #DCFCE7;
-  box-shadow: 0 6px 18px rgba(34, 197, 94, 0.32), inset 0 1px 0 rgba(255,255,255,0.45);
+  border-color: #16A34A;
+  box-shadow: 0 2px 0 #14532D;
 }
 .btn-emerald:hover:not(:disabled) {
-  box-shadow: 0 8px 24px rgba(34, 197, 94, 0.45), inset 0 1px 0 rgba(255,255,255,0.45);
+  background: #34D399;
+  border-color: #22C55E;
+}
+.btn-emerald:active:not(:disabled) {
+  background: #16A34A;
 }
 
+/* Confirm / Remote OK / Join CTA — Solid Matte Sky (11.18:1 contrast) */
 .btn-sky {
-  background: linear-gradient(180deg, #D6F5FF 0%, #8AD5EE 100%);
-  color: #0B2447;
+  background: #A5D7E8;
+  color: #071A34;
   font-weight: 800;
-  border: 1.5px solid #FFFFFF;
-  box-shadow: 0 6px 18px rgba(165, 215, 232, 0.3), inset 0 1px 0 rgba(255,255,255,0.7);
+  border-color: #7DBDD2;
+  box-shadow: 0 2px 0 #4D889D;
 }
 .btn-sky:hover:not(:disabled) {
-  box-shadow: 0 8px 24px rgba(165, 215, 232, 0.45), inset 0 1px 0 rgba(255,255,255,0.7);
+  background: #BDE4F2;
+  border-color: #A5D7E8;
+}
+.btn-sky:active:not(:disabled) {
+  background: #8BC8DF;
 }
 
+/* Secondary / Utility Button — Quiet Matte Console Surface (11.27:1 contrast) */
 .btn-indigo {
-  background: linear-gradient(180deg, #4E67C2 0%, #3B51A3 100%);
-  color: #FFFFFF;
-  font-weight: 800;
-  border: 1.5px solid #B8E4F3;
-  box-shadow: 0 5px 14px rgba(11, 36, 71, 0.45), inset 0 1px 0 rgba(255,255,255,0.28);
+  background: #1D3564;
+  color: #F4F8FB;
+  font-weight: 700;
+  border-color: #5B79BD;
+  box-shadow: 0 2px 0 #0B1936;
 }
 .btn-indigo:hover:not(:disabled) {
-  box-shadow: 0 7px 20px rgba(11, 36, 71, 0.6), inset 0 1px 0 rgba(255,255,255,0.28);
+  background: #274580;
+  border-color: #7B96DC;
+}
+.btn-indigo:active:not(:disabled) {
+  background: #162B54;
 }
 
-/* legacy aliases */
+/* Legacy aliases mapped cleanly to matte system */
 .btn-cyan {
-  background: linear-gradient(180deg, #D6F5FF 0%, #8AD5EE 100%);
-  color: #0B2447;
-  border: 1.5px solid #FFFFFF;
-  box-shadow: 0 6px 18px rgba(165, 215, 232, 0.3), inset 0 1px 0 rgba(255,255,255,0.7);
+  background: #A5D7E8;
+  color: #071A34;
+  font-weight: 800;
+  border-color: #7DBDD2;
+  box-shadow: 0 2px 0 #4D889D;
+}
+.btn-cyan:hover:not(:disabled) {
+  background: #BDE4F2;
 }
 .btn-magenta {
-  background: linear-gradient(180deg, #4E67C2 0%, #3B51A3 100%);
-  color: #FFFFFF;
-  border: 1.5px solid #B8E4F3;
-  box-shadow: 0 5px 14px rgba(11, 36, 71, 0.45), inset 0 1px 0 rgba(255,255,255,0.28);
+  background: #1D3564;
+  color: #F4F8FB;
+  font-weight: 700;
+  border-color: #5B79BD;
+  box-shadow: 0 2px 0 #0B1936;
+}
+.btn-magenta:hover:not(:disabled) {
+  background: #274580;
+  border-color: #7B96DC;
 }
 .btn-amber {
-  background: linear-gradient(180deg, #FFE3A3 0%, #FFD166 100%);
-  color: #3A2A08;
-  border: 1.5px solid #FFF3D6;
-  box-shadow: 0 5px 14px rgba(255, 209, 102, 0.35), inset 0 1px 0 rgba(255,255,255,0.5);
+  background: #F5C451;
+  color: #231702;
+  font-weight: 800;
+  border-color: #D9A52D;
+  box-shadow: 0 2px 0 #9E7312;
+}
+.btn-amber:hover:not(:disabled) {
+  background: #FAD16E;
 }
 
 .btn-ghost {
-  background: var(--surface-elevated);
+  background: transparent;
   color: var(--text-primary);
-  border: 1px solid var(--border-subtle-soft);
-  padding: 8px 14px;
-  font-size: 0.84rem;
+  border: 1px solid #4A68AA;
+  padding: 9px 14px;
+  font-size: 0.86rem;
   font-weight: 700;
+  box-shadow: none;
 }
 .btn-ghost:hover:not(:disabled) {
+  background: #1A3465;
   border-color: var(--accent-sky);
-  color: var(--accent-sky);
+  color: var(--text-primary);
 }
 
 /* ==================== D-PAD & CODE BOX & SWATCH REUSABLES ==================== */
@@ -262,19 +295,33 @@ input:focus-visible,
   grid-area: auto;
   width: 46px;
   height: 46px;
-  border-radius: 12px;
-  font-size: 1.2rem;
+  border-radius: 10px;
+  font-size: 1.15rem;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+  padding: 0;
+}
+
+.dpad-btn.btn-indigo {
+  background: #23407A;
+  border-color: #5B79BD;
+  box-shadow: 0 3px 0 #0A1833;
+}
+.dpad-btn.btn-indigo:hover:not(:disabled) {
+  background: #2E5196;
+  border-color: #8BA8E6;
+}
+.dpad-btn.btn-indigo:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #0A1833;
 }
 
 .dpad-housing .dpad-btn {
   width: 70px;
   height: 70px;
-  border-radius: 16px;
-  font-size: 1.6rem;
+  border-radius: 14px;
+  font-size: 1.5rem;
 }
 
 .dpad-up { grid-column: 2; grid-row: 1; }
@@ -431,23 +478,18 @@ input:focus-visible,
 
 .hero-cta-row {
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 14px;
+  justify-content: center;
+  gap: 12px;
   margin-top: 26px;
 }
 
-.hero-pill-row {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  background: var(--surface-deep);
-  border: 1px solid var(--border-subtle-soft);
-  border-radius: var(--radius-pill);
-  padding: 8px 8px 8px 18px;
+.hero-sub-hint {
+  margin-top: 12px;
+  font-size: 0.86rem;
   color: var(--text-secondary);
-  font-weight: 700;
-  font-size: 0.9rem;
 }
 
 /* TV + Remote preview */
@@ -1870,20 +1912,21 @@ input:focus-visible,
 }
 
 .tap-circle-btn {
-  width: 180px;
-  height: 180px;
+  width: 196px;
+  height: 196px;
   border-radius: 50%;
-  background: linear-gradient(180deg, #4ADE80, #22C55E);
-  color: #062315;
-  border: 3px solid #DCFCE7;
-  font-size: 1.4rem;
+  background: #22C55E;
+  color: #052012;
+  border: 2px solid #16A34A;
+  font-size: 1.45rem;
   font-weight: 900;
-  box-shadow: 0 10px 30px rgba(34,197,94,0.35);
+  box-shadow: 0 6px 0 #14532D;
   cursor: pointer;
 }
 
-.tap-circle-btn:active {
-  transform: scale(0.96);
+.tap-circle-btn:active:not(:disabled) {
+  transform: translateY(4px);
+  box-shadow: 0 2px 0 #14532D;
 }
 
 .boost-btn-wrap {

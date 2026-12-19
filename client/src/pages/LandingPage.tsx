@@ -62,11 +62,11 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
         </nav>
 
         <div className="landing-nav-actions">
-          <button type="button" className="btn btn-indigo" onClick={() => onNavigate('/play')}>
+          <button type="button" className="btn btn-ghost" onClick={() => onNavigate('/play')}>
             Gabung Room (HP)
           </button>
-          <button type="button" className="btn btn-emerald" onClick={() => onNavigate('/screen')}>
-            Mulai Main
+          <button type="button" className="btn btn-indigo" onClick={() => onNavigate('/screen')}>
+            Buka Layar Utama
           </button>
         </div>
       </header>
@@ -86,17 +86,17 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
             >
               Mulai Main Sekarang
             </button>
-            <div className="hero-pill-row">
-              <span>Punya kode room?</span>
-              <button
-                type="button"
-                className="btn btn-sky hero-secondary-cta"
-                onClick={() => onNavigate('/play')}
-              >
-                Masuk HP →
-              </button>
-            </div>
+            <button
+              type="button"
+              className="btn btn-indigo hero-primary-cta"
+              onClick={() => onNavigate('/play')}
+            >
+              Masuk Pakai Kode Room →
+            </button>
           </div>
+          <p className="hero-sub-hint">
+            Gratis di browser, cukup satu laptop atau TV dan HP teman di Wi-Fi yang sama.
+          </p>
         </section>
 
         {/* Interactive TV + 4-Way Remote Preview */}

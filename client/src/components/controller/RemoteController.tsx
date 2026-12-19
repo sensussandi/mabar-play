@@ -26,6 +26,7 @@ export function RemoteController({
           <span
             className="avatar-circle"
             style={{ background: me.color, width: 38, height: 38, fontSize: '1.2rem' }}
+            aria-hidden="true"
           >
             {me.avatar}
           </span>
@@ -47,51 +48,114 @@ export function RemoteController({
         </span>
       </header>
 
-      <section className="panel-card" style={{ padding: '16px' }}>
-        <div style={{ fontSize: '0.74rem', fontWeight: 800, color: 'var(--text-secondary)', marginBottom: 8 }}>
-          DISOROT DI LIBRARY LAYAR UTAMA
+      <main className="remote-main">
+        <section className="panel-card" style={{ padding: '16px' }} aria-live="polite">
+          <div
+            style={{
+              fontSize: '0.74rem',
+              fontWeight: 800,
+              color: 'var(--text-secondary)',
+              marginBottom: 8,
+            }}
+          >
+            DISOROT DI LIBRARY LAYAR UTAMA
+          </div>
+          {selectedGame ? (
+            <>
+              <h1 style={{ margin: '0 0 4px', fontSize: '1.25rem', color: 'var(--accent-sky)' }}>
+                {selectedGame.title}
+              </h1>
+              <div style={{ fontSize: '0.86rem', color: 'var(--text-primary)' }}>
+                2–8 Pemain • {selectedGame.tagline}
+              </div>
+            </>
+          ) : (
+            <h1 style={{ margin: 0, fontSize: '1.25rem', color: 'var(--text-secondary)' }}>
+              Menunggu Host...
+            </h1>
+          )}
+        </section>
+
+        <div className="dpad-housing">
+          <div className="dpad-grid" role="group" aria-label="Remote navigasi 4 arah">
+            <button
+              type="button"
+              className="btn btn-indigo dpad-btn dpad-up"
+              aria-label="Geser atas"
+              onClick={() => me.isHost && onNavigate('up')}
+              disabled={!me.isHost}
+            >
+              ▲
+            </button>
+            <button
+              type="button"
+              className="btn btn-indigo dpad-btn dpad-left"
+              aria-label="Geser kiri"
+              onClick={() => me.isHost && onNavigate('left')}
+              disabled={!me.isHost}
+            >
+              ◄
+            </button>
+            <button
+              type="button"
+              className="btn btn-sky dpad-btn dpad-ok"
+              aria-label="Konfirmasi pilihan game (OK)"
+              onClick={() => me.isHost && onConfirm()}
+              disabled={!me.isHost}
+            >
+              <span className="dpad-ok-main">OK</span>
+              <span className="dpad-ok-sub">PILIH</span>
+            </button>
+            <button
+              type="button"
+              className="btn btn-indigo dpad-btn dpad-right"
+              aria-label="Geser kanan"
+              onClick={() => me.isHost && onNavigate('right')}
+              disabled={!me.isHost}
+            >
+              ►
+            </button>
+            <button
+              type="button"
+              className="btn btn-indigo dpad-btn dpad-down"
+              aria-label="Geser bawah"
+              onClick={() => me.isHost && onNavigate('down')}
+              disabled={!me.isHost}
+            >
+              ▼
+            </button>
+          </div>
         </div>
-        {selectedGame ? (
-          <>
-            <h2 style={{ margin: '0 0 4px', fontSize: '1.25rem', color: 'var(--accent-sky)' }}>
-              {selectedGame.title}
-            </h2>
-            <div style={{ fontSize: '0.86rem', color: 'var(--text-primary)' }}>
-              2–8 Pemain • {selectedGame.tagline}
-            </div>
-          </>
-        ) : (
-          <h2 style={{ margin: 0, fontSize: '1.25rem', color: 'var(--text-secondary)' }}>
-            Menunggu Host...
-          </h2>
-        )}
-      </section>
 
-      <div className="dpad-housing">
-        <div className="dpad-grid">
-          <button type="button" className="btn btn-indigo dpad-btn dpad-up" onClick={() => me.isHost && onNavigate('up')} disabled={!me.isHost}>▲</button>
-          <button type="button" className="btn btn-indigo dpad-btn dpad-left" onClick={() => me.isHost && onNavigate('left')} disabled={!me.isHost}>◄</button>
-          <button type="button" className="btn btn-sky dpad-btn dpad-ok" onClick={() => me.isHost && onConfirm()} disabled={!me.isHost}>
-            <span style={{ fontSize: '0.95rem', fontWeight: 900 }}>OK</span>
-            <span style={{ fontSize: '0.58rem', fontWeight: 700 }}>PILIH</span>
-          </button>
-          <button type="button" className="btn btn-indigo dpad-btn dpad-right" onClick={() => me.isHost && onNavigate('right')} disabled={!me.isHost}>►</button>
-          <button type="button" className="btn btn-indigo dpad-btn dpad-down" onClick={() => me.isHost && onNavigate('down')} disabled={!me.isHost}>▼</button>
+        <p
+          style={{
+            textAlign: 'center',
+            fontSize: '0.84rem',
+            color: 'var(--text-secondary)',
+            margin: '0 10px',
+          }}
+        >
+          {me.isHost
+            ? 'Arahkan Atas, Bawah, Kiri, atau Kanan di library, lalu tekan OK untuk berubah jadi controller.'
+            : `Menunggu ${host?.name ?? 'Host'} (Host) memilih game lewat Remote...`}
+        </p>
+      </main>
+
+      <footer className="remote-footer">
+        <button type="button" className="btn btn-indigo" style={{ width: '100%' }} onClick={onLeave}>
+          Keluar Room
+        </button>
+        <div
+          style={{
+            textAlign: 'center',
+            fontSize: '0.74rem',
+            color: 'var(--text-secondary)',
+            marginTop: 10,
+          }}
+        >
+          {me.name} • Room {room.code} • Terhubung Live
         </div>
-      </div>
-
-      <p style={{ textAlign: 'center', fontSize: '0.82rem', color: 'var(--text-secondary)', margin: '0 10px' }}>
-        {me.isHost ? 'Arahkan Atas / Bawah / Kiri / Kanan di library, lalu tekan OK untuk berubah jadi controller.' : `Menunggu ${host?.name ?? 'Host'} (Host) memilih game lewat Remote...`}
-      </p>
-
-      <div style={{ marginTop: 'auto', display: 'flex', gap: 10 }}>
-        <button type="button" className="btn btn-indigo" style={{ flex: 1 }} onClick={onLeave}>Kembali</button>
-        <button type="button" className="btn btn-indigo" style={{ flex: 1 }} onClick={onLeave}>Keluar Room</button>
-      </div>
-      
-      <div style={{ textAlign: 'center', fontSize: '0.72rem', color: 'var(--text-secondary)', marginTop: 10 }}>
-        {me.name} • Room {room.code} • Terhubung Live
-      </div>
+      </footer>
     </div>
   );
 }

@@ -48,7 +48,7 @@ export function TapRaceScreen({
 
       <section className="panel-card" style={{ flex: 1 }}>
         <div className="panel-heading">
-          <h2>Lintasan Balap Neon — Tap Secepat Mungkin di HP!</h2>
+          <h2>Lintasan Balap: Tap Secepat Mungkin di HP!</h2>
           <span className="pill pill-cyan">Target: 100% Finis</span>
         </div>
 

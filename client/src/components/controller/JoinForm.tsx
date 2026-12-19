@@ -99,7 +99,8 @@ export function JoinForm({
         <span className="pill pill-magenta">CONTROLLER HP</span>
       </header>
 
-      <form className="join-card" onSubmit={handleSubmit}>
+      <main>
+        <form className="join-card" onSubmit={handleSubmit}>
         <div>
           <h1 style={{ margin: '0 0 6px', fontSize: '1.45rem', fontWeight: 900 }}>
             Gabung Room
@@ -130,6 +131,7 @@ export function JoinForm({
                 type="text"
                 className="code-box-cell"
                 maxLength={1}
+                aria-label={`Digit kode room ${i + 1}`}
                 value={code[i].trim()}
                 onChange={(e) => handleCodeChange(i, e.target.value)}
                 onKeyDown={(e) => handleKeyDown(i, e)}
@@ -199,6 +201,7 @@ export function JoinForm({
           {joining ? 'Menghubungkan...' : 'Masuk & Buka Remote →'}
         </button>
       </form>
+      </main>
     </div>
   );
 }

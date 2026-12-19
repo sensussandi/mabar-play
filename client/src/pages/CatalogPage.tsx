@@ -8,6 +8,47 @@ interface CatalogPageProps {
 
 const CATEGORIES = ['Semua Game', 'Party 2-8P', 'Aksi & Arena', 'Kuis & Trivia'] as const;
 
+function GameEmblem({ id, size = 56 }: { id: string; size?: number }) {
+  if (id === 'sumo') {
+    return (
+      <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true">
+        <circle cx="32" cy="32" r="27" fill="none" stroke="#A5D7E8" strokeWidth="2.5" strokeDasharray="5 4" />
+        <circle cx="32" cy="32" r="19" fill="#0B2447" stroke="#A5D7E8" strokeWidth="2.5" />
+        <circle cx="25" cy="28" r="6" fill="#A5D7E8" />
+        <circle cx="39" cy="36" r="6" fill="#4ADE80" />
+      </svg>
+    );
+  }
+  if (id === 'quiz') {
+    return (
+      <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true">
+        <rect x="8" y="10" width="21" height="19" rx="5" fill="#EF4444" />
+        <rect x="35" y="10" width="21" height="19" rx="5" fill="#3B82F6" />
+        <rect x="8" y="35" width="21" height="19" rx="5" fill="#F59E0B" />
+        <rect x="35" y="35" width="21" height="19" rx="5" fill="#22C55E" />
+      </svg>
+    );
+  }
+  if (id === 'tap-race') {
+    return (
+      <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true">
+        <rect x="8" y="14" width="48" height="8" rx="4" fill="#0B2447" stroke="#7B96DC" strokeWidth="1.5" />
+        <rect x="8" y="14" width="34" height="8" rx="4" fill="#4ADE80" />
+        <rect x="8" y="28" width="48" height="8" rx="4" fill="#0B2447" stroke="#7B96DC" strokeWidth="1.5" />
+        <rect x="8" y="28" width="24" height="8" rx="4" fill="#A5D7E8" />
+        <rect x="8" y="42" width="48" height="8" rx="4" fill="#0B2447" stroke="#7B96DC" strokeWidth="1.5" />
+        <rect x="8" y="42" width="40" height="8" rx="4" fill="#6E86E5" />
+      </svg>
+    );
+  }
+  return (
+    <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true">
+      <circle cx="32" cy="32" r="22" fill="none" stroke="#7B96DC" strokeWidth="2" strokeDasharray="6 5" />
+      <circle cx="32" cy="32" r="8" fill="#11274E" stroke="#A5D7E8" strokeWidth="2" />
+    </svg>
+  );
+}
+
 export function CatalogPage({ onNavigate }: CatalogPageProps) {
   const [activeCategory, setActiveCategory] = useState<string>('Semua Game');
   const [selectedGameId, setSelectedGameId] = useState<GameId>('sumo');
@@ -23,175 +64,145 @@ export function CatalogPage({ onNavigate }: CatalogPageProps) {
     return true;
   });
 
+  const showTebakGambar = activeCategory === 'Semua Game' || activeCategory === 'Party 2-8P';
+
   return (
     <div className="catalog-page">
       <header className="catalog-topbar">
-        <button
-          type="button"
-          className="brand-row"
-          onClick={() => onNavigate('/')}
-        >
-          <span className="brand-badge">M</span>
+        <button type="button" className="brand-row" onClick={() => onNavigate('/')}>
+          <span className="brand-badge" aria-hidden="true">M</span>
           <span>MabarPlay Library</span>
         </button>
 
-        <div className="catalog-filters">
+        <nav className="catalog-filters" aria-label="Filter kategori game">
           {CATEGORIES.map((cat) => (
             <button
               key={cat}
               type="button"
               className={`filter-pill ${activeCategory === cat ? 'active' : ''}`}
+              aria-pressed={activeCategory === cat}
               onClick={() => setActiveCategory(cat)}
             >
               {cat}
             </button>
           ))}
-        </div>
+        </nav>
 
         <button
           type="button"
           className="btn btn-emerald"
           onClick={() => onNavigate('/screen')}
         >
-          ▶ Buka Room Layar Utama
+          Buka Room Layar Utama
         </button>
       </header>
 
-      {/* Featured Hero Banner */}
-      <section className="featured-hero">
-        <div className="featured-hero-info">
-          <div className="featured-hero-badge">
-            GAME UNGGULAN • 2–8 PEMAIN • {selectedGame.category?.toUpperCase() ?? 'PVP ARENA'}
-          </div>
-          <h2>
-            {selectedGame.icon} {selectedGame.title}
-          </h2>
-          <p className="featured-hero-desc">{selectedGame.description}</p>
-          <div className="featured-hero-actions">
-            <button
-              type="button"
-              className="btn btn-emerald"
-              onClick={() => onNavigate(`/screen?game=${selectedGame.id}`)}
-            >
-              ▶ Mainkan Sekarang
-            </button>
-            <button
-              type="button"
-              className="btn btn-indigo"
-              onClick={() => setShowControlsHint(!showControlsHint)}
-            >
-              {showControlsHint ? 'Sembunyikan Cara Main' : 'Lihat Cara Main'}
-            </button>
-          </div>
-          {showControlsHint && (
-            <div
-              style={{
-                background: 'var(--surface-deep)',
-                border: '1px solid var(--border-subtle)',
-                borderRadius: 'var(--radius-sm)',
-                padding: '10px 14px',
-                fontSize: '0.86rem',
-                color: 'var(--accent-sky)',
-                marginTop: 6,
-              }}
-            >
-              💡 <strong>Kontrol HP:</strong> {selectedGame.controlsHint}
+      <main className="catalog-main">
+        {/* Featured Hero Banner */}
+        <section className="featured-hero" aria-label="Game unggulan">
+          <div className="featured-hero-info">
+            <div className="featured-hero-badge">
+              GAME UNGGULAN • 2–8 PEMAIN • {selectedGame.category?.toUpperCase() ?? 'PARTY'}
             </div>
-          )}
-        </div>
-
-        <div className="featured-hero-visual">
-          <div
-            className="orbital-preview"
-            style={{
-              width: 180,
-              height: 180,
-              borderRadius: '50%',
-              background: `radial-gradient(circle at 50% 50%, ${selectedGame.accentColor}33 0%, var(--surface-deep) 70%)`,
-              border: `3px solid ${selectedGame.accentColor}`,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              fontSize: '4.5rem',
-              boxShadow: `0 0 40px ${selectedGame.accentColor}44`,
-            }}
-          >
-            {selectedGame.icon}
-          </div>
-        </div>
-      </section>
-
-      {/* Shelf 1: Populer & Siap Dimainkan */}
-      <section className="shelf-row">
-        <div className="shelf-header">
-          <h2>Populer &amp; Siap Dimainkan</h2>
-          <span className="shelf-hint">
-            Gunakan Remote 4 Arah (▲▼◄►) untuk geser rak, lalu tekan OK
-          </span>
-        </div>
-
-        <div className="shelf-grid">
-          {filteredCatalog.map((game) => {
-            const isSelected = selectedGameId === game.id;
-            return (
+            <h1>{selectedGame.title}</h1>
+            <p className="featured-hero-desc">{selectedGame.description}</p>
+            <div className="featured-hero-actions">
               <button
-                key={game.id}
                 type="button"
-                className={`shelf-card ${isSelected ? 'selected' : ''}`}
-                onClick={() => setSelectedGameId(game.id)}
+                className="btn btn-emerald"
+                onClick={() => onNavigate(`/screen?game=${selectedGame.id}`)}
               >
-                <div className="pill pill-sky" style={{ fontSize: '0.68rem', padding: '3px 8px', alignSelf: 'flex-start' }}>
-                  2–8 PEMAIN
-                </div>
-                <div className="shelf-card-art">
-                  <span style={{ fontSize: '2.8rem' }}>{game.icon}</span>
-                </div>
-                <div className="shelf-card-title">{game.title}</div>
-                <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
-                  {game.tagline}
-                </div>
+                Mainkan Sekarang
               </button>
-            );
-          })}
-
-          {/* Tebak Gambar upcoming placeholder inside shelf 1 */}
-          {(activeCategory === 'Semua Game' || activeCategory === 'Party 2-8P') && (
-            <div className="shelf-card dimmed">
-              <span className="upcoming-tag">SEGERA HADIR</span>
-              <div className="shelf-card-art">
-                <span style={{ fontSize: '2.8rem' }}>🎨</span>
-              </div>
-              <div className="shelf-card-title">Tebak Gambar</div>
-              <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
-                Tebak gambar seru
-              </div>
+              <button
+                type="button"
+                className="btn btn-indigo"
+                aria-expanded={showControlsHint}
+                onClick={() => setShowControlsHint(!showControlsHint)}
+              >
+                {showControlsHint ? 'Sembunyikan Cara Main' : 'Lihat Cara Main'}
+              </button>
             </div>
-          )}
-        </div>
-      </section>
-
-      {/* Shelf 2: Koleksi Party & Segera Hadir */}
-      <section className="shelf-row" style={{ marginTop: 10 }}>
-        <div className="shelf-header">
-          <h2>Koleksi Party &amp; Segera Hadir</h2>
-          <span className="shelf-hint">Update ekspansi game mingguan</span>
-        </div>
-
-        <div className="shelf-grid">
-          {UPCOMING_GAMES.slice(1).map((item) => (
-            <div key={item.id} className="shelf-card dimmed">
-              <span className="upcoming-tag">SEGERA HADIR</span>
-              <div className="shelf-card-art">
-                <span style={{ fontSize: '2.8rem' }}>⏳</span>
+            {showControlsHint && (
+              <div className="controls-hint-box">
+                <strong>Kontrol HP:</strong> {selectedGame.controlsHint}
               </div>
-              <div className="shelf-card-title">{item.title}</div>
-              <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
-                {item.subtitle}
-              </div>
+            )}
+          </div>
+
+          <div className="featured-hero-visual">
+            <div className="orbital-preview-emblem">
+              <GameEmblem id={selectedGame.id} size={128} />
             </div>
-          ))}
-        </div>
-      </section>
+          </div>
+        </section>
+
+        {/* Shelf 1: Populer & Siap Dimainkan */}
+        <section className="shelf-row">
+          <div className="shelf-header">
+            <h2>Populer &amp; Siap Dimainkan</h2>
+            <span className="shelf-hint">
+              Gunakan Remote 4 Arah (▲▼◄►) di Layar Utama, lalu tekan OK
+            </span>
+          </div>
+
+          <div className="shelf-grid">
+            {filteredCatalog.map((game) => {
+              const isSelected = selectedGameId === game.id;
+              return (
+                <button
+                  key={game.id}
+                  type="button"
+                  className={`shelf-card ${isSelected ? 'selected' : ''}`}
+                  aria-pressed={isSelected}
+                  onClick={() => setSelectedGameId(game.id)}
+                >
+                  <div className="pill pill-sky shelf-player-pill">2–8 PEMAIN</div>
+                  <div className="shelf-card-art">
+                    <GameEmblem id={game.id} size={58} />
+                  </div>
+                  <div className="shelf-card-title">{game.title}</div>
+                  <div className="shelf-card-sub">{game.tagline}</div>
+                </button>
+              );
+            })}
+
+            {showTebakGambar && (
+              <div className="shelf-card dimmed" aria-disabled="true">
+                <span className="upcoming-tag">SEGERA HADIR</span>
+                <div className="shelf-card-art">
+                  <GameEmblem id="upcoming" size={54} />
+                </div>
+                <div className="shelf-card-title">Tebak Gambar</div>
+                <div className="shelf-card-sub">Tebak gambar seru (segera hadir)</div>
+              </div>
+            )}
+          </div>
+        </section>
+
+        {/* Shelf 2: Koleksi Party & Segera Hadir */}
+        <section className="shelf-row">
+          <div className="shelf-header">
+            <h2>Koleksi Party &amp; Segera Hadir</h2>
+            <span className="shelf-hint">Rencana pengembangan game berikutnya</span>
+          </div>
+
+          <div className="shelf-grid">
+            {UPCOMING_GAMES.slice(1).map((item) => (
+              <div key={item.id} className="shelf-card dimmed" aria-disabled="true">
+                <span className="upcoming-tag">SEGERA HADIR</span>
+                <div className="shelf-card-art">
+                  <GameEmblem id={item.id} size={50} />
+                </div>
+                <div className="shelf-card-title">{item.title}</div>
+                <div className="shelf-card-sub">
+                  {item.playersLabel} • {item.subtitle}
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      </main>
     </div>
   );
 }

@@ -101,7 +101,7 @@ export function SumoScreen({
               </div>
               <h1>SUMO ARENA 3D</h1>
               <p className="sumo-g1-description">
-                Dorong semua lawan keluar dari Dohyo sebelum ring menyusut. Kendalikan pegulatmu dengan Joystick dan tombol Dash di HP.
+                Dorong semua lawan keluar dari Dohyo sebelum ring menyusut. Gunakan Joystick untuk bergerak, tahan tombol Tabrak untuk Charge Dash, dan tekan Tahan untuk Guard &amp; Counter di HP.
               </p>
 
               <div style={{ marginTop: '0.5rem' }}>
@@ -169,7 +169,7 @@ export function SumoScreen({
           </div>
 
           <div className="sumo-hint-pill">
-            Geser Joystick HP untuk bergerak • Tekan tombol DASH untuk mendorong lawan!
+            Joystick untuk bergerak • Tahan TABRAK untuk Charge Dash • Tekan TAHAN untuk Guard &amp; Counter!
           </div>
         </div>
       )}
@@ -210,7 +210,9 @@ export function SumoScreen({
             <div className="sumo-elimination-toast">
               {latestElimination.avatar} {latestElimination.name.toUpperCase()} TERELIMINASI!
               <div style={{ fontSize: '0.85rem', fontWeight: 600, marginTop: 4, opacity: 0.9 }}>
-                {latestElimination.pushedByName ? `Didorong keluar ring oleh ${latestElimination.pushedByName}` : 'Jatuh keluar batas Dohyo'}
+                {latestElimination.pushedByName
+                  ? `Didorong keluar oleh ${latestElimination.pushedByName} (+${latestElimination.koBonus ?? 25} pts KO!)`
+                  : 'Jatuh keluar batas Dohyo'}
               </div>
             </div>
           )}
@@ -218,25 +220,54 @@ export function SumoScreen({
           {/* Bottom Player Status Pods */}
           <div className="sumo-player-pods">
             {state.players.map((p) => {
-              const isDashReady = p.dashCooldownLeft <= 0.05;
-              const isAlive = p.alive;
+              const alive = p.alive;
+              const staminaPct = Math.max(0, Math.min(100, Math.round(((p.stamina ?? 100) / 100) * 100)));
+              const laboring = p.exhaustedLeft > 0;
+              const counterFlash = p.perfectCounterLeft > 0;
+              let statusText: string;
+              let statusColor: string;
+              if (!alive) {
+                statusText = 'TERELIMINASI';
+                statusColor = '#EF4444';
+              } else if (p.stunLeft > 0) {
+                statusText = 'STUNNED!';
+                statusColor = '#FACC15';
+              } else if (laboring) {
+                statusText = 'LELAH (EXHAUSTED)';
+                statusColor = '#EF4444';
+              } else if (p.giantLeft > 0) {
+                statusText = 'RAKSASA!';
+                statusColor = 'var(--sumo-gold)';
+              } else if (p.charging) {
+                statusText = `CHARGE ${Math.round(p.chargeLevel * 100)}%`;
+                statusColor = '#FB923C';
+              } else if (p.guarding || counterFlash) {
+                statusText = counterFlash ? 'COUNTER SIAP' : 'GUARD';
+                statusColor = counterFlash ? '#FEF08A' : 'var(--sumo-gold)';
+              } else if (p.dashCooldownLeft <= 0.05) {
+                statusText = 'BERTAHAN • DASH SIAP';
+                statusColor = 'var(--sumo-emerald-light)';
+              } else {
+                statusText = `DASH ${p.dashCooldownLeft.toFixed(1)}d`;
+                statusColor = 'var(--sumo-gold)';
+              }
               return (
-                <div key={p.id} className={`sumo-player-pod ${isAlive ? '' : 'eliminated'}`}>
+                <div key={p.id} className={`sumo-player-pod ${alive ? '' : 'eliminated'}`}>
                   <div className="sumo-pod-top">
                     <span className="sumo-ready-dot" style={{ background: p.color }} />
                     <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                       {p.avatar} {p.name}
                     </span>
+                    {p.kos > 0 && <span className="sumo-ko-pill">{p.kos} KO</span>}
                   </div>
-                  <div
-                    className="sumo-pod-status"
-                    style={{ color: isAlive ? (isDashReady ? 'var(--sumo-emerald-light)' : 'var(--sumo-gold)') : '#EF4444' }}
-                  >
-                    {isAlive
-                      ? isDashReady
-                        ? 'BERTAHAN • DASH SIAP'
-                        : `BERTAHAN • DASH ${p.dashCooldownLeft.toFixed(1)}d`
-                      : 'TERELIMINASI'}
+                  <div className="sumo-pod-stamina-track">
+                    <div
+                      className={`sumo-pod-stamina-fill ${laboring ? 'is-exhausted' : ''}`}
+                      style={{ width: `${staminaPct}%` }}
+                    />
+                  </div>
+                  <div className="sumo-pod-status" style={{ color: statusColor }}>
+                    {statusText}
                   </div>
                 </div>
               );

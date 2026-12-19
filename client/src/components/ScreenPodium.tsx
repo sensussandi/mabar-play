@@ -88,7 +88,12 @@ export function ScreenPodium({
                         </span>
                       )}
                     </div>
-                    <div className="sumo-podium-pts">+{entry.pointsEarned} pts</div>
+                    <div className="sumo-podium-pts">
+                      +{entry.pointsEarned} pts
+                      {entry.kos && entry.kos > 0 && (
+                        <span className="sumo-ko-pill">{entry.kos} KO (+{entry.kos * 25})</span>
+                      )}
+                    </div>
                     {entry.detail && (
                       <div style={{ fontSize: '0.74rem', color: 'var(--sumo-text-secondary)', marginTop: 2, textAlign: 'center', fontWeight: 600 }}>
                         {entry.detail}

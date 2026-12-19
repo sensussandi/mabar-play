@@ -399,6 +399,76 @@
   flex-direction: column;
 }
 
+/* KO badge (pod & podium) */
+.sumo-ko-pill {
+  background: var(--sumo-gold);
+  color: #78350F;
+  font-size: 0.72rem;
+  font-weight: 900;
+  padding: 1px 8px;
+  border-radius: 4px;
+  margin-left: 6px;
+  display: inline-block;
+}
+
+/* Pod stamina bar */
+.sumo-pod-stamina-track {
+  height: 6px;
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 3px;
+  overflow: hidden;
+  margin: 4px 0;
+}
+
+.sumo-pod-stamina-fill {
+  height: 100%;
+  background: linear-gradient(to right, var(--sumo-emerald), var(--sumo-gold));
+  transition: width 0.3s ease;
+}
+
+.sumo-pod-stamina-fill.is-exhausted {
+  background: var(--sumo-crimson);
+  animation: sumo-stamina-pulse 0.6s ease-in-out infinite;
+}
+
+@keyframes sumo-stamina-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+/* VFX impact callout pill */
+.sumo-vfx-callout {
+  font-size: 0.9rem;
+  font-weight: 900;
+  color: #FAF3E8;
+  background: rgba(0, 0, 0, 0.72);
+  padding: 4px 12px;
+  border-radius: 99px;
+  border: 2px solid rgba(255, 255, 255, 0.85);
+  white-space: nowrap;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.6);
+}
+
+.sumo-vfx-callout.is-clash { border-color: #FDE68A; color: #FDE68A; }
+.sumo-vfx-callout.is-counter { border-color: #7DD3FC; color: #7DD3FC; }
+.sumo-vfx-callout.is-shiko { border-color: #F87171; color: #F87171; }
+.sumo-vfx-callout.is-ko { border-color: #F59E0B; color: #F59E0B; }
+
+/* Power-up orb label */
+.sumo-powerup-label {
+  background: rgba(18, 15, 13, 0.82);
+  color: #FAF3E8;
+  font-size: 0.65rem;
+  font-weight: 900;
+  padding: 2px 8px;
+  border-radius: 99px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  white-space: nowrap;
+}
+
+.sumo-powerup-label.is-giant { border-color: var(--sumo-gold); color: var(--sumo-gold); }
+.sumo-powerup-label.is-shiko { border-color: #EF4444; color: #EF4444; }
+
 .sumo-podium-content {
   flex: 1;
   display: grid;

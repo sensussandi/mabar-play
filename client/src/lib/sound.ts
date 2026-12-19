@@ -103,6 +103,27 @@ export function playSfx(type: SfxType): void {
     case 'reveal':
       playTone(ctx, 587.33, 880, 0.16, 'sine', 0.11, 0);
       break;
+    case 'counter':
+      // Crisp metallic parry chime: bright strike + bell harmonic
+      playTone(ctx, 880, 1480, 0.1, 'triangle', 0.18, 0);
+      playTone(ctx, 1760, 2349, 0.18, 'sine', 0.09, 0.02);
+      break;
+    case 'clash':
+      // Heavy thunderous double impact: low punch + metallic ring
+      playTone(ctx, 140, 50, 0.28, 'sawtooth', 0.22, 0);
+      playTone(ctx, 620, 420, 0.2, 'square', 0.1, 0.03);
+      break;
+    case 'shiko':
+      // Deep earth-shaking taiko drum stomp
+      playTone(ctx, 95, 35, 0.48, 'sine', 0.28, 0);
+      playTone(ctx, 90, 40, 0.52, 'triangle', 0.16, 0.02);
+      break;
+    case 'powerup':
+      // Ascending heroic 3-note fanfare
+      playTone(ctx, 523.25, 523.25, 0.09, 'triangle', 0.16, 0);
+      playTone(ctx, 659.25, 659.25, 0.09, 'triangle', 0.16, 0.1);
+      playTone(ctx, 987.77, 987.77, 0.24, 'triangle', 0.18, 0.2);
+      break;
     case 'win':
       playTone(ctx, 523.25, 523.25, 0.11, 'triangle', 0.16, 0);
       playTone(ctx, 659.25, 659.25, 0.11, 'triangle', 0.16, 0.11);

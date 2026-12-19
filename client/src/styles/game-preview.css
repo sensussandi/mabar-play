@@ -388,3 +388,208 @@
     height: 210px;
   }
 }
+
+/* ==================== 4-BOX GAME REVIEW GALLERY ==================== */
+.station-stage-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 100%;
+}
+
+.review-gallery-section {
+  background: #11274E;
+  border: 1.5px solid #4A68AA;
+  border-radius: 18px;
+  padding: 20px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+}
+
+.review-gallery-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.review-gallery-header h2 {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: #F4F8FB;
+  margin: 0;
+}
+
+.review-gallery-helper {
+  font-size: 0.82rem;
+  color: #9BB2D6;
+  font-weight: 600;
+}
+
+.review-gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.review-box-card {
+  appearance: none;
+  font-family: inherit;
+  background: #0B1933;
+  border: 1.5px solid #3B5591;
+  border-radius: 14px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  cursor: pointer;
+  text-align: left;
+  padding: 0;
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.review-box-card:hover {
+  transform: translateY(-2px);
+  border-color: #A5D7E8;
+  box-shadow: 0 8px 24px rgba(11, 25, 51, 0.45);
+}
+
+.review-box-visual {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: #0B1933;
+  position: relative;
+}
+
+.review-box-img,
+.review-box-svg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.review-gallery-caption {
+  padding: 10px 12px;
+  background: #152E5E;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex-grow: 1;
+}
+
+.review-caption-title {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.86rem;
+  font-weight: 800;
+  color: #F4F8FB;
+}
+
+.review-num-badge {
+  background: rgba(165, 215, 232, 0.16);
+  border: 1px solid rgba(165, 215, 232, 0.35);
+  color: #A5D7E8;
+  font-size: 0.7rem;
+  font-weight: 800;
+  padding: 1px 6px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+.review-caption-desc {
+  font-size: 0.76rem;
+  color: #AEC2E2;
+  margin: 0;
+  line-height: 1.32;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Lightbox Modal */
+.review-lightbox-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background: rgba(6, 20, 42, 0.84);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  animation: reviewFadeIn 0.2s ease forwards;
+}
+
+@keyframes reviewFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.review-lightbox-modal {
+  background: #11274E;
+  border: 2px solid #4A68AA;
+  border-radius: 20px;
+  max-width: 680px;
+  width: 100%;
+  overflow: hidden;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+  display: flex;
+  flex-direction: column;
+}
+
+.review-lightbox-media {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #0B1933;
+  position: relative;
+}
+
+.review-lightbox-content {
+  padding: 20px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.review-lightbox-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.review-lightbox-header h3 {
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: #F4F8FB;
+  margin: 0;
+}
+
+.review-lightbox-content p {
+  font-size: 0.9rem;
+  color: #C9D8F2;
+  margin: 0;
+  line-height: 1.45;
+}
+
+.review-close-btn {
+  align-self: flex-end;
+  margin-top: 6px;
+}
+
+@media (max-width: 960px) {
+  .review-gallery-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .review-gallery-grid {
+    grid-template-columns: 1fr;
+  }
+}

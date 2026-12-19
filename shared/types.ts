@@ -6,6 +6,10 @@ export type LobbyStage = 'station' | 'crew' | 'launch';
 
 export type RemoteDirection = 'up' | 'down' | 'left' | 'right';
 
+export type SumoMode = 'classic' | 'sudden-death';
+
+export type SumoSubphase = 'title' | 'countdown' | 'active';
+
 export type SfxType =
   | 'join'
   | 'start'
@@ -64,6 +68,9 @@ export interface RoundResult {
   gameId: GameId;
   standings: RoundStanding[];
   deltas: Record<string, number>;
+  round?: number;
+  totalRounds?: number;
+  mode?: SumoMode;
 }
 
 export interface RoomState {
@@ -88,6 +95,10 @@ export interface SumoPlayerState {
   vy: number;
   alive: boolean;
   eliminatedAt: number | null;
+  dashCooldownLeft: number;
+  dashActiveLeft: number;
+  facingAngle: number;
+  lastHitBy: string | null;
 }
 
 export interface SumoEliminationEntry {
@@ -95,6 +106,7 @@ export interface SumoEliminationEntry {
   name: string;
   avatar: string;
   time: number;
+  pushedByName?: string | null;
 }
 
 export interface SumoState {
@@ -106,6 +118,12 @@ export interface SumoState {
   elapsed: number;
   players: SumoPlayerState[];
   eliminationLog: SumoEliminationEntry[];
+  subphase: SumoSubphase;
+  mode: SumoMode;
+  round: number;
+  totalRounds: number;
+  countdownLeft: number;
+  shrinkStartsIn: number;
 }
 
 // --- Kuis Kilat ---
@@ -189,6 +207,9 @@ export interface ClientToServerEvents {
   'host:playAgain': () => void;
   'host:returnToLobby': () => void;
   'controller:sumoInput': (payload: { dx: number; dy: number }) => void;
+  'controller:sumoDash': () => void;
+  'sumo:selectMode': (payload: { mode: SumoMode }) => void;
+  'sumo:startRound': () => void;
   'controller:quizAnswer': (payload: { optionIndex: number }) => void;
   'controller:tap': () => void;
   'controller:boost': () => void;

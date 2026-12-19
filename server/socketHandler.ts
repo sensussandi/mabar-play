@@ -8,6 +8,7 @@ import type {
   RoundResult,
   ServerToClientEvents,
   SfxType,
+  SumoMode,
 } from '../shared/types';
 import { QuizEngine } from './games/quizEngine';
 import { SumoEngine } from './games/sumoEngine';
@@ -44,6 +45,7 @@ export function registerSocketHandlers(
 ): { stopAllLoops: () => void } {
   const activeGames = new Map<string, ActiveGame>();
   const lastTapSfxByRoom = new Map<string, number>();
+  const sumoMatch = new Map<string, { mode: SumoMode; round: number; totalRounds: number }>();
 
   const stopRoomGame = (code: string) => {
     const active = activeGames.get(code);
@@ -100,7 +102,33 @@ export function registerSocketHandlers(
     let tickIntervalMs: number;
 
     if (room.selectedGame === 'sumo') {
-      engine = new SumoEngine(room.players);
+      const inProgress = sumoMatch.get(room.code);
+
+      if (inProgress && inProgress.round < inProgress.totalRounds) {
+        // Continuing mid-match: next round skips Title, starts on Countdown
+        const nextRound = inProgress.round + 1;
+        sumoMatch.set(room.code, {
+          ...inProgress,
+          round: nextRound,
+        });
+        engine = new SumoEngine(room.players, {
+          mode: inProgress.mode,
+          round: nextRound,
+          totalRounds: inProgress.totalRounds,
+          initialSubphase: 'countdown',
+        });
+      } else {
+        // Fresh start (from lobby, or playAgain after final round): Title & Mode Select
+        const mode: SumoMode = inProgress?.mode ?? 'classic';
+        const totalRounds = mode === 'sudden-death' ? 1 : 3;
+        sumoMatch.set(room.code, { mode, round: 1, totalRounds });
+        engine = new SumoEngine(room.players, {
+          mode,
+          round: 1,
+          totalRounds,
+          initialSubphase: 'title',
+        });
+      }
       tickIntervalMs = Math.round(1000 / 30); // 30 Hz
     } else if (room.selectedGame === 'quiz') {
       engine = new QuizEngine(room.players);
@@ -160,6 +188,7 @@ export function registerSocketHandlers(
 
     if (res.roomClosed) {
       stopRoomGame(res.room.code);
+      sumoMatch.delete(res.room.code);
       io.to(res.room.code).emit('room:closed', {
         reason: 'Layar utama terputus. Sesi room telah ditutup.',
       });
@@ -174,6 +203,7 @@ export function registerSocketHandlers(
 
       if (res.room.players.length === 0 && res.room.phase !== 'lobby') {
         stopRoomGame(res.room.code);
+        sumoMatch.delete(res.room.code);
         roomManager.setPhase(res.room.code, 'lobby');
       }
 
@@ -232,6 +262,9 @@ export function registerSocketHandlers(
 
       const res = roomManager.selectGame(info.room.code, socket.id, payload.gameId);
       if (res.ok) {
+        if (payload.gameId !== 'sumo') {
+          sumoMatch.delete(info.room.code);
+        }
         emitRoomUpdate(res.room);
       }
     });
@@ -262,6 +295,7 @@ export function registerSocketHandlers(
       if (!roomManager.isHost(info.room.code, socket.id)) return;
 
       stopRoomGame(info.room.code);
+      sumoMatch.delete(info.room.code);
       roomManager.setPhase(info.room.code, 'lobby');
       emitRoomUpdate(info.room);
     });
@@ -270,19 +304,116 @@ export function registerSocketHandlers(
       const info = roomManager.getRoomBySocket(socket.id);
       if (!info || info.role !== 'player') return;
       if (!roomManager.isHost(info.room.code, socket.id)) return;
+      if (!payload || typeof payload !== 'object') return;
+
+      const active = activeGames.get(info.room.code);
+      if (info.room.phase === 'playing' && active?.engine instanceof SumoEngine) {
+        const state = active.engine.getState();
+        if (state.subphase === 'title') {
+          const nextMode: SumoMode = state.mode === 'classic' ? 'sudden-death' : 'classic';
+          if (active.engine.setMode(nextMode)) {
+            const match = sumoMatch.get(info.room.code);
+            if (match) {
+              sumoMatch.set(info.room.code, {
+                ...match,
+                mode: nextMode,
+                totalRounds: nextMode === 'sudden-death' ? 1 : 3,
+              });
+            }
+            io.to(info.room.code).emit('game:state', active.engine.getState());
+          }
+        }
+        return;
+      }
+
       if (info.room.phase !== 'lobby') return;
       if (info.room.lobbyStage === 'launch') return;
-      if (!payload || typeof payload !== 'object') return;
 
       if (roomManager.navigateGame(info.room.code, socket.id, payload.direction)) {
         emitRoomUpdate(info.room);
       }
     });
 
+    socket.on('controller:sumoDash', () => {
+      const info = roomManager.getRoomBySocket(socket.id);
+      if (!info || info.role !== 'player') return;
+
+      const active = activeGames.get(info.room.code);
+      if (active?.engine instanceof SumoEngine) {
+        const accepted = active.engine.dash(socket.id);
+        if (accepted) {
+          io.to(info.room.code).emit('game:sfx', 'boost');
+          io.to(info.room.code).emit('game:state', active.engine.getState());
+        }
+      }
+    });
+
+    socket.on('sumo:selectMode', (payload) => {
+      const info = roomManager.getRoomBySocket(socket.id);
+      if (!info) return;
+      if (info.role === 'player' && !roomManager.isHost(info.room.code, socket.id)) return;
+      if (info.role === 'screen') {
+        // screen role may also select
+      }
+      if (!payload || typeof payload !== 'object') return;
+      if (payload.mode !== 'classic' && payload.mode !== 'sudden-death') return;
+
+      const active = activeGames.get(info.room.code);
+      if (!(active?.engine instanceof SumoEngine)) return;
+
+      if (active.engine.setMode(payload.mode)) {
+        const match = sumoMatch.get(info.room.code);
+        if (match) {
+          sumoMatch.set(info.room.code, {
+            ...match,
+            mode: payload.mode,
+            totalRounds: payload.mode === 'sudden-death' ? 1 : 3,
+          });
+        }
+        io.to(info.room.code).emit('game:state', active.engine.getState());
+      }
+    });
+
+    socket.on('sumo:startRound', () => {
+      const info = roomManager.getRoomBySocket(socket.id);
+      if (!info) return;
+      if (info.role === 'player' && !roomManager.isHost(info.room.code, socket.id)) return;
+
+      if (info.room.phase === 'playing') {
+        const active = activeGames.get(info.room.code);
+        if (active?.engine instanceof SumoEngine) {
+          const state = active.engine.getState();
+          if (state.subphase === 'title') {
+            if (active.engine.startCountdown()) {
+              io.to(info.room.code).emit('game:state', active.engine.getState());
+              io.to(info.room.code).emit('game:sfx', 'join');
+            }
+          }
+        }
+        return;
+      }
+
+      if (info.room.phase === 'results' && info.room.selectedGame === 'sumo') {
+        if (info.room.players.length < MIN_PLAYERS) return;
+        startRoomGame(info.room);
+      }
+    });
     socket.on('remote:confirm', () => {
       const info = roomManager.getRoomBySocket(socket.id);
       if (!info || info.role !== 'player') return;
       if (!roomManager.isHost(info.room.code, socket.id)) return;
+
+      const active = activeGames.get(info.room.code);
+      if (info.room.phase === 'playing' && active?.engine instanceof SumoEngine) {
+        const state = active.engine.getState();
+        if (state.subphase === 'title') {
+          if (active.engine.startCountdown()) {
+            io.to(info.room.code).emit('game:state', active.engine.getState());
+          }
+        }
+        return;
+      }
+
       if (info.room.phase !== 'lobby') return;
       if (info.room.players.length < 1) return;
 
@@ -300,6 +431,7 @@ export function registerSocketHandlers(
         emitRoomUpdate(info.room);
       } else if (info.room.phase === 'results') {
         stopRoomGame(info.room.code);
+        sumoMatch.delete(info.room.code);
         roomManager.setPhase(info.room.code, 'lobby');
         roomManager.setLobbyStage(info.room.code, 'crew');
         emitRoomUpdate(info.room);
@@ -313,6 +445,9 @@ export function registerSocketHandlers(
 
       const updated = roomManager.selectGameByScreen(info.room.code, payload.gameId);
       if (updated) {
+        if (payload.gameId !== 'sumo') {
+          sumoMatch.delete(info.room.code);
+        }
         emitRoomUpdate(updated);
       }
     });

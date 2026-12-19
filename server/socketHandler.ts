@@ -622,8 +622,8 @@ export function registerSocketHandlers(
 
     socket.on('quiz:selectCategory', (payload) => {
       const info = roomManager.getRoomBySocket(socket.id);
-      if (!info || info.role !== 'player') return;
-      if (info.role === 'player' && !roomManager.isHost(info.room.code, socket.id)) return;
+      if (!info) return;
+      if (info.role !== 'screen' && !(info.role === 'player' && roomManager.isHost(info.room.code, socket.id))) return;
       if (!payload || typeof payload !== 'object') return;
       const category = payload.category;
       if (!['math', 'general', 'flags', 'mixed'].includes(category)) return;
@@ -639,8 +639,8 @@ export function registerSocketHandlers(
 
     socket.on('quiz:selectDuration', (payload) => {
       const info = roomManager.getRoomBySocket(socket.id);
-      if (!info || info.role !== 'player') return;
-      if (info.role === 'player' && !roomManager.isHost(info.room.code, socket.id)) return;
+      if (!info) return;
+      if (info.role !== 'screen' && !(info.role === 'player' && roomManager.isHost(info.room.code, socket.id))) return;
       if (!payload || typeof payload !== 'object') return;
       const duration = payload.duration;
       if (duration !== 5 && duration !== 10 && duration !== 15) return;
@@ -656,8 +656,8 @@ export function registerSocketHandlers(
 
     socket.on('quiz:startQuiz', () => {
       const info = roomManager.getRoomBySocket(socket.id);
-      if (!info || info.role !== 'player') return;
-      if (info.role === 'player' && !roomManager.isHost(info.room.code, socket.id)) return;
+      if (!info) return;
+      if (info.role !== 'screen' && !(info.role === 'player' && roomManager.isHost(info.room.code, socket.id))) return;
 
       const active = activeGames.get(info.room.code);
       if (!(active?.engine instanceof QuizEngine)) return;

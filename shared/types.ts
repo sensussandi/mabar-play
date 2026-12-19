@@ -1,0 +1,188 @@
+export type GameId = 'sumo' | 'quiz' | 'tap-race';
+
+export type RoomPhase = 'lobby' | 'playing' | 'results';
+
+export type SfxType =
+  | 'join'
+  | 'start'
+  | 'bump'
+  | 'fall'
+  | 'tap'
+  | 'boost'
+  | 'correct'
+  | 'wrong'
+  | 'win'
+  | 'reveal';
+
+export interface GameCatalogItem {
+  id: GameId;
+  title: string;
+  tagline: string;
+  description: string;
+  controlsHint: string;
+  icon: string;
+  accentColor: string;
+  minPlayers: number;
+  maxPlayers: number;
+}
+
+export interface Player {
+  id: string;
+  name: string;
+  avatar: string;
+  color: string;
+  score: number;
+  isHost: boolean;
+  joinedAt: number;
+}
+
+export interface RoundStanding {
+  playerId: string;
+  name: string;
+  avatar: string;
+  color: string;
+  rank: number;
+  pointsEarned: number;
+  totalScore?: number;
+  detail?: string;
+}
+
+export interface RoundResult {
+  gameId: GameId;
+  standings: RoundStanding[];
+  deltas: Record<string, number>;
+}
+
+export interface RoomState {
+  code: string;
+  screenSocketId: string;
+  phase: RoomPhase;
+  selectedGame: GameId;
+  players: Player[];
+  lastResults: RoundResult | null;
+}
+
+// --- Sumo Arena ---
+export interface SumoPlayerState {
+  id: string;
+  name: string;
+  avatar: string;
+  color: string;
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  alive: boolean;
+  eliminatedAt: number | null;
+}
+
+export interface SumoEliminationEntry {
+  playerId: string;
+  name: string;
+  avatar: string;
+  time: number;
+}
+
+export interface SumoState {
+  gameId: 'sumo';
+  arenaRadius: number;
+  initialRadius: number;
+  minRadius: number;
+  playerRadius: number;
+  elapsed: number;
+  players: SumoPlayerState[];
+  eliminationLog: SumoEliminationEntry[];
+}
+
+// --- Kuis Kilat ---
+export type QuizSubphase = 'question' | 'reveal';
+
+export interface QuizQuestion {
+  id: string;
+  category: string;
+  question: string;
+  options: [string, string, string, string];
+  correctIndex: 0 | 1 | 2 | 3;
+}
+
+export interface QuizAnswerAward {
+  optionIndex: number;
+  correct: boolean;
+  points: number;
+}
+
+export interface QuizState {
+  gameId: 'quiz';
+  subphase: QuizSubphase;
+  round: number;
+  totalRounds: number;
+  category: string;
+  question: string;
+  options: [string, string, string, string];
+  timeLeft: number;
+  duration: number;
+  correctIndex: number | null;
+  answeredPlayerIds: string[];
+  lastRoundAwards: Record<string, QuizAnswerAward>;
+  scores: Record<string, number>;
+}
+
+// --- Adu Cepat ---
+export interface TapRacePlayerState {
+  id: string;
+  name: string;
+  avatar: string;
+  color: string;
+  progress: number;
+  taps: number;
+  boostCooldownLeft: number;
+  boostActiveLeft: number;
+  finishRank: number | null;
+  finishTime: number | null;
+  active: boolean;
+}
+
+export interface TapRaceState {
+  gameId: 'tap-race';
+  timeLeft: number;
+  maxDuration: number;
+  elapsed: number;
+  players: TapRacePlayerState[];
+  firstFinishElapsed: number | null;
+}
+
+export type GameState = SumoState | QuizState | TapRaceState;
+
+// --- Socket.IO Protocol ---
+export interface CreateRoomAck {
+  ok: true;
+  room: RoomState;
+}
+
+export type JoinRoomAck =
+  | { ok: true; room: RoomState; player: Player }
+  | { ok: false; error: string };
+
+export interface ClientToServerEvents {
+  'screen:createRoom': (callback?: (res: CreateRoomAck) => void) => void;
+  'player:joinRoom': (
+    payload: { code: string; name: string; avatar?: string },
+    callback?: (res: JoinRoomAck) => void,
+  ) => void;
+  'host:selectGame': (payload: { gameId: GameId }) => void;
+  'host:startGame': () => void;
+  'host:playAgain': () => void;
+  'host:returnToLobby': () => void;
+  'controller:sumoInput': (payload: { dx: number; dy: number }) => void;
+  'controller:quizAnswer': (payload: { optionIndex: number }) => void;
+  'controller:tap': () => void;
+  'controller:boost': () => void;
+}
+
+export interface ServerToClientEvents {
+  'room:update': (room: RoomState) => void;
+  'game:state': (state: GameState) => void;
+  'game:sfx': (sfx: SfxType) => void;
+  'game:results': (results: RoundResult) => void;
+  'room:closed': (payload: { reason: string }) => void;
+}

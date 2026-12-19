@@ -22,8 +22,23 @@ html, body, #root {
   background-color: #120F0D !important;
   background-image: radial-gradient(ellipse 80% 45% at 50% 0%, #231C17 0%, #120F0D 70%) !important;
   color: #FAF3E8 !important;
-  font-family: inherit;
+  font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
   min-height: 100vh;
+}
+
+.landing-subtitle,
+.qr-caption,
+.tv-status,
+.tv-frame-title,
+.shelf-hint,
+.section-header-stack .section-subcopy,
+.cara-card p,
+.library-card-sub,
+.shelf-card-sub,
+.featured-hero-desc,
+.station-game-sub,
+.station-wait-line {
+  color: #C2B5A3 !important;
 }
 
 /* Focus ring override */

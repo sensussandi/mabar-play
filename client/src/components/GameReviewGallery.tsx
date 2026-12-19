@@ -30,7 +30,7 @@ const REVIEW_DATA: Record<GameId, ReviewItem[]> = {
       id: 'sumo-3',
       number: '03',
       title: 'Karakter Sumo 3D',
-      description: 'Model pegesum karakter 3D lengkap dengan sabuk mawashi warna-warni.',
+      description: 'Model pegulat sumo 3D lengkap dengan sabuk mawashi warna-warni.',
       imageUrl: '/previews/sumo-3-wrestler.jpg',
     },
     {

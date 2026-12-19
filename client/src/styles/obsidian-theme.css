@@ -1,0 +1,458 @@
+/* ==========================================================
+   OBSIDIAN-ESPRESSO-CRIMSON-GOLD MASTER THEME (Sumo Arena 3D G1)
+   ========================================================== */
+
+:root {
+  --bg-deep: #120F0D;
+  --surface-card: #1F1A17;
+  --surface-deep: #171311;
+  --surface-elevated: #2A231E;
+  --border-subtle: #3B2F26;
+  --border-subtle-soft: #3B2F26;
+  --border-active: #F59E0B;
+  --accent-sky: #F59E0B;
+  --cyan: #F59E0B;
+  --emerald: #22C55E;
+  --text-primary: #FAF3E8;
+  --text-secondary: #C2B5A3;
+  --text-muted: #8C7F70;
+}
+
+html, body, #root {
+  background-color: #120F0D !important;
+  background-image: radial-gradient(ellipse 80% 45% at 50% 0%, #231C17 0%, #120F0D 70%) !important;
+  color: #FAF3E8 !important;
+  font-family: inherit;
+  min-height: 100vh;
+}
+
+/* Focus ring override */
+:focus-visible {
+  outline: 2.5px solid #F59E0B !important;
+  outline-offset: 2px !important;
+}
+
+/* ==================== TACTILE BUTTONS ==================== */
+.btn, button.btn {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+/* Primary CTA (.btn-emerald, .hero-primary-cta) */
+.btn-emerald,
+button.btn-emerald,
+.hero-primary-cta {
+  background-color: #DC2626 !important;
+  color: #FFFFFF !important;
+  font-weight: 800 !important;
+  border: none !important;
+  border-radius: 12px !important;
+  box-shadow: 0 5px 0 #7F1D1D !important;
+  transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.14s ease !important;
+}
+
+.btn-emerald:hover:not(:disabled),
+button.btn-emerald:hover:not(:disabled),
+.hero-primary-cta:hover:not(:disabled) {
+  background-color: #EF4444 !important;
+  transform: translateY(-1px) !important;
+  box-shadow: 0 6px 0 #7F1D1D !important;
+}
+
+.btn-emerald:active:not(:disabled),
+button.btn-emerald:active:not(:disabled),
+.hero-primary-cta:active:not(:disabled) {
+  transform: translateY(4px) !important;
+  box-shadow: 0 1px 0 #7F1D1D !important;
+}
+
+/* Gold Accent / Confirm / OK Button (.btn-sky, .dpad-ok-emerald, .dpad-ok) */
+.btn-sky,
+button.btn-sky,
+.dpad-ok-emerald,
+.dpad-ok {
+  background-color: #F59E0B !important;
+  color: #120F0D !important;
+  font-weight: 800 !important;
+  border: 1px solid #FCD34D !important;
+  box-shadow: 0 4px 0 #92400E !important;
+  transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.14s ease !important;
+}
+
+.btn-sky:hover:not(:disabled),
+button.btn-sky:hover:not(:disabled),
+.dpad-ok-emerald:hover:not(:disabled),
+.dpad-ok:hover:not(:disabled) {
+  background-color: #FBBF24 !important;
+  transform: translateY(-1px) !important;
+  box-shadow: 0 5px 0 #92400E !important;
+}
+
+.btn-sky:active:not(:disabled),
+button.btn-sky:active:not(:disabled),
+.dpad-ok-emerald:active:not(:disabled),
+.dpad-ok:active:not(:disabled) {
+  transform: translateY(3px) !important;
+  box-shadow: 0 1px 0 #92400E !important;
+}
+
+/* Secondary / Timber Button (.btn-indigo, .btn-ghost, .dpad-arrow, .dpad-btn, .filter-pill, .station-preview-tab, .cpu-remove-btn) */
+.btn-indigo,
+button.btn-indigo,
+.btn-ghost,
+button.btn-ghost,
+.dpad-arrow,
+.dpad-btn,
+.filter-pill,
+.station-preview-tab,
+.cpu-remove-btn {
+  background-color: #1F1A17 !important;
+  border: 1px solid #3B2F26 !important;
+  color: #FAF3E8 !important;
+  font-weight: 800 !important;
+  box-shadow: 0 3px 0 #0A0807 !important;
+  transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.14s ease, border-color 0.14s ease !important;
+}
+
+.btn-indigo:hover:not(:disabled),
+button.btn-indigo:hover:not(:disabled),
+.btn-ghost:hover:not(:disabled),
+button.btn-ghost:hover:not(:disabled),
+.dpad-arrow:hover:not(:disabled),
+.dpad-btn:hover:not(:disabled),
+.filter-pill:hover:not(:disabled),
+.station-preview-tab:hover:not(:disabled),
+.cpu-remove-btn:hover:not(:disabled) {
+  background-color: #2A231E !important;
+  border-color: rgba(245, 158, 11, 0.55) !important;
+  transform: translateY(-1px) !important;
+  box-shadow: 0 4px 0 #0A0807 !important;
+  color: #FAF3E8 !important;
+}
+
+.btn-indigo:active:not(:disabled),
+button.btn-indigo:active:not(:disabled),
+.btn-ghost:active:not(:disabled),
+button.btn-ghost:active:not(:disabled),
+.dpad-arrow:active:not(:disabled),
+.dpad-btn:active:not(:disabled),
+.filter-pill:active:not(:disabled),
+.station-preview-tab:active:not(:disabled),
+.cpu-remove-btn:active:not(:disabled) {
+  transform: translateY(2px) !important;
+  box-shadow: 0 1px 0 #0A0807 !important;
+}
+
+/* ==================== STATUS PILLS ==================== */
+.pill {
+  background-color: #1F1A17 !important;
+  border: 1px solid #3B2F26 !important;
+  color: #FAF3E8 !important;
+}
+
+.pill-emerald,
+.ready-pill {
+  background-color: rgba(22, 163, 74, 0.14) !important;
+  border: 1px solid #16A34A !important;
+  color: #4ADE80 !important;
+}
+
+.pill-sky,
+.pill-amber,
+.pill-cyan,
+.pill-magenta,
+.featured-hero-badge,
+.station-badge {
+  background-color: rgba(245, 158, 11, 0.12) !important;
+  border: 1px solid rgba(245, 158, 11, 0.65) !important;
+  color: #F59E0B !important;
+}
+
+.pill-danger,
+.upcoming-tag {
+  background-color: rgba(220, 38, 38, 0.14) !important;
+  border: 1px solid rgba(220, 38, 38, 0.6) !important;
+  color: #FCA5A5 !important;
+}
+
+/* ==================== HOME / LANDING PAGE ==================== */
+.landing-nav-links a,
+.nav-text-btn {
+  color: #C2B5A3 !important;
+}
+
+.landing-nav-links a:hover,
+.nav-text-btn:hover {
+  color: #FAF3E8 !important;
+}
+
+.hero-code-pill {
+  background-color: #1F1A17 !important;
+  border: 1px solid #3B2F26 !important;
+}
+
+.hero-code-label {
+  color: #C2B5A3 !important;
+}
+
+.tv-frame {
+  background-color: #1B1613 !important;
+  border: 1px solid #3B2F26 !important;
+}
+
+.tv-room-chip {
+  background-color: #120F0D !important;
+  border: 1px solid #3B2F26 !important;
+  color: #F59E0B !important;
+}
+
+.tv-tile {
+  background-color: #171311 !important;
+  border: 1px solid #3B2F26 !important;
+  color: #C2B5A3 !important;
+}
+
+.tv-tile.is-highlighted {
+  border: 1.5px solid #F59E0B !important;
+  background-color: rgba(245, 158, 11, 0.12) !important;
+  color: #FAF3E8 !important;
+}
+
+.tv-remote-float {
+  background-color: #1F1A17 !important;
+  border: 1.5px solid #3B2F26 !important;
+}
+
+.cara-main-section,
+.library-section {
+  border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+
+.cara-card,
+.library-card {
+  background-color: #1F1A17 !important;
+  border: 1px solid rgba(255, 255, 255, 0.09) !important;
+  transition: transform 0.08s ease, background-color 0.14s ease, border-color 0.14s ease !important;
+}
+
+.cara-card:hover,
+.library-card:hover {
+  border-color: rgba(245, 158, 11, 0.55) !important;
+  background-color: #26201C !important;
+}
+
+.cara-card:active,
+.library-card:active {
+  transform: translateY(2px) !important;
+}
+
+.cara-badge {
+  background-color: #F59E0B !important;
+  color: #120F0D !important;
+}
+
+.library-card-cat {
+  color: #F59E0B !important;
+}
+
+.help-modal {
+  background-color: #1F1A17 !important;
+  border: 1px solid #3B2F26 !important;
+  color: #FAF3E8 !important;
+}
+
+/* ==================== CATALOG PAGE ==================== */
+.filter-pill {
+  background-color: #1F1A17 !important;
+  border: 1px solid #3B2F26 !important;
+  color: #C2B5A3 !important;
+}
+
+.filter-pill.active {
+  background-color: #F59E0B !important;
+  color: #120F0D !important;
+  border-color: #F59E0B !important;
+}
+
+.featured-hero {
+  background-color: #1F1A17 !important;
+  border: 1px solid #3B2F26 !important;
+}
+
+.shelf-card {
+  background-color: #1F1A17 !important;
+  border: 1px solid #3B2F26 !important;
+}
+
+.shelf-card-cover {
+  background-color: #14100E !important;
+  border-bottom: 1px solid #2E251F !important;
+}
+
+.shelf-card-footer {
+  background-color: #1F1A17 !important;
+}
+
+.shelf-card.selected {
+  border: 2px solid #F59E0B !important;
+  background-color: #251F1B !important;
+}
+
+.shelf-card:not(.dimmed):active {
+  transform: translateY(2px) !important;
+}
+
+/* ==================== SCREEN LOBBY (/screen) ==================== */
+.stepper-step {
+  background-color: #1F1A17 !important;
+  border: 1px solid #3B2F26 !important;
+  color: #C2B5A3 !important;
+}
+
+.stepper-step.is-active {
+  background-color: rgba(245, 158, 11, 0.12) !important;
+  border-color: #F59E0B !important;
+  color: #F59E0B !important;
+}
+
+.stepper-step.is-done {
+  background-color: rgba(22, 163, 74, 0.14) !important;
+  border-color: #16A34A !important;
+  color: #4ADE80 !important;
+}
+
+.stepper-sep {
+  background-color: #3B2F26 !important;
+}
+
+.station-qr-col,
+.scan-dock,
+.mini-invite-dock,
+.panel-card,
+.launch-deck {
+  background-color: #1F1A17 !important;
+  border: 1px solid #3B2F26 !important;
+}
+
+.scan-code-box {
+  background-color: #120F0D !important;
+  border: 1px solid #F59E0B !important;
+  color: #FAF3E8 !important;
+}
+
+.boarding-card {
+  background-color: #1F1A17 !important;
+  border: 1px solid #3B2F26 !important;
+}
+
+.boarding-card.is-host {
+  border-color: #16A34A !important;
+}
+
+.boarding-card.empty-slot {
+  background-color: rgba(23, 19, 17, 0.6) !important;
+  border: 1.5px dashed #3B2F26 !important;
+  color: #C2B5A3 !important;
+}
+
+.library-preview-item {
+  background-color: #1F1A17 !important;
+  border: 1px solid #3B2F26 !important;
+}
+
+.library-preview-item.spotlit {
+  border-color: #F59E0B !important;
+  background-color: rgba(245, 158, 11, 0.08) !important;
+}
+
+.spotlight-pill {
+  background-color: #F59E0B !important;
+  color: #120F0D !important;
+}
+
+.host-action-bar {
+  background-color: #1F1A17 !important;
+  border: 1px solid #3B2F26 !important;
+}
+
+.station-preview-tab {
+  background-color: #1F1A17 !important;
+  border: 1px solid #3B2F26 !important;
+  color: #C2B5A3 !important;
+}
+
+.station-preview-tab.is-active {
+  background-color: #F59E0B !important;
+  border-color: #F59E0B !important;
+  color: #120F0D !important;
+}
+
+.launch-chip {
+  background-color: #171311 !important;
+  border: 1px solid #3B2F26 !important;
+}
+
+.launch-chip.is-host {
+  border-color: #F59E0B !important;
+}
+
+.gmc-strip-nav {
+  background-color: #1F1A17 !important;
+  border: 1px solid #3B2F26 !important;
+  color: #FAF3E8 !important;
+}
+
+.gmc-strip-nav:hover {
+  background-color: #2A231E !important;
+  border-color: #F59E0B !important;
+}
+
+/* ==================== MOBILE CONTROLLER (/play) ==================== */
+.play-topbar,
+.join-card {
+  background-color: #1F1A17 !important;
+  border: 1px solid #3B2F26 !important;
+}
+
+.code-box-cell,
+.text-input {
+  background-color: #120F0D !important;
+  border: 1px solid #3B2F26 !important;
+  color: #FAF3E8 !important;
+}
+
+.code-box-cell:focus,
+.text-input:focus {
+  border-color: #F59E0B !important;
+}
+
+.dpad-housing {
+  background: radial-gradient(circle, #241E1A 0%, #14100E 78%) !important;
+  border: 1.5px solid #3B2F26 !important;
+}
+
+.avatar-btn {
+  background-color: #171311 !important;
+  border: 1px solid #3B2F26 !important;
+}
+
+.avatar-btn.active {
+  border-color: #F59E0B !important;
+  background-color: rgba(245, 158, 11, 0.14) !important;
+}
+
+.brand-mark-box {
+  background-color: #F59E0B !important;
+}
+
+.brand-mark-dot {
+  background-color: #120F0D !important;
+}
+
+/* Additional component cards and surfaces */
+.panel-card,
+.summary-card,
+.rules-card {
+  background-color: #1F1A17 !important;
+  border: 1px solid #3B2F26 !important;
+}

@@ -1,11 +1,11 @@
-/* Live gameplay preview showcase & rich thumbnails for all games */
+/* Live gameplay preview showcase & rich thumbnails for all games (Obsidian Theme) */
 
 .gp-showcase {
   width: 100%;
   border-radius: 14px;
   overflow: hidden;
-  border: 1.5px solid #4A68AA;
-  background: #0B1933;
+  border: 1.5px solid #3B2F26;
+  background: #1F1A17;
   position: relative;
 }
 
@@ -69,7 +69,7 @@
   aspect-ratio: 16 / 9;
   border-radius: 12px;
   overflow: hidden;
-  background: #0A0E17;
+  background: #171311;
   width: 100%;
 }
 
@@ -88,22 +88,22 @@
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  background: rgba(11, 25, 51, 0.65);
-  border: 1px solid rgba(165, 215, 232, 0.3);
-  color: #F4F8FB;
+  background: rgba(31, 26, 23, 0.85);
+  border: 1px solid #3B2F26;
+  color: #FAF3E8;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  opacity: 0.72;
-  transition: opacity 0.2s ease, background-color 0.2s ease;
+  opacity: 0.85;
+  transition: opacity 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
   padding: 0;
 }
 
 .gmc-stage-arrow:hover {
   opacity: 1;
-  background: rgba(21, 46, 94, 0.9);
-  border-color: #A5D7E8;
+  background: #2A231E;
+  border-color: #F59E0B;
 }
 
 .gmc-stage-arrow--left {
@@ -127,21 +127,22 @@
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  background: #15284B;
-  border: 1px solid #3B5591;
-  color: #F4F8FB;
+  background: #1F1A17;
+  border: 1px solid #3B2F26;
+  color: #FAF3E8;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  opacity: 0.75;
-  transition: opacity 0.15s ease, border-color 0.15s ease;
+  opacity: 0.85;
+  transition: opacity 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
   padding: 0;
 }
 
 .gmc-strip-nav:hover {
   opacity: 1;
-  border-color: #A5D7E8;
+  background: #2A231E;
+  border-color: #F59E0B;
 }
 
 .gmc-thumbs {
@@ -159,9 +160,9 @@
   border-radius: 8px;
   overflow: hidden;
   padding: 0;
-  border: 2px solid transparent;
-  background: #0B1933;
-  opacity: 0.6;
+  border: 2px solid #3B2F26;
+  background: #171311;
+  opacity: 0.65;
   cursor: pointer;
   transition: opacity 0.2s ease, border-color 0.2s ease;
   position: relative;
@@ -169,10 +170,11 @@
 
 .gmc-thumb:hover {
   opacity: 1;
+  border-color: rgba(245, 158, 11, 0.55);
 }
 
 .gmc-thumb.is-active {
-  border-color: #FFFFFF;
+  border-color: #F59E0B;
   opacity: 1;
 }
 
@@ -208,7 +210,7 @@
 .gp-quiz-stage {
   width: 100%;
   height: 100%;
-  background: linear-gradient(180deg, #10254A 0%, #091730 100%);
+  background: linear-gradient(180deg, #1F1A17 0%, #171311 100%);
   padding: 14px 16px;
   display: flex;
   flex-direction: column;
@@ -227,9 +229,9 @@
   font-size: 0.68rem;
   font-weight: 800;
   letter-spacing: 0.06em;
-  color: #A5D7E8;
-  background: rgba(165, 215, 232, 0.12);
-  border: 1px solid rgba(165, 215, 232, 0.35);
+  color: #F59E0B;
+  background: rgba(245, 158, 11, 0.12);
+  border: 1px solid rgba(245, 158, 11, 0.4);
   padding: 3px 9px;
   border-radius: 999px;
 }
@@ -248,14 +250,14 @@
   width: 100%;
   height: 5px;
   border-radius: 999px;
-  background: #19376D;
+  background: #120F0D;
   overflow: hidden;
 }
 
 .gp-quiz-bar-fill {
   height: 100%;
   width: 72%;
-  background: #A5D7E8;
+  background: #F59E0B;
   border-radius: 999px;
   transition: width 0.5s ease, background-color 0.3s ease;
 }
@@ -266,14 +268,14 @@
 }
 
 .gp-quiz-question {
-  background: #163061;
-  border: 1px solid #3B5591;
+  background: #171311;
+  border: 1px solid #3B2F26;
   border-radius: 10px;
   padding: 10px 12px;
   font-size: 0.84rem;
   font-weight: 700;
   line-height: 1.38;
-  color: #F4F8FB;
+  color: #FAF3E8;
   text-align: left;
 }
 
@@ -289,8 +291,8 @@
   gap: 8px;
   padding: 7px 9px;
   border-radius: 9px;
-  background: #132A54;
-  border: 1.5px solid #3B5591;
+  background: #171311;
+  border: 1.5px solid #3B2F26;
   transition: border-color 0.25s ease, opacity 0.25s ease, background-color 0.25s ease;
 }
 
@@ -312,14 +314,15 @@
   justify-content: center;
   font-size: 0.72rem;
   font-weight: 800;
-  color: #FFFFFF;
+  color: #120F0D;
+  background: #F59E0B;
   flex-shrink: 0;
 }
 
 .gp-quiz-opt-text {
   font-size: 0.76rem;
   font-weight: 700;
-  color: #F4F8FB;
+  color: #FAF3E8;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -337,11 +340,11 @@
   gap: 5px;
   padding: 3px 8px;
   border-radius: 999px;
-  background: #0D1F40;
-  border: 1px solid #354E85;
+  background: #171311;
+  border: 1px solid #3B2F26;
   font-size: 0.68rem;
   font-weight: 700;
-  color: #C9D8F2;
+  color: #C2B5A3;
 }
 
 .gp-dot {
@@ -356,7 +359,7 @@
 .gp-race-stage {
   width: 100%;
   height: 100%;
-  background: linear-gradient(180deg, #0D2246 0%, #07142B 100%);
+  background: linear-gradient(180deg, #1F1A17 0%, #171311 100%);
   padding: 14px 16px;
   display: flex;
   flex-direction: column;
@@ -385,7 +388,7 @@
 .gp-race-clock {
   font-size: 0.7rem;
   font-weight: 800;
-  color: #A5D7E8;
+  color: #F59E0B;
 }
 
 .gp-race-lanes {
@@ -406,7 +409,7 @@
   justify-content: space-between;
   font-size: 0.74rem;
   font-weight: 700;
-  color: #F4F8FB;
+  color: #FAF3E8;
 }
 
 .gp-race-name {
@@ -419,7 +422,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  color: #AEC2E2;
+  color: #C2B5A3;
   font-variant-numeric: tabular-nums;
 }
 
@@ -429,15 +432,15 @@
   padding: 1px 6px;
   border-radius: 999px;
   background: #F59E0B;
-  color: #1A1205;
+  color: #120F0D;
 }
 
 .gp-race-track {
   position: relative;
   height: 14px;
   border-radius: 999px;
-  background: #132A54;
-  border: 1px solid #354E85;
+  background: #120F0D;
+  border: 1px solid #3B2F26;
   overflow: hidden;
 }
 
@@ -455,8 +458,8 @@
   width: 12px;
   height: 12px;
   border-radius: 50%;
-  background: #F4F8FB;
-  border: 2.5px solid #22C55E;
+  background: #FAF3E8;
+  border: 2.5px solid #F59E0B;
   transition: left 0.25s linear;
 }
 
@@ -469,16 +472,16 @@
   border-radius: 2px;
   background: repeating-linear-gradient(
     to bottom,
-    #F4F8FB 0px,
-    #F4F8FB 3px,
-    #0B2447 3px,
-    #0B2447 6px
+    #FAF3E8 0px,
+    #FAF3E8 3px,
+    #120F0D 3px,
+    #120F0D 6px
   );
 }
 
 .gp-race-hint {
   font-size: 0.74rem;
-  color: #9BB2D6;
+  color: #8C7F70;
   text-align: center;
 }
 
@@ -508,13 +511,13 @@
 .station-game-title {
   font-size: 1.85rem;
   font-weight: 800;
-  color: #F4F8FB;
+  color: #FAF3E8;
   margin: 0;
 }
 
 .station-game-sub {
   margin: 4px 0 16px;
-  color: #9BB2D6;
+  color: #C2B5A3;
   font-size: 0.95rem;
   font-weight: 600;
 }
@@ -525,13 +528,13 @@
   gap: 8px;
   margin-top: 14px;
   font-size: 0.88rem;
-  color: #A5D7E8;
+  color: #F59E0B;
   font-weight: 600;
 }
 
 .station-qr-col {
-  background: #11274E;
-  border: 1.5px solid #4A68AA;
+  background: #1F1A17;
+  border: 1.5px solid #3B2F26;
   border-radius: 18px;
   padding: 22px;
   display: flex;
@@ -553,9 +556,9 @@
   font-family: inherit;
   padding: 7px 14px;
   border-radius: 999px;
-  border: 1px solid #4A68AA;
-  background: #11274E;
-  color: #AEC2E2;
+  border: 1px solid #3B2F26;
+  background: #1F1A17;
+  color: #C2B5A3;
   font-size: 0.8rem;
   font-weight: 700;
   cursor: pointer;
@@ -563,14 +566,14 @@
 }
 
 .station-preview-tab:hover {
-  border-color: #A5D7E8;
-  color: #F4F8FB;
+  border-color: #F59E0B;
+  color: #FAF3E8;
 }
 
 .station-preview-tab.is-active {
-  background: #A5D7E8;
-  border-color: #A5D7E8;
-  color: #06142A;
+  background: #F59E0B;
+  border-color: #F59E0B;
+  color: #120F0D;
   font-weight: 800;
 }
 
@@ -587,7 +590,8 @@
   height: 148px;
   border-radius: 12px;
   overflow: hidden;
-  border: 1px solid rgba(91, 121, 189, 0.45);
+  border: 1px solid #3B2F26;
+  background: #171311;
   margin-bottom: 4px;
 }
 
@@ -620,7 +624,6 @@
   }
 }
 
-
 /* CPU opponent controls */
 .station-qr-actions {
   display: flex;
@@ -637,9 +640,9 @@
   margin-left: auto;
   padding: 6px 10px;
   border-radius: 999px;
-  border: 1px solid #3A4F73;
-  background: #132645;
-  color: #D6E3F7;
+  border: 1px solid #3B2F26;
+  background: #1F1A17;
+  color: #FAF3E8;
   font: inherit;
   font-size: 0.72rem;
   font-weight: 700;
@@ -663,14 +666,14 @@
   gap: 10px;
   padding: 12px 14px;
   border-radius: 14px;
-  border: 1px solid #3A4F73;
-  background: #0F2142;
+  border: 1px solid #3B2F26;
+  background: #1F1A17;
 }
 
 .cpu-action-row-label {
   font-size: 0.82rem;
   font-weight: 800;
-  color: #D6E3F7;
+  color: #FAF3E8;
 }
 
 .cpu-action-row-buttons {

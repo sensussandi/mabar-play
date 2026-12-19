@@ -7,6 +7,8 @@ interface RemoteControllerProps {
   onNavigate: (dir: RemoteDirection) => void;
   onConfirm: () => void;
   onLeave: () => void;
+  onAddBot?: () => void;
+  onRemoveBot?: () => void;
 }
 
 function RemoteArrow({ dir }: { dir: RemoteDirection }) {
@@ -31,9 +33,12 @@ export function RemoteController({
   onNavigate,
   onConfirm,
   onLeave,
+  onAddBot,
+  onRemoveBot,
 }: RemoteControllerProps) {
   const host = room.players.find((p) => p.isHost);
   const selectedGame = GAME_CATALOG.find((g) => g.id === room.selectedGame);
+  const botCount = room.players.filter((p) => p.isBot).length;
 
   return (
     <div className="play-shell">
@@ -142,6 +147,30 @@ export function RemoteController({
             </button>
           </div>
         </div>
+
+        {me.isHost && onAddBot && onRemoveBot && (
+          <div className="cpu-action-row" role="group" aria-label="Kendali lawan CPU">
+            <span className="cpu-action-row-label">Lawan CPU: {botCount}</span>
+            <div className="cpu-action-row-buttons">
+              <button
+                type="button"
+                className="btn btn-indigo"
+                onClick={onAddBot}
+                disabled={room.players.length >= MAX_PLAYERS}
+              >
+                + Tambah CPU
+              </button>
+              <button
+                type="button"
+                className="btn btn-indigo"
+                onClick={onRemoveBot}
+                disabled={botCount === 0}
+              >
+                Hapus CPU
+              </button>
+            </div>
+          </div>
+        )}
 
         <p
           style={{

@@ -619,3 +619,67 @@
     height: 28px;
   }
 }
+
+
+/* CPU opponent controls */
+.station-qr-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+}
+
+.station-qr-actions .btn {
+  width: 100%;
+}
+
+.cpu-remove-btn {
+  margin-left: auto;
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid #3A4F73;
+  background: #132645;
+  color: #D6E3F7;
+  font: inherit;
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+}
+
+.cpu-remove-btn:hover,
+.cpu-remove-btn:focus-visible {
+  border-color: #EF4444;
+  color: #FEE2E2;
+  background: #2A1820;
+  outline: none;
+}
+
+.cpu-action-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid #3A4F73;
+  background: #0F2142;
+}
+
+.cpu-action-row-label {
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: #D6E3F7;
+}
+
+.cpu-action-row-buttons {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.cpu-action-row-buttons .btn {
+  padding: 8px 12px;
+  font-size: 0.8rem;
+}

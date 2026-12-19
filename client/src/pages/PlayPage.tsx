@@ -179,6 +179,14 @@ export function PlayPage({ onNavigate }: PlayPageProps) {
     getSocket().emit('controller:sumoGuard', { active });
   }, []);
 
+  const handleAddBot = useCallback(() => {
+    getSocket().emit('room:addBot');
+  }, []);
+
+  const handleRemoveBot = useCallback(() => {
+    getSocket().emit('room:removeBot');
+  }, []);
+
   const handleQuizAnswer = useCallback((optionIndex: number) => {
     getSocket().emit('controller:quizAnswer', { optionIndex });
   }, []);
@@ -217,6 +225,8 @@ export function PlayPage({ onNavigate }: PlayPageProps) {
           selectedGame={selectedGame ?? GAME_CATALOG[0]}
           onBackToRemote={handleRemoteBack}
           onStartGame={handleStartGame}
+          onAddBot={handleAddBot}
+          onRemoveBot={handleRemoveBot}
         />
       );
     }
@@ -227,6 +237,8 @@ export function PlayPage({ onNavigate }: PlayPageProps) {
         onNavigate={handleRemoteNavigate}
         onConfirm={handleRemoteConfirm}
         onLeave={handleLeaveRoom}
+        onAddBot={handleAddBot}
+        onRemoveBot={handleRemoveBot}
       />
     );
   }

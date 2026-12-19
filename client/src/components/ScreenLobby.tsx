@@ -15,6 +15,8 @@ interface ScreenLobbyProps {
   onSelectGame: (gameId: GameId) => void;
   onSetLobbyStage: (stage: LobbyStage) => void;
   onStartGame: () => void;
+  onAddBot: () => void;
+  onRemoveBot: (playerId?: string) => void;
 }
 
 export function ScreenLobby(props: ScreenLobbyProps) {
@@ -27,6 +29,8 @@ export function ScreenLobby(props: ScreenLobbyProps) {
     onSelectGame,
     onSetLobbyStage,
     onStartGame,
+    onAddBot,
+    onRemoveBot,
   } = props;
   const [qrDataUrl, setQrDataUrl] = useState<string>('');
 
@@ -87,13 +91,20 @@ export function ScreenLobby(props: ScreenLobbyProps) {
 
         <div className="screen-topbar-right">
           {room.lobbyStage === 'launch' && (
-            <button
-              type="button"
-              className="btn btn-indigo"
-              onClick={() => onSetLobbyStage('crew')}
-            >
-              + Tambah HP Lain
-            </button>
+            <>
+              <button
+                type="button"
+                className="btn btn-indigo"
+                onClick={() => onSetLobbyStage('crew')}
+              >
+                + Tambah HP Lain
+              </button>
+              {room.players.length < MAX_PLAYERS && (
+                <button type="button" className="btn btn-indigo" onClick={onAddBot}>
+                  + Tambah CPU
+                </button>
+              )}
+            </>
           )}
           <span className="pill">ROOM: {room.code}</span>
           <button
@@ -169,13 +180,23 @@ export function ScreenLobby(props: ScreenLobbyProps) {
               <div className="wifi-hint">
                 Buka di browser HP: <strong>{joinUrl}</strong>
               </div>
-              <button
-                type="button"
-                className="btn btn-indigo"
-                onClick={openController}
-              >
-                + Buka Controller (Tab Baru)
-              </button>
+              <div className="station-qr-actions">
+                <button
+                  type="button"
+                  className="btn btn-indigo"
+                  onClick={openController}
+                >
+                  + Buka Controller (Tab Baru)
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-ghost"
+                  onClick={onAddBot}
+                  disabled={room.players.length >= MAX_PLAYERS}
+                >
+                  + Tambah Lawan CPU
+                </button>
+              </div>
             </div>
           </div>
         )}
@@ -201,10 +222,29 @@ export function ScreenLobby(props: ScreenLobbyProps) {
                     </div>
                     <div className="boarding-card-info">
                       <div className="player-tile-name">{p.name}</div>
-                      <div className="boarding-meta" style={{ color: p.isHost ? '#4ADE80' : '#A5D7E8' }}>
-                        {p.isHost ? 'HOST • REMOTE AKTIF' : `PEMAIN #${idx + 1} • SIAP`}
+                      <div
+                        className="boarding-meta"
+                        style={{
+                          color: p.isHost ? '#4ADE80' : p.isBot ? '#F59E0B' : '#A5D7E8',
+                        }}
+                      >
+                        {p.isHost
+                          ? 'HOST • REMOTE AKTIF'
+                          : p.isBot
+                            ? 'CPU • SIAP'
+                            : `PEMAIN #${idx + 1} • SIAP`}
                       </div>
                     </div>
+                    {p.isBot && (
+                      <button
+                        type="button"
+                        className="cpu-remove-btn"
+                        aria-label={`Hapus ${p.name}`}
+                        onClick={() => onRemoveBot(p.id)}
+                      >
+                        Hapus
+                      </button>
+                    )}
                   </div>
                 ))}
                 {Array.from({ length: Math.max(0, 4 - room.players.length) }).map((_, i) => (
@@ -235,7 +275,9 @@ export function ScreenLobby(props: ScreenLobbyProps) {
 
               <div className="host-action-bar">
                 <span className="host-action-bar-text">
-                  {host?.name ?? 'Host'} (Host) siap? Tekan OK di HP atau lanjut di sini
+                  {room.players.length > 0 && room.players.every((p) => p.isBot)
+                    ? 'Siap tonton duel CPU atau scan QR untuk ikut main!'
+                    : `${host?.name ?? 'Host'} (Host) siap? Tekan OK di HP atau lanjut di sini`}
                 </span>
                 <button
                   type="button"
@@ -266,9 +308,19 @@ export function ScreenLobby(props: ScreenLobbyProps) {
               <div className="scan-code-box" aria-label={`Kode room ${room.code}`}>
                 {room.code}
               </div>
-              <button type="button" className="btn btn-indigo" onClick={openController}>
-                + Buka Controller (Tab Baru)
-              </button>
+              <div className="station-qr-actions">
+                <button type="button" className="btn btn-indigo" onClick={openController}>
+                  + Buka Controller (Tab Baru)
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-indigo"
+                  onClick={onAddBot}
+                  disabled={room.players.length >= MAX_PLAYERS}
+                >
+                  + Tambah Lawan CPU
+                </button>
+              </div>
             </aside>
           </section>
         )}
@@ -289,7 +341,7 @@ export function ScreenLobby(props: ScreenLobbyProps) {
                       <span className="chip-dot" style={{ background: p.color }} aria-hidden="true" />
                       <span>
                         {p.name}
-                        {p.isHost ? ' (Host)' : ''}
+                        {p.isHost ? ' (Host)' : p.isBot ? ' (CPU)' : ''}
                       </span>
                     </div>
                   ))}

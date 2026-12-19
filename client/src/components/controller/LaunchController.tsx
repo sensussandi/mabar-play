@@ -1,4 +1,4 @@
-import { MIN_PLAYERS } from '../../../../shared/constants';
+import { MAX_PLAYERS, MIN_PLAYERS } from '../../../../shared/constants';
 import type { Player, RoomState, GameCatalogItem } from '../../../../shared/types';
 
 interface LaunchControllerProps {
@@ -7,6 +7,8 @@ interface LaunchControllerProps {
   selectedGame: GameCatalogItem;
   onBackToRemote: () => void;
   onStartGame: () => void;
+  onAddBot?: () => void;
+  onRemoveBot?: () => void;
 }
 
 export function LaunchController({
@@ -15,8 +17,11 @@ export function LaunchController({
   selectedGame,
   onBackToRemote,
   onStartGame,
+  onAddBot,
+  onRemoveBot,
 }: LaunchControllerProps) {
   const canStart = room.players.length >= MIN_PLAYERS;
+  const botCount = room.players.filter((p) => p.isBot).length;
 
   return (
     <div className="play-shell">
@@ -59,6 +64,30 @@ export function LaunchController({
             {selectedGame.id === 'tap-race' && <div className="preview-tap-btn">TAP</div>}
           </div>
         </section>
+
+        {me.isHost && onAddBot && onRemoveBot && (
+          <div className="cpu-action-row" role="group" aria-label="Kendali lawan CPU">
+            <span className="cpu-action-row-label">Lawan CPU: {botCount}</span>
+            <div className="cpu-action-row-buttons">
+              <button
+                type="button"
+                className="btn btn-indigo"
+                onClick={onAddBot}
+                disabled={room.players.length >= MAX_PLAYERS}
+              >
+                + Tambah CPU
+              </button>
+              <button
+                type="button"
+                className="btn btn-indigo"
+                onClick={onRemoveBot}
+                disabled={botCount === 0}
+              >
+                Hapus CPU
+              </button>
+            </div>
+          </div>
+        )}
 
         {me.isHost ? (
           <button

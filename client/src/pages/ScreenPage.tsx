@@ -116,6 +116,8 @@ export function ScreenPage({ onNavigate }: ScreenPageProps) {
       onSelectGame={(gameId: GameId) => getSocket().emit('screen:selectGame', { gameId })}
       onSetLobbyStage={(stage: LobbyStage) => getSocket().emit('screen:setLobbyStage', { stage })}
       onStartGame={() => getSocket().emit('screen:startGame')}
+      onAddBot={() => getSocket().emit('room:addBot')}
+      onRemoveBot={(playerId?: string) => getSocket().emit('room:removeBot', playerId ? { playerId } : undefined)}
     />
   );
 }

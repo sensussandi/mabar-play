@@ -488,3 +488,464 @@ body,
     align-self: center;
   }
 }
+
+/* ==================== CLEAN TYPOGRAPHY & SCROLL RHYTHM ==================== */
+a.btn,
+.btn {
+  text-decoration: none;
+}
+
+.landing-page {
+  max-width: 1080px;
+  padding: 24px 32px 96px;
+}
+
+.landing-nav {
+  padding: 4px 0 18px;
+}
+
+.landing-nav-links {
+  gap: 28px;
+  font-size: 0.92rem;
+  font-weight: 600;
+  align-items: center;
+}
+
+.landing-nav-links a,
+.landing-nav-links .nav-text-btn {
+  color: #C2D4EE;
+  font-size: 0.92rem;
+  font-weight: 600;
+  line-height: 1.4;
+  padding: 4px 0;
+}
+
+.landing-nav-links a:hover,
+.landing-nav-links .nav-text-btn:hover {
+  color: #F4F8FB;
+}
+
+.landing-main {
+  display: flex;
+  flex-direction: column;
+}
+
+.landing-hero {
+  text-align: center;
+  margin: 0 auto;
+  padding: 68px 0 44px;
+  max-width: 720px;
+}
+
+.landing-title {
+  margin: 0 0 18px;
+  font-size: clamp(2.05rem, 4.1vw, 3.15rem);
+  line-height: 1.16;
+  font-weight: 800;
+  letter-spacing: -0.028em;
+  color: #F4F8FB;
+}
+
+.landing-subtitle {
+  margin: 0 auto;
+  max-width: 540px;
+  font-size: 1.02rem;
+  line-height: 1.65;
+  color: #AEC2E2;
+}
+
+.hero-cta-row {
+  margin-top: 32px;
+  gap: 14px;
+}
+
+/* TV Stage: generous vertical breathing room below overlapping remote */
+.tv-stage-wrap {
+  max-width: 820px;
+  width: 100%;
+  margin: 12px auto 116px;
+}
+
+.tv-frame {
+  padding: 26px 28px 28px;
+  background: rgba(17, 39, 78, 0.92);
+  border: 1px solid #4A68AA;
+  border-radius: 20px;
+}
+
+.tv-frame-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+  padding-right: 170px;
+}
+
+.tv-frame-title {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  color: #9BB2D6;
+  margin: 0;
+}
+
+.tv-room-chip {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #A5D7E8;
+  background: #0B2447;
+  border: 1px solid #4A68AA;
+  border-radius: 999px;
+  padding: 4px 10px;
+}
+
+.tv-status {
+  margin: 20px 0 0;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: #9BB2D6;
+}
+
+.tv-remote-float {
+  right: 16px;
+  bottom: -24px;
+  padding: 16px 14px;
+  border: 1.5px solid #5B79BD;
+  box-shadow: 0 12px 28px rgba(4, 12, 28, 0.45);
+}
+
+/* Clean stacked section headers */
+.section-header-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  max-width: 560px;
+}
+
+.section-header-stack .section-heading {
+  text-align: left;
+  margin: 0;
+  font-size: 1.55rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+  color: #F4F8FB;
+}
+
+.section-header-stack .section-subcopy {
+  margin: 0;
+  font-size: 0.96rem;
+  line-height: 1.6;
+  color: #9BB2D6;
+  max-width: 520px;
+}
+
+/* Section 2: Cara Main */
+.cara-main-section {
+  margin: 0;
+  padding: 68px 0;
+  border-top: 1px solid rgba(123, 150, 220, 0.22);
+}
+
+.cara-main-section .section-header-stack {
+  margin-bottom: 34px;
+}
+
+ol.cara-main-grid {
+  gap: 22px;
+}
+
+.cara-card {
+  background: rgba(25, 55, 109, 0.78);
+  border: 1px solid #4A68AA;
+  border-radius: 18px;
+  padding: 28px 24px;
+  gap: 12px;
+}
+
+.cara-badge {
+  width: 36px;
+  height: 36px;
+  font-size: 0.88rem;
+  font-weight: 800;
+  margin-bottom: 4px;
+}
+
+.cara-card h3 {
+  margin: 0;
+  font-size: 1.06rem;
+  font-weight: 800;
+  line-height: 1.35;
+  color: #F4F8FB;
+}
+
+.cara-card p {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.62;
+  color: #AEC2E2;
+}
+
+/* Section 3: Library on Home */
+.library-section {
+  margin: 0;
+  padding: 68px 0 24px;
+  border-top: 1px solid rgba(123, 150, 220, 0.22);
+}
+
+.library-header-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-bottom: 32px;
+}
+
+.library-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+}
+
+.library-card {
+  background: rgba(25, 55, 109, 0.78);
+  border: 1px solid #4A68AA;
+  border-radius: 18px;
+  padding: 24px;
+  gap: 10px;
+  transition: border-color 0.16s ease, background-color 0.16s ease;
+}
+
+.library-card:hover {
+  border-color: #A5D7E8;
+  background: #1E417F;
+  box-shadow: none;
+}
+
+.library-card-cat {
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #A5D7E8;
+}
+
+.library-card-title {
+  font-size: 1.15rem;
+  font-weight: 800;
+  line-height: 1.3;
+  color: #F4F8FB;
+}
+
+.library-card-sub {
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: #AEC2E2;
+}
+
+/* ==================== CATALOG CLEAN RHYTHM ==================== */
+.catalog-page {
+  max-width: 1160px;
+  padding: 24px 32px 88px;
+  gap: 36px;
+}
+
+.catalog-main {
+  gap: 52px;
+}
+
+.featured-hero {
+  padding: 36px 40px;
+  gap: 32px;
+  border: 1px solid #4A68AA;
+}
+
+.featured-hero h1 {
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.18;
+  margin: 6px 0 4px;
+}
+
+.featured-hero-desc {
+  max-width: 520px;
+  font-size: 0.98rem;
+  line-height: 1.65;
+  color: #AEC2E2;
+}
+
+.shelf-row {
+  gap: 20px;
+}
+
+.shelf-header {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 6px;
+}
+
+.shelf-header h2 {
+  font-size: 1.3rem;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  color: #F4F8FB;
+}
+
+.shelf-hint {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.5;
+  color: #9BB2D6;
+}
+
+.shelf-grid {
+  gap: 20px;
+}
+
+.shelf-card-footer {
+  padding: 18px 20px;
+  gap: 6px;
+}
+
+.shelf-card-title {
+  font-size: 1.02rem;
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.shelf-card-sub {
+  font-size: 0.86rem;
+  line-height: 1.5;
+  color: #AEC2E2;
+}
+
+/* ==================== MAIN SCREEN CLEAN RHYTHM & QR CAPTION FIX ==================== */
+.screen-shell {
+  padding: 24px 32px 36px;
+  gap: 24px;
+}
+
+.station-card {
+  padding: 36px;
+  gap: 32px;
+  border: 1px solid #4A68AA;
+}
+
+.station-card-left {
+  justify-content: center;
+  gap: 18px;
+}
+
+.station-card h1 {
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+}
+
+.station-sub {
+  max-width: 500px;
+  font-size: 0.98rem;
+  line-height: 1.65;
+  color: #AEC2E2;
+}
+
+.scan-dock {
+  justify-content: center;
+  padding: 32px 28px;
+  gap: 16px;
+}
+
+.scan-dock h2 {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+}
+
+.qr-caption {
+  color: #AEC2E2;
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+
+.crew-main h1 {
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  margin-bottom: 4px;
+}
+
+.crew-sub {
+  font-size: 0.95rem;
+  line-height: 1.6;
+  color: #AEC2E2;
+  margin-bottom: 12px;
+}
+
+.launch-deck {
+  padding: 32px 36px;
+}
+
+.launch-game-title {
+  font-weight: 800;
+  letter-spacing: -0.025em;
+}
+
+.launch-game-desc {
+  max-width: 560px;
+  line-height: 1.65;
+  color: #AEC2E2;
+}
+
+@media (max-width: 960px) {
+  .library-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .tv-frame-bar {
+    padding-right: 0;
+  }
+
+  .tv-stage-wrap {
+    margin: 8px auto 72px;
+  }
+}
+
+@media (max-width: 680px) {
+  .landing-page {
+    padding: 18px 18px 64px;
+  }
+
+  .landing-hero {
+    padding: 40px 0 28px;
+  }
+
+  .cara-main-section,
+  .library-section {
+    padding: 48px 0;
+  }
+
+  .library-cards {
+    grid-template-columns: 1fr;
+  }
+
+  .catalog-page {
+    padding: 18px 18px 64px;
+    gap: 28px;
+  }
+
+  .catalog-main {
+    gap: 36px;
+  }
+
+  .featured-hero {
+    padding: 24px 20px;
+  }
+}

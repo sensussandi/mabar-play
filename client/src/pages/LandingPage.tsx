@@ -19,6 +19,22 @@ const TEASER_GAMES: readonly { label: string; short: string }[] = [
   { label: 'Lompat Awan', short: 'Lompat Awan' },
 ];
 
+function DpadArrowIcon({ dir }: { dir: 'up' | 'down' | 'left' | 'right' }) {
+  const rotation =
+    dir === 'up' ? 0 : dir === 'right' ? 90 : dir === 'down' ? 180 : 270;
+  return (
+    <svg
+      width="14"
+      height="14"
+      viewBox="0 0 16 16"
+      aria-hidden="true"
+      style={{ transform: `rotate(${rotation}deg)`, display: 'block' }}
+    >
+      <path d="M8 3.2L13.4 11.6H2.6L8 3.2Z" fill="currentColor" />
+    </svg>
+  );
+}
+
 export function LandingPage({ onNavigate }: LandingPageProps) {
   const [showHelp, setShowHelp] = useState(false);
   const [previewIdx, setPreviewIdx] = useState(0);
@@ -75,12 +91,16 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
         </div>
       </header>
 
-      <main>
+      <main className="landing-main">
         <section className="landing-hero">
-          <h1 className="landing-title">Main Game Bareng di Browser. HP Kamu Jadi Stiknya.</h1>
+          <h1 className="landing-title">
+            Main Bareng di Browser.
+            <br />
+            HP Kamu Jadi Stiknya.
+          </h1>
           <p className="landing-subtitle">
-            Ubah laptop atau TV menjadi konsol mabar untuk 2 sampai 8 teman. Scan QR, pilih game
-            pakai remote HP, lalu langsung main tanpa install aplikasi.
+            Ubah laptop atau TV jadi konsol mabar untuk 2 sampai 8 teman. Scan QR, pilih game pakai
+            remote HP, lalu langsung main tanpa install aplikasi.
           </p>
           <div className="hero-cta-row">
             <button
@@ -101,14 +121,14 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
               </button>
             </span>
           </div>
-          <p className="hero-sub-hint">
-            Gratis di browser, cukup satu laptop atau TV dan HP teman di Wi-Fi yang sama.
-          </p>
         </section>
 
         <div className="tv-stage-wrap">
           <div className="tv-frame">
-            <h2 className="tv-frame-title">MABARPLAY • LAYAR UTAMA (ROOM: KR7X)</h2>
+            <div className="tv-frame-bar">
+              <span className="tv-frame-title">LAYAR UTAMA • MABARPLAY</span>
+              <span className="tv-room-chip">ROOM: KR7X</span>
+            </div>
             <div className="tv-grid-2x3">
               {PREVIEW_GAMES.map((item, idx) => (
                 <button
@@ -127,50 +147,65 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
               ))}
             </div>
             <p className="tv-status">
-              Disorot: <strong>{activePreview.label}</strong> (tekan OK untuk buka room)
+              Disorot: <strong>{activePreview.label}</strong> — tekan OK untuk buka room
             </p>
           </div>
           <div className="tv-remote-float">
             <div className="tv-remote-label">REMOTE 4 ARAH • HP</div>
-            <div className="dpad-grid-mini" role="group" aria-label="4-way remote">
-              <button type="button" className="dpad-arrow" data-dir="up" aria-label="Move selection up" onClick={() => stepPreview(-1)}>▲</button>
-              <button type="button" className="dpad-arrow" data-dir="left" aria-label="Move selection left" onClick={() => stepPreview(-1)}>◄</button>
-              <button type="button" className="dpad-ok-emerald" aria-label={`Open room ${activePreview.label}`} onClick={() => onNavigate(`/screen?game=${activePreview.id}`)}>OK</button>
-              <button type="button" className="dpad-arrow" data-dir="right" aria-label="Move selection right" onClick={() => stepPreview(1)}>►</button>
-              <button type="button" className="dpad-arrow" data-dir="down" aria-label="Move selection down" onClick={() => stepPreview(1)}>▼</button>
+            <div className="dpad-grid-mini" role="group" aria-label="Remote 4 arah">
+              <button type="button" className="dpad-arrow" data-dir="up" aria-label="Geser atas" onClick={() => stepPreview(-1)}>
+                <DpadArrowIcon dir="up" />
+              </button>
+              <button type="button" className="dpad-arrow" data-dir="left" aria-label="Geser kiri" onClick={() => stepPreview(-1)}>
+                <DpadArrowIcon dir="left" />
+              </button>
+              <button type="button" className="dpad-ok-emerald" aria-label={`Buka room ${activePreview.label}`} onClick={() => onNavigate(`/screen?game=${activePreview.id}`)}>
+                OK
+              </button>
+              <button type="button" className="dpad-arrow" data-dir="right" aria-label="Geser kanan" onClick={() => stepPreview(1)}>
+                <DpadArrowIcon dir="right" />
+              </button>
+              <button type="button" className="dpad-arrow" data-dir="down" aria-label="Geser bawah" onClick={() => stepPreview(1)}>
+                <DpadArrowIcon dir="down" />
+              </button>
             </div>
           </div>
         </div>
 
         <section className="cara-main-section" id="cara-main">
-          <div className="cara-main-intro">
-            <h2 className="section-heading">Alur Mabar dari Ruang Tamu</h2>
+          <div className="section-header-stack">
+            <h2 className="section-heading">Cara Main dalam 3 Langkah</h2>
             <p className="section-subcopy">
-              Satu layar utama di laptop atau TV, semua teman kendalikan dari browser HP masing-masing.
+              Satu layar utama di laptop atau TV, semua teman kendalikan langsung dari browser HP.
             </p>
           </div>
           <ol className="cara-main-grid">
             <li className="cara-card">
               <span className="cara-badge" aria-hidden="true">01</span>
               <h3>Buka di Laptop atau TV</h3>
-              <p>Klik Mulai Main untuk membuka layar utama dan mendapatkan kode room 4 huruf beserta QR.</p>
+              <p>Klik Mulai Main untuk membuka layar utama dan menampilkan kode room 4 huruf serta QR.</p>
             </li>
             <li className="cara-card">
               <span className="cara-badge" aria-hidden="true">02</span>
-              <h3>Scan QR di HP Teman</h3>
-              <p>Setelah scan QR atau mengetik kode room, HP langsung berubah menjadi remote 4 arah.</p>
+              <h3>Scan QR dari HP Teman</h3>
+              <p>Begitu masuk lewat QR atau kode room, HP otomatis berubah menjadi remote 4 arah.</p>
             </li>
             <li className="cara-card">
               <span className="cara-badge" aria-hidden="true">03</span>
               <h3>Pilih Game dan Tekan OK</h3>
-              <p>Host menggeser pilihan game di layar utama, menekan OK, lalu semua HP otomatis jadi stik controller.</p>
+              <p>Host memilih game dari remote lalu menekan OK, dan semua HP langsung jadi stik controller.</p>
             </li>
           </ol>
         </section>
 
         <section className="library-section">
           <div className="library-header-row">
-            <h2 className="section-heading" style={{ margin: 0 }}>Game Siap Main di Library</h2>
+            <div className="section-header-stack">
+              <h2 className="section-heading">Game Siap Main</h2>
+              <p className="section-subcopy">
+                Langsung dimainkan gratis untuk 2 sampai 8 orang di Wi-Fi yang sama.
+              </p>
+            </div>
             <a
               href="/catalog"
               className="btn btn-ghost"
@@ -183,14 +218,14 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
             </a>
           </div>
           <div className="library-cards">
-            {GAME_CATALOG.map((game, idx) => (
+            {GAME_CATALOG.map((game) => (
               <button
                 key={game.id}
                 type="button"
-                className={`library-card ${idx === 0 ? 'library-card-featured' : ''}`}
+                className="library-card"
                 onClick={() => onNavigate(`/screen?game=${game.id}`)}
               >
-                <span className="library-card-cat">{game.category ?? 'Party'} • 2-8 Pemain</span>
+                <span className="library-card-cat">{game.category ?? 'Party'} • 2–8 Pemain</span>
                 <span className="library-card-title">{game.title}</span>
                 <span className="library-card-sub">{game.tagline}</span>
               </button>

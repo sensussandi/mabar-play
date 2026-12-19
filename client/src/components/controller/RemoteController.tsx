@@ -9,6 +9,22 @@ interface RemoteControllerProps {
   onLeave: () => void;
 }
 
+function RemoteArrow({ dir }: { dir: RemoteDirection }) {
+  const rotation =
+    dir === 'up' ? 0 : dir === 'right' ? 90 : dir === 'down' ? 180 : 270;
+  return (
+    <svg
+      width="20"
+      height="20"
+      viewBox="0 0 16 16"
+      aria-hidden="true"
+      style={{ transform: `rotate(${rotation}deg)`, display: 'block' }}
+    >
+      <path d="M8 2.8L13.6 11.8H2.4L8 2.8Z" fill="currentColor" />
+    </svg>
+  );
+}
+
 export function RemoteController({
   room,
   me,
@@ -85,7 +101,7 @@ export function RemoteController({
               onClick={() => me.isHost && onNavigate('up')}
               disabled={!me.isHost}
             >
-              ▲
+              <RemoteArrow dir="up" />
             </button>
             <button
               type="button"
@@ -94,7 +110,7 @@ export function RemoteController({
               onClick={() => me.isHost && onNavigate('left')}
               disabled={!me.isHost}
             >
-              ◄
+              <RemoteArrow dir="left" />
             </button>
             <button
               type="button"
@@ -113,7 +129,7 @@ export function RemoteController({
               onClick={() => me.isHost && onNavigate('right')}
               disabled={!me.isHost}
             >
-              ►
+              <RemoteArrow dir="right" />
             </button>
             <button
               type="button"
@@ -122,7 +138,7 @@ export function RemoteController({
               onClick={() => me.isHost && onNavigate('down')}
               disabled={!me.isHost}
             >
-              ▼
+              <RemoteArrow dir="down" />
             </button>
           </div>
         </div>

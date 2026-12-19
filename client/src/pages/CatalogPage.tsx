@@ -139,9 +139,9 @@ export function CatalogPage({ onNavigate }: CatalogPageProps) {
         <section className="shelf-row">
           <div className="shelf-header">
             <h2>Populer &amp; Siap Dimainkan</h2>
-            <span className="shelf-hint">
-              Gunakan Remote 4 Arah (▲▼◄►) di Layar Utama, lalu tekan OK
-            </span>
+            <p className="shelf-hint">
+              Pilih game pakai Remote 4 Arah di Layar Utama, lalu tekan OK untuk mulai.
+            </p>
           </div>
 
           <div className="shelf-grid">
@@ -186,7 +186,7 @@ export function CatalogPage({ onNavigate }: CatalogPageProps) {
         <section className="shelf-row">
           <div className="shelf-header">
             <h2>Koleksi Party &amp; Segera Hadir</h2>
-            <span className="shelf-hint">Rencana pengembangan game berikutnya</span>
+            <p className="shelf-hint">Daftar game yang sedang dalam tahap pengembangan.</p>
           </div>
 
           <div className="shelf-grid">

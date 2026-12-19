@@ -10,6 +10,7 @@ import type {
   SfxType,
   SumoMode,
 } from '../shared/types';
+import { BotDriver } from './botDriver';
 import { QuizEngine } from './games/quizEngine';
 import { SumoEngine } from './games/sumoEngine';
 import { TapRaceEngine } from './games/tapRaceEngine';
@@ -24,6 +25,7 @@ interface ActiveGame {
   engine: AnyEngine;
   interval: ReturnType<typeof setInterval>;
   lastTickMs: number;
+  botDriver?: BotDriver;
 }
 
 const KNOWN_SFX = new Set<string>([
@@ -145,6 +147,9 @@ export function registerSocketHandlers(
     roomManager.setLastResults(room.code, null);
     roomManager.setPhase(room.code, 'playing');
 
+    const botIds = room.players.filter((p) => p.isBot).map((p) => p.id);
+    const botDriver = botIds.length > 0 ? new BotDriver(botIds) : undefined;
+
     io.to(room.code).emit('game:state', engine.getState());
     emitRoomUpdate(room);
     io.to(room.code).emit('game:sfx', 'start');
@@ -163,6 +168,16 @@ export function registerSocketHandlers(
         const now = Date.now();
         const dtSeconds = Math.max(0, (now - active.lastTickMs) / 1000);
         active.lastTickMs = now;
+
+        if (active.botDriver) {
+          if (active.engine instanceof SumoEngine) {
+            active.botDriver.stepSumo(active.engine, dtSeconds);
+          } else if (active.engine instanceof QuizEngine) {
+            active.botDriver.stepQuiz(active.engine, dtSeconds);
+          } else if (active.engine instanceof TapRaceEngine) {
+            active.botDriver.stepTapRace(active.engine, dtSeconds);
+          }
+        }
 
         const tickRes =
           active.engine instanceof TapRaceEngine
@@ -256,6 +271,35 @@ export function registerSocketHandlers(
 
     socket.on('room:leave', () => {
       handleSocketLeave(socket);
+    });
+
+    socket.on('room:addBot', () => {
+      const info = roomManager.getRoomBySocket(socket.id);
+      if (!info) return;
+      if (info.room.phase !== 'lobby') return;
+      if (info.role !== 'screen' && !(info.role === 'player' && roomManager.isHost(info.room.code, socket.id))) return;
+
+      const res = roomManager.addBot(info.room.code);
+      if (res.ok) {
+        emitRoomUpdate(res.room);
+        io.to(info.room.code).emit('game:sfx', 'join');
+      }
+    });
+
+    socket.on('room:removeBot', (payload) => {
+      const info = roomManager.getRoomBySocket(socket.id);
+      if (!info) return;
+      if (info.room.phase !== 'lobby') return;
+      if (info.role !== 'screen' && !(info.role === 'player' && roomManager.isHost(info.room.code, socket.id))) return;
+
+      const playerId =
+        payload && typeof payload === 'object' && typeof payload.playerId === 'string'
+          ? payload.playerId
+          : undefined;
+      const updated = roomManager.removeBot(info.room.code, playerId);
+      if (updated) {
+        emitRoomUpdate(updated);
+      }
     });
 
     socket.on('host:selectGame', (payload) => {

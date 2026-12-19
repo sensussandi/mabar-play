@@ -8,6 +8,7 @@ import {
   ROOM_CODE_ALPHABET,
   ROOM_CODE_LENGTH,
 } from '../shared/constants';
+import { BotDriver } from './botDriver';
 import type {
   GameId,
   LobbyStage,
@@ -149,7 +150,8 @@ export class RoomManager {
       return { ok: true, room, player: existing };
     }
 
-    const isHost = room.players.length === 0;
+    const hasHumanHost = room.players.some((p) => !p.isBot && p.isHost);
+    const isHost = !hasHumanHost;
     const player: Player = {
       id: socketId,
       name: safeName,
@@ -203,15 +205,19 @@ export class RoomManager {
     const [removedPlayer] = room.players.splice(idx, 1);
 
     if (removedPlayer.isHost && room.players.length > 0) {
-      // Transfer Host to the next oldest connected player
-      let oldest = room.players[0];
+      // Transfer Host to the next oldest connected human player
+      let oldestHuman: Player | undefined;
       for (const p of room.players) {
-        if (p.joinedAt < oldest.joinedAt) {
-          oldest = p;
+        if (p.isBot) continue;
+        if (!oldestHuman || p.joinedAt < oldestHuman.joinedAt) {
+          oldestHuman = p;
         }
       }
-      oldest.isHost = true;
-    } else if (room.players.length === 0) {
+      if (oldestHuman) {
+        oldestHuman.isHost = true;
+      }
+    }
+    if (room.players.length === 0) {
       room.lobbyStage = 'station';
     }
 
@@ -222,6 +228,43 @@ export class RoomManager {
       roomClosed: false,
     };
   }
+
+  addBot(code: string): { ok: true; room: RoomState; bot: Player } | { ok: false; error: string } {
+    const room = this.getRoom(code);
+    if (!room || room.phase !== 'lobby') return { ok: false, error: 'Room tidak valid atau game sudah mulai.' };
+    if (room.players.length >= MAX_PLAYERS) return { ok: false, error: 'Room penuh.' };
+
+    const { name, color, avatar } = BotDriver.getNextBotDetails(room.players);
+    const bot: Player = {
+      id: `bot_${Math.random().toString(36).slice(2, 10)}`,
+      name,
+      avatar,
+      color,
+      score: 0,
+      isHost: false,
+      joinedAt: ++this.joinCounter,
+      isBot: true,
+    };
+
+    room.players.push(bot);
+    if (room.lobbyStage === 'station') room.lobbyStage = 'crew';
+    return { ok: true, room, bot };
+  }
+
+  removeBot(code: string, playerId?: string): RoomState | null {
+    const room = this.getRoom(code);
+    if (!room || room.phase !== 'lobby') return null;
+
+    const bots = room.players.filter((p) => p.isBot);
+    const targetBot = playerId ? bots.find((b) => b.id === playerId) : bots[bots.length - 1];
+    if (!targetBot) return null;
+
+    room.players = room.players.filter((p) => p.id !== targetBot.id);
+    this.socketIndex.delete(targetBot.id);
+    if (room.players.length === 0) room.lobbyStage = 'station';
+    return room;
+  }
+
 
   selectGame(
     code: string,

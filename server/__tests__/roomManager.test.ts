@@ -227,4 +227,102 @@ describe('RoomManager', () => {
     if (!p2.ok) return;
     expect(PLAYER_COLORS).toContain(p2.player.color);
   });
+
+  it('addBot adds a bot with isBot/isHost flags, advances lobbyStage, and respects MAX_PLAYERS', () => {
+    const rm = new RoomManager();
+    const room = rm.createRoom('screen-1');
+    expect(room.lobbyStage).toBe('station');
+
+    const res = rm.addBot(room.code);
+    expect(res.ok).toBe(true);
+    if (!res.ok) return;
+    expect(res.bot.isBot).toBe(true);
+    expect(res.bot.isHost).toBe(false);
+    expect(res.bot.avatar).toBe('🤖');
+    expect(res.bot.name.startsWith('CPU')).toBe(true);
+    expect(room.players).toHaveLength(1);
+    expect(room.lobbyStage).toBe('crew');
+
+    for (let i = 0; i < MAX_PLAYERS - 1; i++) {
+      rm.addBot(room.code);
+    }
+    expect(rm.getRoom(room.code)!.players).toHaveLength(MAX_PLAYERS);
+
+    const overflow = rm.addBot(room.code);
+    expect(overflow.ok).toBe(false);
+    if (!overflow.ok) {
+      expect(overflow.error.toLowerCase()).toContain('penuh');
+    }
+  });
+
+  it('first human joining after bots are added becomes isHost; bots never gain host on removal', () => {
+    const rm = new RoomManager();
+    const room = rm.createRoom('screen-1');
+
+    rm.addBot(room.code);
+    const bot = rm.getRoom(room.code)!.players[0];
+    expect(bot.isBot).toBe(true);
+    expect(bot.isHost).toBe(false);
+
+    const joinRes = rm.joinRoom(room.code, 'human-1', 'Budi');
+    expect(joinRes.ok).toBe(true);
+    if (!joinRes.ok) return;
+    expect(joinRes.player.isHost).toBe(true);
+    expect(joinRes.player.isBot).toBeUndefined();
+
+    const removed = rm.removeBot(room.code);
+    expect(removed).toBeDefined();
+    if (!removed) return;
+    const humanStillThere = removed.players.find((p) => p.id === 'human-1');
+    expect(humanStillThere).toBeDefined();
+    expect(humanStillThere!.isHost).toBe(true);
+    expect(removed.players.find((p) => p.id === bot.id)).toBeUndefined();
+    expect(removed.players.find((p) => p.isBot)).toBeUndefined();
+  });
+
+  it('removeBot targets specific bot by id and never removes a human', () => {
+    const rm = new RoomManager();
+    const room = rm.createRoom('screen-1');
+    const bot1 = rm.addBot(room.code);
+    expect(bot1.ok).toBe(true);
+    const bot2 = rm.addBot(room.code);
+    expect(bot2.ok).toBe(true);
+
+    const target = bot2.ok ? bot2.bot : null;
+    const updated = rm.removeBot(room.code, target!.id);
+    expect(updated).toBeDefined();
+    if (!updated) return;
+    expect(updated.players.find((p) => p.id === target!.id)).toBeUndefined();
+    expect(updated.players.find((p) => p.id === (bot1.ok ? bot1.bot.id : ''))).toBeDefined();
+
+    // Removing a human player id should not remove them
+    rm.joinRoom(room.code, 'human-x', 'Kiky');
+    const after = rm.removeBot(room.code, 'human-x');
+    if (after) {
+      expect(after.players.find((p) => p.id === 'human-x')).toBeDefined();
+    }
+  });
+
+  it('host transfer skips bots when a human host leaves', () => {
+    const rm = new RoomManager();
+    const room = rm.createRoom('screen-1');
+    rm.addBot(room.code);
+
+    const joinRes = rm.joinRoom(room.code, 'host-1', 'Host');
+    expect(joinRes.ok).toBe(true);
+    if (!joinRes.ok) return;
+    expect(joinRes.player.isHost).toBe(true);
+
+    const joinRes2 = rm.joinRoom(room.code, 'host-2', 'Host2');
+    expect(joinRes2.ok).toBe(true);
+
+    const left = rm.leaveSocket('host-1');
+    expect(left.roomClosed).toBe(false);
+    if (left.removedPlayer) {
+      expect(left.removedPlayer.isHost).toBe(true);
+    }
+    const updated = rm.getRoom(room.code)!;
+    expect(updated.players.find((p) => p.id === 'host-2')?.isHost).toBe(true);
+    expect(updated.players.find((p) => p.isBot)?.isHost).not.toBe(true);
+  });
 });

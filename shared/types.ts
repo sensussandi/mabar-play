@@ -55,6 +55,7 @@ export interface Player {
   score: number;
   isHost: boolean;
   joinedAt: number;
+  isBot?: boolean;
 }
 
 export interface RoundStanding {
@@ -254,6 +255,8 @@ export interface ClientToServerEvents {
   'controller:quizAnswer': (payload: { optionIndex: number }) => void;
   'controller:tap': () => void;
   'controller:boost': () => void;
+  'room:addBot': () => void;
+  'room:removeBot': (payload?: { playerId?: string }) => void;
   'remote:navigate': (payload: { direction: RemoteDirection }) => void;
   'remote:confirm': () => void;
   'remote:back': () => void;

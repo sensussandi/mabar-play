@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { CatalogPage } from './pages/CatalogPage';
 import { LandingPage } from './pages/LandingPage';
 import { PlayPage } from './pages/PlayPage';
 import { ScreenPage } from './pages/ScreenPage';
@@ -23,6 +24,10 @@ export function App() {
 
   if (pathname.startsWith('/screen')) {
     return <ScreenPage onNavigate={navigate} />;
+  }
+
+  if (pathname.startsWith('/catalog') || pathname.startsWith('/play-catalog')) {
+    return <CatalogPage onNavigate={navigate} />;
   }
 
   if (pathname.startsWith('/play')) {

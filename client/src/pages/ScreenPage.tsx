@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import type { GameState, RoomState, RoundResult } from '../../../shared/types';
+import type { GameId, GameState, LobbyStage, RoomState, RoundResult } from '../../../shared/types';
 import { ScreenLobby } from '../components/ScreenLobby';
 import { ScreenPodium } from '../components/ScreenPodium';
 import { QuizScreen } from '../components/games/QuizScreen';
@@ -34,13 +34,16 @@ export function ScreenPage({ onNavigate }: ScreenPageProps) {
 
   useEffect(() => {
     const socket = getSocket();
+    const params = new URLSearchParams(window.location.search);
+    const gameParam = params.get('game') as GameId | null;
 
     const createRoom = () => {
       socket.emit('screen:createRoom', (res) => {
         if (res?.ok) {
           setRoom(res.room);
-          setGameState(null);
-          setResults(res.room.lastResults);
+          if (gameParam && res.room.selectedGame !== gameParam) {
+            socket.emit('screen:selectGame', { gameId: gameParam });
+          }
         }
       });
     };
@@ -57,130 +60,51 @@ export function ScreenPage({ onNavigate }: ScreenPageProps) {
       }
     };
 
-    const handleGameState = (state: GameState) => {
-      setGameState(state);
-    };
-
-    const handleResults = (roundResult: RoundResult) => {
-      setResults(roundResult);
-    };
-
-    const handleSfx = (sfx: Parameters<typeof playSfx>[0]) => {
-      playSfx(sfx);
-    };
-
     socket.on('connect', createRoom);
     socket.on('room:update', handleRoomUpdate);
-    socket.on('game:state', handleGameState);
-    socket.on('game:results', handleResults);
-    socket.on('game:sfx', handleSfx);
+    socket.on('game:state', (s) => setGameState(s));
+    socket.on('game:results', (r) => setResults(r));
+    socket.on('game:sfx', (s) => playSfx(s));
 
-    if (socket.connected) {
-      createRoom();
-    }
+    if (socket.connected) createRoom();
 
     return () => {
       socket.off('connect', createRoom);
       socket.off('room:update', handleRoomUpdate);
-      socket.off('game:state', handleGameState);
-      socket.off('game:results', handleResults);
-      socket.off('game:sfx', handleSfx);
     };
   }, []);
 
   const joinUrl = useMemo(() => {
     if (!room) return '';
     const hostname = window.location.hostname;
-    const isLocalhost =
-      hostname === 'localhost' || hostname === '127.0.0.1' || hostname === '::1';
-
-    if (isLocalhost && serverInfo?.lanIp) {
-      const activePort = window.location.port || String(serverInfo.port);
-      return `http://${serverInfo.lanIp}:${activePort}/play?room=${room.code}`;
+    const isLocal = hostname === 'localhost' || hostname === '127.0.0.1';
+    if (isLocal && serverInfo?.lanIp) {
+      const port = window.location.port || String(serverInfo.port);
+      return `http://${serverInfo.lanIp}:${port}/play?room=${room.code}`;
     }
-
-    if (isLocalhost && serverInfo?.lanUrl) {
-      return `${serverInfo.lanUrl}/play?room=${room.code}`;
-    }
-
     return `${window.location.origin}/play?room=${room.code}`;
   }, [room, serverInfo]);
 
-  const toggleMute = () => {
-    const next = !muted;
-    setSfxMuted(next);
-    setMuted(next);
-  };
-
-  if (!room) {
-    return (
-      <div
-        className="screen-shell"
-        style={{ alignItems: 'center', justifyContent: 'center' }}
-      >
-        <div className="panel-card" style={{ textAlign: 'center', maxWidth: 420 }}>
-          <h2 style={{ marginTop: 0 }}>Menyiapkan Layar Utama...</h2>
-          <p style={{ color: 'var(--text-secondary)', marginBottom: 0 }}>
-            Menghubungkan ke server MabarPlay untuk membuat kode room.
-          </p>
-        </div>
-      </div>
-    );
-  }
+  if (!room) return <div className="screen-shell">Menyiapkan...</div>;
 
   if (room.phase === 'playing' && gameState) {
-    if (gameState.gameId === 'sumo') {
-      return (
-        <SumoScreen
-          roomCode={room.code}
-          state={gameState}
-          muted={muted}
-          onToggleMute={toggleMute}
-        />
-      );
-    }
-    if (gameState.gameId === 'quiz') {
-      return (
-        <QuizScreen
-          roomCode={room.code}
-          state={gameState}
-          players={room.players}
-          muted={muted}
-          onToggleMute={toggleMute}
-        />
-      );
-    }
-    return (
-      <TapRaceScreen
-        roomCode={room.code}
-        state={gameState}
-        muted={muted}
-        onToggleMute={toggleMute}
-      />
-    );
+    if (gameState.gameId === 'sumo') return <SumoScreen roomCode={room.code} state={gameState} muted={muted} onToggleMute={() => setMuted(s => { setSfxMuted(!s); return !s; })} />;
+    if (gameState.gameId === 'quiz') return <QuizScreen roomCode={room.code} state={gameState} players={room.players} muted={muted} onToggleMute={() => setMuted(s => { setSfxMuted(!s); return !s; })} />;
+    return <TapRaceScreen roomCode={room.code} state={gameState} muted={muted} onToggleMute={() => setMuted(s => { setSfxMuted(!s); return !s; })} />;
   }
 
-  if (room.phase === 'results' && results) {
-    return (
-      <ScreenPodium
-        room={room}
-        results={results}
-        muted={muted}
-        onToggleMute={toggleMute}
-      />
-    );
-  }
+  if (room.phase === 'results' && results) return <ScreenPodium room={room} results={results} muted={muted} onToggleMute={() => setMuted(s => { setSfxMuted(!s); return !s; })} />;
 
   return (
     <ScreenLobby
       room={room}
       joinUrl={joinUrl}
       muted={muted}
-      onToggleMute={toggleMute}
-      onNavigateHome={() => {
-        getSocket().emit('room:leave');
-        onNavigate('/');
-      }}
+      onToggleMute={() => setMuted(s => { setSfxMuted(!s); return !s; })}
+      onNavigateHome={() => { getSocket().emit('room:leave'); onNavigate('/'); }}
+      onSelectGame={(gameId: GameId) => getSocket().emit('screen:selectGame', { gameId })}
+      onSetLobbyStage={(stage: LobbyStage) => getSocket().emit('screen:setLobbyStage', { stage })}
+      onStartGame={() => getSocket().emit('screen:startGame')}
     />
   );
 }

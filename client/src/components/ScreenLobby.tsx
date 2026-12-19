@@ -1,11 +1,7 @@
 import { useEffect, useState } from 'react';
 import QRCode from 'qrcode';
-import {
-  GAME_CATALOG,
-  MAX_PLAYERS,
-  MIN_PLAYERS,
-} from '../../../shared/constants';
-import type { RoomState } from '../../../shared/types';
+import { GAME_CATALOG, MAX_PLAYERS, MIN_PLAYERS } from '../../../shared/constants';
+import type { GameId, LobbyStage, RoomState } from '../../../shared/types';
 
 interface ScreenLobbyProps {
   room: RoomState;
@@ -13,217 +9,136 @@ interface ScreenLobbyProps {
   muted: boolean;
   onToggleMute: () => void;
   onNavigateHome: () => void;
+  onSelectGame: (gameId: GameId) => void;
+  onSetLobbyStage: (stage: LobbyStage) => void;
+  onStartGame: () => void;
 }
 
-const GAME_TAG_META: Record<string, { label: string; color: string; bg: string }> = {
-  sumo: {
-    label: 'ARENA FISIKA',
-    color: '#00E5FF',
-    bg: 'rgba(0, 229, 255, 0.14)',
-  },
-  quiz: {
-    label: '5 RONDE TRIVIA',
-    color: '#FFB800',
-    bg: 'rgba(255, 184, 0, 0.14)',
-  },
-  'tap-race': {
-    label: 'ADU KECEPATAN',
-    color: '#22C55E',
-    bg: 'rgba(34, 197, 94, 0.14)',
-  },
-};
-
-export function ScreenLobby({
-  room,
-  joinUrl,
-  muted,
-  onToggleMute,
-  onNavigateHome,
-}: ScreenLobbyProps) {
+export function ScreenLobby(props: ScreenLobbyProps) {
+  const { room, joinUrl, muted, onToggleMute, onNavigateHome, onSelectGame, onSetLobbyStage, onStartGame } = props;
   const [qrDataUrl, setQrDataUrl] = useState<string>('');
 
   useEffect(() => {
-    let active = true;
-    QRCode.toDataURL(joinUrl, {
-      width: 240,
-      margin: 1,
-      color: {
-        dark: '#0B0F1F',
-        light: '#FFFFFF',
-      },
-    })
-      .then((url) => {
-        if (active) setQrDataUrl(url);
-      })
-      .catch(() => {
-        if (active) setQrDataUrl('');
-      });
-    return () => {
-      active = false;
-    };
+    QRCode.toDataURL(joinUrl, { width: 240, margin: 1, color: { dark: '#06142A', light: '#FFFFFF' } })
+      .then(setQrDataUrl).catch(() => setQrDataUrl(''));
   }, [joinUrl]);
 
   const host = room.players.find((p) => p.isHost);
-  const emptySlotsCount = Math.max(0, Math.min(4, MAX_PLAYERS) - room.players.length);
+  const selectedGame = GAME_CATALOG.find((g) => g.id === room.selectedGame) ?? GAME_CATALOG[0];
 
-  const openLocalControllerTab = () => {
-    window.open(
-      `${window.location.origin}/play?room=${encodeURIComponent(room.code)}`,
-      '_blank',
-      'noopener',
-    );
-  };
+  const openController = () => window.open(`${window.location.origin}/play?room=${room.code}`, '_blank');
 
   return (
     <div className="screen-shell">
       <header className="screen-topbar">
-        <div className="screen-topbar-left">
-          <button
-            type="button"
-            className="brand-row"
-            onClick={onNavigateHome}
-            style={{ color: 'var(--cyan)' }}
-          >
-            <span className="brand-badge">M</span>
-            <span>MabarPlay</span>
-          </button>
-          <span className="pill pill-emerald">
-            ● LOBI AKTIF • {room.players.length}/{MAX_PLAYERS} PEMAIN
-          </span>
+        <button type="button" className="brand-row" onClick={onNavigateHome}>
+          <span className="brand-badge">M</span>
+          <span>MabarPlay</span>
+        </button>
+
+        <div className="stepper">
+          <div className={`stepper-step ${room.lobbyStage === 'station' ? 'is-active' : ''}`}>1. Hubungkan HP</div>
+          <div className="stepper-arrow">→</div>
+          <div className={`stepper-step ${room.lobbyStage === 'crew' ? 'is-active' : ''}`}>2. Kru Masuk ({room.players.length}/8)</div>
+          <div className="stepper-arrow">→</div>
+          <div className={`stepper-step ${room.lobbyStage === 'launch' ? 'is-active' : ''}`}>3. Siap Main!</div>
         </div>
 
         <div className="screen-topbar-right">
-          <button
-            type="button"
-            className="btn btn-ghost"
-            onClick={openLocalControllerTab}
-          >
-            + Buka Controller (Tab Baru)
-          </button>
-          <button
-            type="button"
-            className="btn btn-ghost"
-            onClick={onToggleMute}
-          >
-            {muted ? '🔇 Suara: OFF' : '🔊 Suara: ON'}
-          </button>
+          {room.lobbyStage === 'launch' && (
+            <button className="btn btn-indigo" onClick={() => onSetLobbyStage('crew')}>+ Tambah HP Lain</button>
+          )}
+          <span className="pill">ROOM: {room.code}</span>
+          <button className="btn btn-ghost" onClick={onToggleMute}>{muted ? '🔇' : '🔊'}</button>
         </div>
       </header>
 
-      <div className="screen-lobby-grid">
-        <aside className="panel-card room-panel">
-          <div style={{ width: '100%' }}>
-            <div className="room-code-label">KODE ROOM</div>
-            <div className="room-code-box" style={{ marginTop: 10 }}>
-              {room.code}
+      {room.lobbyStage === 'station' && (
+        <section className="station-card">
+          <div className="station-card-left">
+            <span className="station-badge">{selectedGame.title.toUpperCase()} • 2–8 PEMAIN</span>
+            <h2>Stasiun Room Siap Dibuka</h2>
+            <p className="station-sub">Scan QR di kanan menggunakan kamera HP, atau buka URL di bawah. HP otomatis menjadi remote 4 arah untuk memilih dan memulai game.</p>
+            <div className="orbital-preview-box">
+              <div style={{ width: 120, height: 120, borderRadius: '50%', background: 'var(--surface-deep)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '3rem' }}>{selectedGame.icon}</div>
             </div>
+            <div className="status-pill-pulse">● Menunggu HP pertama terhubung ke Room {room.code}...</div>
           </div>
-
-          <div className="qr-frame">
-            {qrDataUrl ? (
-              <img src={qrDataUrl} alt={`QR Code bergabung ke room ${room.code}`} />
-            ) : (
-              <div
-                style={{
-                  width: 200,
-                  height: 200,
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  fontWeight: 700,
-                }}
-              >
-                Membuat QR...
-              </div>
-            )}
-            <span className="qr-caption">Scan pakai HP</span>
+          <div className="scan-dock">
+            <h3>Scan dari HP Kamu</h3>
+            <div className="qr-frame">{qrDataUrl && <img src={qrDataUrl} />}</div>
+            <span className="qr-caption">Scan pakai kamera HP</span>
+            <div className="wifi-hint">Buka di browser HP: <strong>{joinUrl}</strong></div>
+            <button className="btn btn-indigo" onClick={openController}>+ Buka Controller (Tab Baru)</button>
           </div>
+        </section>
+      )}
 
-          <div className="wifi-hint">
-            Buka di HP (Wi-Fi sama):
-            <strong>{joinUrl}</strong>
-          </div>
-        </aside>
-
-        <div className="lobby-right-col">
-          <section className="panel-card">
-            <div className="panel-heading">
-              <h2>
-                Pemain di Room ({room.players.length}/{MAX_PLAYERS})
-              </h2>
-              <span className="pill">
-                Minimal {MIN_PLAYERS} pemain untuk mulai
-              </span>
-            </div>
-
-            <div className="players-grid">
-              {room.players.map((p) => (
-                <div
-                  key={p.id}
-                  className={`player-tile ${p.isHost ? 'is-host' : ''}`}
-                >
-                  <div
-                    className="avatar-circle"
-                    style={{ background: p.color }}
-                  >
-                    {p.avatar}
-                  </div>
+      {room.lobbyStage === 'crew' && (
+        <section className="crew-stage">
+          <div className="crew-main">
+            <h2>Kru Mabar Bergabung ({room.players.length}/8)</h2>
+            <p className="crew-sub">Teman lain masih bisa scan QR di samping sebelum Host menekan OK.</p>
+            <div className="boarding-grid">
+              {room.players.map(p => (
+                <div key={p.id} className={`boarding-card ${p.isHost ? 'is-host' : ''}`}>
+                  <div className="avatar-circle" style={{ background: p.color }}>{p.avatar}</div>
                   <div className="player-tile-name">{p.name}</div>
-                  <div className="player-tile-meta">
-                    {p.isHost ? `★ HOST • ${p.score} pts` : `Siap • ${p.score} pts`}
-                  </div>
+                  <div className="boarding-meta">{p.isHost ? 'HOST • REMOTE AKTIF' : 'PEMAIN • SIAP'}</div>
                 </div>
               ))}
-
-              {Array.from({ length: emptySlotsCount }).map((_, idx) => (
-                <div key={`empty-${idx}`} className="player-tile empty-slot">
-                  Menunggu pemain...
+              {Array.from({ length: Math.max(0, 4 - room.players.length) }).map((_, i) => (
+                <div key={i} className="boarding-card empty-slot">+ Slot Pemain #{room.players.length + i + 1}</div>
+              ))}
+            </div>
+            <div className="library-preview-strip">
+              {GAME_CATALOG.map(g => (
+                <div key={g.id} className={`library-preview-item ${room.selectedGame === g.id ? 'spotlit' : ''}`} onClick={() => onSelectGame(g.id)}>
+                  {room.selectedGame === g.id && <span className="spotlight-pill">DISOROT REMOTE</span>}
+                  <h3>{g.icon} {g.title}</h3>
                 </div>
               ))}
             </div>
-          </section>
-
-          <section className="panel-card" style={{ flex: 1 }}>
-            <div className="panel-heading">
-              <h2>Katalog Game (Dipilih dari HP Host)</h2>
+            <div className="host-action-bar">
+              <span className="host-action-bar-text">{host?.name ?? 'Host'} (Host) siap? Tekan OK di HP atau lanjut di sini</span>
+              <button className="btn btn-emerald" onClick={() => onSetLobbyStage('launch')}>Lanjut ke Briefing →</button>
             </div>
+          </div>
+          <div className="mini-invite-dock">
+            <h3>Undang Teman Lain</h3>
+            <div className="qr-frame">{qrDataUrl && <img src={qrDataUrl} />}</div>
+            <div>{room.code}</div>
+            <button className="btn btn-indigo" onClick={openController}>+ Buka Controller (Tab Baru)</button>
+          </div>
+        </section>
+      )}
 
-            <div className="catalog-grid">
-              {GAME_CATALOG.map((game) => {
-                const isSelected = room.selectedGame === game.id;
-                const tag = GAME_TAG_META[game.id];
-                return (
-                  <div
-                    key={game.id}
-                    className={`catalog-card ${isSelected ? 'selected' : ''}`}
-                  >
-                    <span
-                      className="catalog-badge"
-                      style={
-                        isSelected
-                          ? { background: 'var(--cyan)', color: '#061021' }
-                          : { background: tag.bg, color: tag.color }
-                      }
-                    >
-                      {isSelected ? 'DIPILIH HOST' : tag.label}
-                    </span>
-                    <h3>
-                      {game.icon} {game.title}
-                    </h3>
-                    <p>{game.description}</p>
-                  </div>
-                );
-              })}
+      {room.lobbyStage === 'launch' && (
+        <section className="launch-deck">
+          <span className="launch-badge">CONTROLLER HP AKTIF • SIAP MULAI</span>
+          <div className="launch-deck-inner">
+            <div>
+              <h2 className="launch-game-title">{selectedGame.title}</h2>
+              <p className="launch-game-desc">HP semua pemain sudah beralih ke Mode Controller {selectedGame.title}. {selectedGame.controlsHint}.</p>
+              <div className="launch-player-chips">
+                {room.players.map(p => <div key={p.id} className={`launch-chip ${p.isHost ? 'is-host' : ''}`}>{p.avatar} {p.name}</div>)}
+              </div>
             </div>
-
-            <div className="lobby-status-bar">
-              {room.players.length < MIN_PLAYERS
-                ? `Scan QR atau masukkan kode ${room.code} di HP! Butuh minimal ${MIN_PLAYERS} pemain untuk mulai.`
-                : `Menunggu ${host?.name ?? 'Host'} (Host) menekan "Mulai Game!" di HP...`}
+            <div style={{ fontSize: '6rem', textAlign: 'center' }}>{selectedGame.icon}</div>
+          </div>
+          <div className="launch-deck-strip">
+            <div className="launch-checklist">
+              <span>✓ 100% Gratis Tanpa Iklan</span>
+              <span>✓ Bebas Ganti Game dari Remote HP</span>
             </div>
-          </section>
-        </div>
-      </div>
+            <div className="launch-actions">
+              <button className="btn btn-indigo" onClick={() => onSetLobbyStage('crew')}>Ganti Game</button>
+              <button className="btn btn-emerald" onClick={onStartGame} disabled={room.players.length < MIN_PLAYERS}>▶ Mulai Ronde Sekarang</button>
+            </div>
+            {room.players.length < MIN_PLAYERS && <div className="launch-hint">Butuh minimal {MIN_PLAYERS} pemain untuk mulai.</div>}
+          </div>
+        </section>
+      )}
     </div>
   );
 }

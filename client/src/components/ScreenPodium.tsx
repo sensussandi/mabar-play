@@ -90,8 +90,8 @@ export function ScreenPodium({
                     </div>
                     <div className="sumo-podium-pts">
                       +{entry.pointsEarned} pts
-                      {entry.kos && entry.kos > 0 && (
-                        <span className="sumo-ko-pill">{entry.kos} KO (+{entry.kos * 25})</span>
+                      {(entry.kos ?? 0) > 0 && (
+                        <span className="sumo-ko-pill">{entry.kos} KO (+{(entry.kos ?? 0) * 25})</span>
                       )}
                     </div>
                     {entry.detail && (

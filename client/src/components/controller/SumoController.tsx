@@ -42,11 +42,17 @@ export function SumoController({
   const vectorRef = useRef<{ dx: number; dy: number }>({ dx: 0, dy: 0 });
   const chargeHeldRef = useRef(false);
   const guardHeldRef = useRef(false);
+
+  const activeDirsRef = useRef<Set<'up' | 'down' | 'left' | 'right'>>(new Set());
+  const keyboardDirsRef = useRef<Set<'up' | 'down' | 'left' | 'right'>>(new Set());
+
   const [knobPos, setKnobPos] = useState<{ x: number; y: number }>({
     x: 0,
     y: 0,
   });
   const [selectedMode, setSelectedMode] = useState<SumoMode>(state.mode);
+  const [controlMode, setControlMode] = useState<'dpad' | 'joystick'>('dpad');
+  const [, setForceRender] = useState(0);
 
   const myState = state.players.find((p) => p.id === me.id);
   const alive = myState?.alive ?? false;
@@ -67,8 +73,27 @@ export function SumoController({
     setSelectedMode(state.mode);
   }, [state.mode]);
 
+  const computeAndEmitFromDirs = () => {
+    let dx = 0;
+    let dy = 0;
+    const dirs = new Set([...activeDirsRef.current, ...keyboardDirsRef.current]);
+    if (dirs.has('up')) dy -= 1;
+    if (dirs.has('down')) dy += 1;
+    if (dirs.has('left')) dx -= 1;
+    if (dirs.has('right')) dx += 1;
+
+    if (dx !== 0 && dy !== 0) {
+      const mag = Math.hypot(dx, dy);
+      dx /= mag;
+      dy /= mag;
+    }
+    vectorRef.current = { dx, dy };
+    onInput(dx, dy);
+    setForceRender((n) => n + 1);
+  };
+
   useEffect(() => {
-    if (state.subphase !== 'active') return;
+    if (state.subphase !== 'active' || controlMode !== 'joystick') return;
     const timer = window.setInterval(() => {
       onInput(vectorRef.current.dx, vectorRef.current.dy);
     }, 33);
@@ -77,7 +102,18 @@ export function SumoController({
       window.clearInterval(timer);
       onInput(0, 0);
     };
-  }, [state.subphase, onInput]);
+  }, [state.subphase, controlMode, onInput]);
+
+  useEffect(() => {
+    if (state.subphase !== 'active' || controlMode !== 'dpad') return;
+    const timer = window.setInterval(() => {
+      onInput(vectorRef.current.dx, vectorRef.current.dy);
+    }, 50);
+
+    return () => {
+      window.clearInterval(timer);
+    };
+  }, [state.subphase, controlMode, onInput]);
 
   useEffect(() => {
     return () => {
@@ -102,8 +138,153 @@ export function SumoController({
         guardHeldRef.current = false;
         onGuard(false);
       }
+      activeDirsRef.current.clear();
+      keyboardDirsRef.current.clear();
+      vectorRef.current = { dx: 0, dy: 0 };
+      onInput(0, 0);
     }
-  }, [alive, exhausted, stunned, onChargeRelease, onGuard]);
+  }, [alive, exhausted, stunned, onChargeRelease, onGuard, onInput]);
+
+  const canStartCharge =
+    alive && !exhausted && !stunned && dashCooldownLeft <= 0.05 && !guarding && !charging;
+
+  const handleChargeDown = (e: PointerEvent<HTMLButtonElement>) => {
+    if (!canStartCharge) return;
+    e.preventDefault();
+    e.currentTarget.setPointerCapture(e.pointerId);
+    chargeHeldRef.current = true;
+    onChargeStart();
+    navigator.vibrate?.(20);
+  };
+
+  const handleChargeUp = (e: PointerEvent<HTMLButtonElement>) => {
+    if (!chargeHeldRef.current) return;
+    e.preventDefault();
+    chargeHeldRef.current = false;
+    onChargeRelease();
+    navigator.vibrate?.(45);
+  };
+
+  const canGuard = alive && !exhausted && !stunned;
+
+  const handleGuardDown = (e: PointerEvent<HTMLButtonElement>) => {
+    if (!canGuard) return;
+    e.preventDefault();
+    e.currentTarget.setPointerCapture(e.pointerId);
+    guardHeldRef.current = true;
+    onGuard(true);
+    navigator.vibrate?.(15);
+  };
+
+  const handleGuardUp = (e: PointerEvent<HTMLButtonElement>) => {
+    if (!guardHeldRef.current) return;
+    e.preventDefault();
+    guardHeldRef.current = false;
+    onGuard(false);
+  };
+
+  // Keyboard support for D-Pad & Actions
+  useEffect(() => {
+    if (state.subphase !== 'active' || !alive) return;
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
+      let handled = false;
+      if (e.code === 'KeyW' || e.code === 'ArrowUp') {
+        keyboardDirsRef.current.add('up');
+        handled = true;
+      } else if (e.code === 'KeyS' || e.code === 'ArrowDown') {
+        keyboardDirsRef.current.add('down');
+        handled = true;
+      } else if (e.code === 'KeyA' || e.code === 'ArrowLeft') {
+        keyboardDirsRef.current.add('left');
+        handled = true;
+      } else if (e.code === 'KeyD' || e.code === 'ArrowRight') {
+        keyboardDirsRef.current.add('right');
+        handled = true;
+      } else if (e.code === 'Space' && !e.repeat) {
+        if (canStartCharge && !chargeHeldRef.current) {
+          chargeHeldRef.current = true;
+          onChargeStart();
+          navigator.vibrate?.(20);
+        }
+        handled = true;
+      } else if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') {
+        if (canGuard && !guardHeldRef.current) {
+          guardHeldRef.current = true;
+          onGuard(true);
+          navigator.vibrate?.(15);
+        }
+        handled = true;
+      }
+
+      if (handled) {
+        e.preventDefault();
+        computeAndEmitFromDirs();
+      }
+    };
+
+    const handleKeyUp = (e: KeyboardEvent) => {
+      let handled = false;
+      if (e.code === 'KeyW' || e.code === 'ArrowUp') {
+        keyboardDirsRef.current.delete('up');
+        handled = true;
+      } else if (e.code === 'KeyS' || e.code === 'ArrowDown') {
+        keyboardDirsRef.current.delete('down');
+        handled = true;
+      } else if (e.code === 'KeyA' || e.code === 'ArrowLeft') {
+        keyboardDirsRef.current.delete('left');
+        handled = true;
+      } else if (e.code === 'KeyD' || e.code === 'ArrowRight') {
+        keyboardDirsRef.current.delete('right');
+        handled = true;
+      } else if (e.code === 'Space') {
+        if (chargeHeldRef.current) {
+          chargeHeldRef.current = false;
+          onChargeRelease();
+          navigator.vibrate?.(45);
+        }
+        handled = true;
+      } else if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') {
+        if (guardHeldRef.current) {
+          guardHeldRef.current = false;
+          onGuard(false);
+        }
+        handled = true;
+      }
+
+      if (handled) {
+        e.preventDefault();
+        computeAndEmitFromDirs();
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    window.addEventListener('keyup', handleKeyUp);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener('keyup', handleKeyUp);
+      keyboardDirsRef.current.clear();
+      activeDirsRef.current.clear();
+      vectorRef.current = { dx: 0, dy: 0 };
+      onInput(0, 0);
+    };
+  }, [state.subphase, alive, canStartCharge, canGuard, onChargeStart, onChargeRelease, onGuard, onInput]);
+
+  const handleDirDown = (dir: 'up' | 'down' | 'left' | 'right', e: PointerEvent<HTMLButtonElement>) => {
+    if (!alive) return;
+    e.preventDefault();
+    e.currentTarget.setPointerCapture(e.pointerId);
+    activeDirsRef.current.add(dir);
+    computeAndEmitFromDirs();
+    navigator.vibrate?.(8);
+  };
+
+  const handleDirUp = (dir: 'up' | 'down' | 'left' | 'right', e: PointerEvent<HTMLButtonElement>) => {
+    e.preventDefault();
+    activeDirsRef.current.delete(dir);
+    computeAndEmitFromDirs();
+  };
 
   const updateFromClientPoint = (clientX: number, clientY: number) => {
     const base = baseRef.current;
@@ -152,44 +333,6 @@ export function SumoController({
     vectorRef.current = { dx: 0, dy: 0 };
     setKnobPos({ x: 0, y: 0 });
     onInput(0, 0);
-  };
-
-  const canStartCharge =
-    alive && !exhausted && !stunned && dashCooldownLeft <= 0.05 && !guarding && !charging;
-
-  const handleChargeDown = (e: PointerEvent<HTMLButtonElement>) => {
-    if (!canStartCharge) return;
-    e.preventDefault();
-    e.currentTarget.setPointerCapture(e.pointerId);
-    chargeHeldRef.current = true;
-    onChargeStart();
-    navigator.vibrate?.(20);
-  };
-
-  const handleChargeUp = (e: PointerEvent<HTMLButtonElement>) => {
-    if (!chargeHeldRef.current) return;
-    e.preventDefault();
-    chargeHeldRef.current = false;
-    onChargeRelease();
-    navigator.vibrate?.(45);
-  };
-
-  const canGuard = alive && !exhausted && !stunned;
-
-  const handleGuardDown = (e: PointerEvent<HTMLButtonElement>) => {
-    if (!canGuard) return;
-    e.preventDefault();
-    e.currentTarget.setPointerCapture(e.pointerId);
-    guardHeldRef.current = true;
-    onGuard(true);
-    navigator.vibrate?.(15);
-  };
-
-  const handleGuardUp = (e: PointerEvent<HTMLButtonElement>) => {
-    if (!guardHeldRef.current) return;
-    e.preventDefault();
-    guardHeldRef.current = false;
-    onGuard(false);
   };
 
   const statusPill =
@@ -263,7 +406,7 @@ export function SumoController({
         <div className="sumo-count-round">
           RONDE {state.round} DARI {state.totalRounds}
         </div>
-        <p className="sumo-count-hint">Siapkan jari di Joystick & tombol TABRAK!</p>
+        <p className="sumo-count-hint">Siapkan jari di Gamepad & tombol TABRAK!</p>
       </div>
     );
   } else {
@@ -299,146 +442,252 @@ export function SumoController({
     const guardDisabled = !alive || exhausted || stunned;
     const guardActive = guarding;
 
+    const allActiveDirs = new Set([...activeDirsRef.current, ...keyboardDirsRef.current]);
+
     stage = (
       <div className="sumo-active-stage">
+        {/* Non-blocking Portrait Rotation Hint */}
+        <div className="sumo-portrait-hint-banner">
+          Putar HP ke posisi mendatar (Landscape) agar lebih nyaman
+        </div>
+
         {alive ? (
-          <div
-            className="sumo-joystick-zone"
-            ref={baseRef}
-            onPointerDown={handlePointerDown}
-            onPointerMove={handlePointerMove}
-            onPointerUp={resetStick}
-            onPointerCancel={resetStick}
-          >
-            <div className="sumo-joystick-base" />
-            <div
-              className="sumo-joystick-knob"
-              style={{
-                transform: `translate(calc(-50% + ${knobPos.x}px), calc(-50% + ${knobPos.y}px))`,
-              }}
-            />
+          <div className="sumo-gp-deck">
+            {/* LEFT ZONE: Movement Pad (D-Pad or Joystick) */}
+            <div className="sumo-gp-left">
+              <div className="sumo-gp-mode-bar">
+                <span className="sumo-gp-zone-title">Gerakan</span>
+                <button
+                  type="button"
+                  className="sumo-gp-mode-toggle"
+                  onClick={() => setControlMode((m) => (m === 'dpad' ? 'joystick' : 'dpad'))}
+                >
+                  {controlMode === 'dpad' ? 'Mode: D-Pad' : 'Mode: Joystick'}
+                </button>
+              </div>
+
+              {controlMode === 'dpad' ? (
+                <div className="sumo-dpad-pad">
+                  {/* UP */}
+                  <button
+                    type="button"
+                    className={`sumo-dpad-btn sumo-dpad-btn--up ${allActiveDirs.has('up') ? 'is-pressed' : ''}`}
+                    onPointerDown={(e) => handleDirDown('up', e)}
+                    onPointerUp={(e) => handleDirUp('up', e)}
+                    onPointerCancel={(e) => handleDirUp('up', e)}
+                    onLostPointerCapture={(e) => handleDirUp('up', e)}
+                    onContextMenu={(e) => e.preventDefault()}
+                    aria-label="Atas / Maju"
+                  >
+                    <svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor">
+                      <path d="M12 4L4 18h16L12 4z" />
+                    </svg>
+                  </button>
+
+                  {/* LEFT */}
+                  <button
+                    type="button"
+                    className={`sumo-dpad-btn sumo-dpad-btn--left ${allActiveDirs.has('left') ? 'is-pressed' : ''}`}
+                    onPointerDown={(e) => handleDirDown('left', e)}
+                    onPointerUp={(e) => handleDirUp('left', e)}
+                    onPointerCancel={(e) => handleDirUp('left', e)}
+                    onLostPointerCapture={(e) => handleDirUp('left', e)}
+                    onContextMenu={(e) => e.preventDefault()}
+                    aria-label="Kiri"
+                  >
+                    <svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor">
+                      <path d="M4 12l14-8v16L4 12z" />
+                    </svg>
+                  </button>
+
+                  {/* CENTER HUB */}
+                  <div className="sumo-dpad-hub" />
+
+                  {/* RIGHT */}
+                  <button
+                    type="button"
+                    className={`sumo-dpad-btn sumo-dpad-btn--right ${allActiveDirs.has('right') ? 'is-pressed' : ''}`}
+                    onPointerDown={(e) => handleDirDown('right', e)}
+                    onPointerUp={(e) => handleDirUp('right', e)}
+                    onPointerCancel={(e) => handleDirUp('right', e)}
+                    onLostPointerCapture={(e) => handleDirUp('right', e)}
+                    onContextMenu={(e) => e.preventDefault()}
+                    aria-label="Kanan"
+                  >
+                    <svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor">
+                      <path d="M20 12L6 4v16l14-8z" />
+                    </svg>
+                  </button>
+
+                  {/* DOWN */}
+                  <button
+                    type="button"
+                    className={`sumo-dpad-btn sumo-dpad-btn--down ${allActiveDirs.has('down') ? 'is-pressed' : ''}`}
+                    onPointerDown={(e) => handleDirDown('down', e)}
+                    onPointerUp={(e) => handleDirUp('down', e)}
+                    onPointerCancel={(e) => handleDirUp('down', e)}
+                    onLostPointerCapture={(e) => handleDirUp('down', e)}
+                    onContextMenu={(e) => e.preventDefault()}
+                    aria-label="Bawah / Mundur"
+                  >
+                    <svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor">
+                      <path d="M12 20l8-14H4l8 14z" />
+                    </svg>
+                  </button>
+                </div>
+              ) : (
+                <div
+                  className="sumo-joystick-zone"
+                  ref={baseRef}
+                  onPointerDown={handlePointerDown}
+                  onPointerMove={handlePointerMove}
+                  onPointerUp={resetStick}
+                  onPointerCancel={resetStick}
+                >
+                  <div className="sumo-joystick-base" />
+                  <div
+                    className="sumo-joystick-knob"
+                    style={{
+                      transform: `translate(calc(-50% + ${knobPos.x}px), calc(-50% + ${knobPos.y}px))`,
+                    }}
+                  />
+                </div>
+              )}
+            </div>
+
+            {/* CENTER ZONE: Stamina & Status Console */}
+            <div className="sumo-gp-center">
+              <div className="sumo-stamina-wrap">
+                <div className="sumo-stamina-head">
+                  <span className={staminaLabelClass}>{staminaLabel}</span>
+                  <span className="sumo-stamina-value">{Math.round(staminaPct)}%</span>
+                </div>
+                <div className="sumo-stamina-track">
+                  <div className={staminaFillClass} style={{ width: `${staminaPct}%` }} />
+                </div>
+              </div>
+
+              <div className="sumo-gp-summary">
+                <div className="sumo-gp-player-name">
+                  {me.name}
+                  {me.isHost ? ' (Host)' : ''}
+                </div>
+                <div className="sumo-gp-player-stats">
+                  {me.score} pts {kos > 0 ? `• ${kos} KO` : ''}
+                </div>
+                <div className="sumo-gp-help-line">Tahan arah untuk gerak</div>
+              </div>
+            </div>
+
+            {/* RIGHT ZONE: 2 Big Tactile Action Buttons */}
+            <div className="sumo-gp-right">
+              <div className="sumo-gp-zone-title">Aksi</div>
+              <div className="sumo-gp-action-buttons">
+                <button
+                  type="button"
+                  className={
+                    'sumo-btn-charge' +
+                    (charging ? ' is-charging' : '') +
+                    (chargeDisabled ? ' is-disabled' : '') +
+                    (cooldownActive ? ' is-cooldown' : '')
+                  }
+                  disabled={chargeDisabled || (cooldownActive && !charging)}
+                  onPointerDown={handleChargeDown}
+                  onPointerUp={handleChargeUp}
+                  onPointerCancel={handleChargeUp}
+                  onPointerLeave={(e) => {
+                    if (chargeHeldRef.current) handleChargeUp(e);
+                  }}
+                  onContextMenu={(e) => e.preventDefault()}
+                >
+                  {charging && <span className="sumo-charge-fill" style={{ width: `${chargeFillPct}%` }} />}
+                  {cooldownActive && !charging && (
+                    <span className="sumo-charge-cooldown-fill" style={{ width: `${cooldownPct}%` }} />
+                  )}
+                  <span className="sumo-action-inner">
+                    <span className="sumo-action-title">
+                      {stunned
+                        ? 'STUN'
+                        : exhausted
+                          ? 'LELAH'
+                          : charging
+                            ? 'LEPAS UNTUK TABRAK!'
+                            : cooldownActive
+                              ? `COOLDOWN ${dashCooldownLeft.toFixed(1)}d`
+                              : 'TABRAK'}
+                    </span>
+                    <span className="sumo-action-sub">
+                      {stunned
+                        ? 'Tunggu pulih'
+                        : exhausted
+                          ? 'Stamina habis'
+                          : charging
+                            ? `DAYA ${powerPct}%`
+                            : cooldownActive
+                              ? 'Tunggu siap'
+                              : 'Tahan untuk Charge'}
+                    </span>
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  className={
+                    'sumo-btn-guard' +
+                    (guardActive ? ' is-guarding' : '') +
+                    (guardDisabled ? ' is-disabled' : '')
+                  }
+                  disabled={guardDisabled}
+                  onPointerDown={handleGuardDown}
+                  onPointerUp={handleGuardUp}
+                  onPointerCancel={handleGuardUp}
+                  onPointerLeave={(e) => {
+                    if (guardHeldRef.current) handleGuardUp(e);
+                  }}
+                  onContextMenu={(e) => e.preventDefault()}
+                >
+                  <span className="sumo-action-inner">
+                    <span className="sumo-action-title">
+                      {stunned
+                        ? 'STUN'
+                        : exhausted
+                          ? 'LELAH'
+                          : guardActive
+                            ? perfectCounterLeft > 0
+                              ? 'COUNTER WINDOW!'
+                              : 'PERISAI AKTIF'
+                            : 'TAHAN'}
+                    </span>
+                    <span className="sumo-action-sub">
+                      {stunned
+                        ? 'Tunggu pulih'
+                        : exhausted
+                          ? 'Stamina habis'
+                          : guardActive
+                            ? 'Lepas untuk berhenti'
+                            : 'Guard / Counter'}
+                    </span>
+                  </span>
+                </button>
+              </div>
+            </div>
           </div>
         ) : (
           <div className="sumo-card sumo-eliminated-card">
-            <div className="sumo-eliminated-icon">💥</div>
+            <div className="sumo-eliminated-icon">💀</div>
             <h2 className="sumo-eliminated-title">Kamu Tereliminasi!</h2>
             <p className="sumo-eliminated-text">
               Tonton sisa pertandingan di layar utama.
             </p>
           </div>
         )}
-
-        <div className="sumo-stamina-wrap">
-          <div className="sumo-stamina-head">
-            <span className={staminaLabelClass}>{staminaLabel}</span>
-            <span className="sumo-stamina-value">{Math.round(staminaPct)}%</span>
-          </div>
-          <div className="sumo-stamina-track">
-            <div className={staminaFillClass} style={{ width: `${staminaPct}%` }} />
-          </div>
-        </div>
-
-        <p className="sumo-joystick-hint">
-          {alive
-            ? 'Geser Joystick 360° untuk menggerakkan karakter'
-            : 'Menunggu ronde selesai...'}
-        </p>
-
-        <div className="sumo-action-row">
-          <button
-            type="button"
-            className={
-              'sumo-btn-charge' +
-              (charging ? ' is-charging' : '') +
-              (chargeDisabled ? ' is-disabled' : '') +
-              (cooldownActive ? ' is-cooldown' : '')
-            }
-            disabled={chargeDisabled || (cooldownActive && !charging)}
-            onPointerDown={handleChargeDown}
-            onPointerUp={handleChargeUp}
-            onPointerCancel={handleChargeUp}
-            onPointerLeave={(e) => {
-              if (chargeHeldRef.current) handleChargeUp(e);
-            }}
-            onContextMenu={(e) => e.preventDefault()}
-          >
-            {charging && <span className="sumo-charge-fill" style={{ width: `${chargeFillPct}%` }} />}
-            {cooldownActive && !charging && (
-              <span className="sumo-charge-cooldown-fill" style={{ width: `${cooldownPct}%` }} />
-            )}
-            <span className="sumo-action-inner">
-              <span className="sumo-action-title">
-                {stunned
-                  ? 'STUN'
-                  : exhausted
-                    ? 'LELAH'
-                    : charging
-                      ? 'LEPAS UNTUK TABRAK!'
-                      : cooldownActive
-                        ? `COOLDOWN ${dashCooldownLeft.toFixed(1)}d`
-                        : 'TABRAK'}
-              </span>
-              <span className="sumo-action-sub">
-                {stunned
-                  ? 'Tunggu pulih'
-                  : exhausted
-                    ? 'Stamina habis'
-                    : charging
-                      ? `DAYA ${powerPct}%`
-                      : cooldownActive
-                        ? 'Tunggu siap'
-                        : 'Tahan untuk Charge'}
-              </span>
-            </span>
-          </button>
-
-          <button
-            type="button"
-            className={
-              'sumo-btn-guard' +
-              (guardActive ? ' is-guarding' : '') +
-              (guardDisabled ? ' is-disabled' : '')
-            }
-            disabled={guardDisabled}
-            onPointerDown={handleGuardDown}
-            onPointerUp={handleGuardUp}
-            onPointerCancel={handleGuardUp}
-            onPointerLeave={(e) => {
-              if (guardHeldRef.current) handleGuardUp(e);
-            }}
-            onContextMenu={(e) => e.preventDefault()}
-          >
-            <span className="sumo-action-inner">
-              <span className="sumo-action-title">
-                {stunned
-                  ? 'STUN'
-                  : exhausted
-                    ? 'LELAH'
-                    : guardActive
-                      ? perfectCounterLeft > 0
-                        ? 'COUNTER WINDOW!'
-                        : 'PERISAI AKTIF'
-                      : 'TAHAN'}
-              </span>
-              <span className="sumo-action-sub">
-                {stunned
-                  ? 'Tunggu pulih'
-                  : exhausted
-                    ? 'Stamina habis'
-                    : guardActive
-                      ? 'Lepas untuk berhenti'
-                      : 'Guard / Counter'}
-              </span>
-            </span>
-          </button>
-        </div>
       </div>
     );
   }
 
   return (
-    <div className="sumo-shell">
-      <header className="sumo-topbar">
+    <div className="sumo-shell sumo-mobile-shell">
+      <header className="sumo-topbar sumo-gp-topbar">
         {onBackToRemote ? (
           <button type="button" className="sumo-remote-btn" onClick={onBackToRemote}>
             Remote
@@ -447,16 +696,29 @@ export function SumoController({
           <span />
         )}
         <span className="sumo-topbar-title">{roundLabel}</span>
-        <span className={statusPill.cls}>{statusPill.text}</span>
+        <div className="sumo-topbar-right-cluster">
+          {state.subphase === 'active' && alive && (
+            <button
+              type="button"
+              className="sumo-topbar-mode-btn"
+              onClick={() => setControlMode((m) => (m === 'dpad' ? 'joystick' : 'dpad'))}
+            >
+              {controlMode === 'dpad' ? 'Mode: D-Pad' : 'Mode: Joystick'}
+            </button>
+          )}
+          <span className={statusPill.cls}>{statusPill.text}</span>
+        </div>
       </header>
 
       {stage}
 
-      <footer className="sumo-footer">
-        {me.name}
-        {me.isHost ? ' (Host)' : ''} • Skor: {me.score} pts
-        {kos > 0 ? ` • ${kos} KO` : ''} • Room {roomCode}
-      </footer>
+      {state.subphase !== 'active' && (
+        <footer className="sumo-footer">
+          {me.name}
+          {me.isHost ? ' (Host)' : ''} • Skor: {me.score} pts
+          {kos > 0 ? ` • ${kos} KO` : ''} • Room {roomCode}
+        </footer>
+      )}
     </div>
   );
 }

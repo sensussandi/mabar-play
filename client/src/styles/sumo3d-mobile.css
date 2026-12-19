@@ -1,13 +1,13 @@
-/* Sumo Arena 3D — Mobile Controller (G5a/G5b) — Dohyo Stadium palette */
+/* Sumo Arena 3D - Mobile Controller (G5a/G5b) - Dohyo Stadium palette */
 .sumo-mobile-shell,
 .sumo-shell {
   position: relative;
   z-index: 2;
   width: 100%;
   min-height: 100dvh;
-  max-width: 480px;
+  max-width: 900px;
   margin: 0 auto;
-  padding: 16px;
+  padding: 10px 16px;
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -16,7 +16,20 @@
   user-select: none;
   -webkit-user-select: none;
   overflow-x: hidden;
+  overflow-y: auto;
   box-sizing: border-box;
+}
+
+/* Landscape & desktop: fill screen height cleanly, zero scrolling */
+@media (orientation: landscape), (min-width: 601px) {
+  .sumo-mobile-shell,
+  .sumo-shell {
+    min-height: 100dvh;
+    height: 100dvh;
+    max-width: 900px;
+    overflow: hidden;
+    justify-content: flex-start;
+  }
 }
 
 .sumo-topbar {
@@ -29,6 +42,36 @@
   border-radius: 14px;
   padding: 10px 12px;
   flex-shrink: 0;
+}
+
+/* Compact Gamepad Top Bar */
+.sumo-gp-topbar {
+  padding: 8px 12px;
+  gap: 8px;
+}
+
+.sumo-topbar-right-cluster {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.sumo-topbar-mode-btn {
+  background: #3B2F26;
+  color: #F59E0B;
+  border: 1px solid #4A3A2E;
+  border-radius: 10px;
+  font-weight: 900;
+  font-size: 0.72rem;
+  padding: 7px 11px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s, border-color 0.15s;
+}
+.sumo-topbar-mode-btn:active {
+  background: #4A3A2E;
+  transform: translateY(1px);
 }
 
 .sumo-topbar-title {
@@ -82,6 +125,33 @@
   color: #DC2626;
   border-color: rgba(220, 38, 38, 0.5);
   background: rgba(220, 38, 38, 0.14);
+}
+
+/* ---- Portrait Rotation Hint Banner (non-blocking, only on narrow portrait phones) ---- */
+.sumo-portrait-hint-banner {
+  display: none;
+  background: linear-gradient(90deg, rgba(245, 158, 11, 0.08), rgba(245, 158, 11, 0.15), rgba(245, 158, 11, 0.08));
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  border-radius: 12px;
+  padding: 10px 14px;
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: #F59E0B;
+  text-align: center;
+  margin: 0 auto;
+  flex-shrink: 0;
+  animation: sumo-portrait-hint-pulse 2s ease-in-out infinite;
+}
+
+@media (orientation: portrait) and (max-width: 600px) {
+  .sumo-portrait-hint-banner {
+    display: block;
+  }
+}
+
+@keyframes sumo-portrait-hint-pulse {
+  0%, 100% { opacity: 0.85; }
+  50% { opacity: 0.55; }
 }
 
 /* ---- title stage ---- */
@@ -236,23 +306,165 @@
   margin: 0;
 }
 
-/* ---- active stage (joystick + dash) ---- */
+/* ---- active stage: Landscape Console Gamepad Deck ---- */
 .sumo-active-stage {
   flex: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: flex-start;
   gap: 12px;
   flex-shrink: 1;
   min-height: 0;
+  overflow: hidden;
 }
 
+.sumo-gp-deck {
+  display: grid;
+  grid-template-columns: 1fr minmax(140px, 0.72fr) 1fr;
+  align-items: center;
+  gap: 16px;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+}
+
+.sumo-gp-left,
+.sumo-gp-center,
+.sumo-gp-right {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 0;
+}
+
+.sumo-gp-zone-title {
+  font-size: 0.72rem;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #C2B5A3;
+  opacity: 0.9;
+}
+
+/* Movement Pad (D-Pad) */
+.sumo-gp-mode-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.sumo-gp-mode-toggle {
+  background: #3B2F26;
+  color: #FAF3E8;
+  border: 1px solid #4A3A2E;
+  border-radius: 8px;
+  padding: 5px 10px;
+  font-weight: 800;
+  font-size: 0.75rem;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.sumo-gp-mode-toggle:active {
+  background: #4A3A2E;
+  transform: translateY(1px);
+}
+
+.sumo-dpad-pad {
+  width: 208px;
+  height: 208px;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  grid-template-rows: 1fr 1fr 1fr;
+  gap: 6px;
+  margin: 0 auto;
+  flex-shrink: 0;
+}
+
+.sumo-dpad-btn {
+  position: relative;
+  border: none;
+  border-radius: 14px;
+  background: #2A211B;
+  color: #FAF3E8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: background 0.12s, transform 0.1s, box-shadow 0.12s;
+  box-shadow: inset 0 1px 0 rgba(250, 243, 232, 0.05);
+}
+
+.sumo-dpad-btn svg {
+  pointer-events: none;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.4));
+}
+
+.sumo-dpad-btn--up {
+  grid-column: 2;
+  grid-row: 1;
+}
+.sumo-dpad-btn--left {
+  grid-column: 1;
+  grid-row: 2;
+}
+.sumo-dpad-btn--right {
+  grid-column: 3;
+  grid-row: 2;
+}
+.sumo-dpad-btn--down {
+  grid-column: 2;
+  grid-row: 3;
+}
+
+.sumo-dpad-hub {
+  grid-column: 2;
+  grid-row: 2;
+  border-radius: 50%;
+  background: radial-gradient(circle, #171310, #0F0C09);
+  border: 2px solid #3B2F26;
+  box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.sumo-dpad-hub::after {
+  content: '';
+  width: 32%;
+  height: 32%;
+  border-radius: 50%;
+  background: #2A211B;
+  border: 2px solid #3B2F26;
+  box-shadow: 0 0 8px rgba(245, 158, 11, 0.25);
+}
+
+.sumo-dpad-btn.is-pressed {
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.35), rgba(245, 158, 11, 0.15));
+  color: #F59E0B;
+  transform: translateY(3px);
+  box-shadow: inset 0 -2px 4px rgba(245, 158, 11, 0.1), 0 0 0 2px rgba(245, 158, 11, 0.4);
+  animation: sumo-dpad-press-pulse 0.6s ease-in-out infinite;
+}
+
+@keyframes sumo-dpad-press-pulse {
+  0%, 100% { box-shadow: inset 0 -2px 4px rgba(245, 158, 11, 0.1), 0 0 0 2px rgba(245, 158, 11, 0.4); }
+  50% { box-shadow: inset 0 -2px 4px rgba(245, 158, 11, 0.15), 0 0 0 3px rgba(245, 158, 11, 0.6); }
+}
+
+/* Joystick (Alternate Mode) */
 .sumo-joystick-zone {
   touch-action: none;
   position: relative;
-  width: 220px;
-  height: 220px;
-  margin: 24px auto 6px;
+  width: 180px;
+  height: 180px;
+  margin: 0 auto;
   flex-shrink: 0;
 }
 
@@ -277,88 +489,122 @@
   position: absolute;
   top: 50%;
   left: 50%;
-  width: 78px;
-  height: 78px;
+  width: 72px;
+  height: 72px;
   border-radius: 50%;
   background: radial-gradient(circle at 36% 30%, #FBBF24, #F59E0B 55%, #B45309);
   border-bottom: 6px solid #92400E;
   box-shadow: 0 10px 20px rgba(0, 0, 0, 0.45);
 }
 
-.sumo-joystick-hint {
-  text-align: center;
-  font-size: 0.86rem;
-  color: #C2B5A3;
-  margin: 4px 0 2px;
+/* Center Zone: Stamina & Summary Console */
+.sumo-gp-summary {
+  width: 100%;
+  background: #1F1A17;
+  border: 1px solid #3B2F26;
+  border-radius: 14px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  box-sizing: border-box;
 }
 
-.sumo-dash-btn {
-  width: 100%;
-  min-height: 68px;
-  border: none;
-  border-radius: 14px;
-  position: relative;
-  overflow: hidden;
-  cursor: pointer;
-  font-family: inherit;
-  padding: 14px;
-  background: #DC2626;
-  border-bottom: 5px solid #7F1D1D;
-}
-.sumo-dash-btn:active:not([disabled]) {
-  border-bottom-width: 2px;
-  transform: translateY(3px);
-}
-.sumo-dash-btn[disabled] {
-  opacity: 0.72;
-  cursor: not-allowed;
-}
-.sumo-dash-inner {
-  position: relative;
-  z-index: 2;
-  color: #fff;
-  text-align: center;
-}
-.sumo-dash-title {
-  font-size: 1.2rem;
+.sumo-gp-player-name {
+  font-size: 1.1rem;
   font-weight: 900;
-  text-transform: uppercase;
+  color: #FAF3E8;
   letter-spacing: 0.02em;
 }
-.sumo-dash-sub {
-  font-size: 0.78rem;
-  font-weight: 700;
-  margin-top: 2px;
-  opacity: 0.92;
+
+.sumo-gp-player-stats {
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: #F59E0B;
 }
 
-.sumo-cooldown-fill {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
+.sumo-gp-help-line {
+  font-size: 0.8rem;
+  color: #C2B5A3;
+  font-weight: 600;
+  text-align: center;
+}
+
+/* Right Zone: Action Buttons */
+.sumo-gp-action-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
   width: 100%;
-  transform-origin: left center;
-  background: linear-gradient(180deg, rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0.55));
-  transition: transform 120ms linear;
 }
 
+/* ---- active stage: 2-row Portrait Fallback ---- */
+@media (orientation: portrait) and (max-width: 600px) {
+  .sumo-gp-deck {
+    grid-template-columns: 1fr;
+    gap: 10px;
+    overflow-y: auto;
+    max-height: calc(100dvh - 140px);
+  }
+
+  .sumo-gp-center {
+    order: 1;
+  }
+
+  .sumo-gp-left {
+    order: 2;
+  }
+
+  .sumo-gp-right {
+    order: 3;
+    flex-direction: row;
+    gap: 10px;
+  }
+
+  .sumo-gp-action-buttons {
+    flex-direction: row;
+    gap: 10px;
+  }
+
+  .sumo-dpad-pad {
+    width: 180px;
+    height: 180px;
+  }
+}
+
+/* ---- Eliminated Card ---- */
 .sumo-eliminated-card {
   width: 100%;
-  margin-top: 12px;
+  max-width: 400px;
+  margin: auto;
+  padding: 40px 24px;
+  text-align: center;
+  flex-shrink: 0;
+  animation: sumo-eliminated-enter 0.4s ease-out;
 }
+
+@keyframes sumo-eliminated-enter {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
 .sumo-eliminated-icon {
-  font-size: 2.5rem;
-  margin-bottom: 8px;
+  font-size: 3rem;
+  margin-bottom: 10px;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.4));
 }
+
 .sumo-eliminated-title {
-  margin: 0 0 6px;
-  font-size: 1.3rem;
+  margin: 0 0 8px;
+  font-size: 1.6rem;
+  font-weight: 900;
   color: #FAF3E8;
 }
+
 .sumo-eliminated-text {
   margin: 0;
   color: #C2B5A3;
-  font-size: 0.9rem;
+  font-size: 1rem;
 }
 
 .sumo-footer {
@@ -497,7 +743,7 @@
   background: #1F1A17;
   border: 1px solid #3B2F26;
   border-radius: 12px;
-  padding: 10px 12px;
+  padding: 12px 14px;
   box-sizing: border-box;
 }
 
@@ -506,8 +752,8 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  margin-bottom: 8px;
-  font-size: 0.76rem;
+  margin-bottom: 10px;
+  font-size: 0.82rem;
   font-weight: 900;
   letter-spacing: 0.04em;
 }
@@ -532,11 +778,12 @@
 .sumo-stamina-value {
   color: #FAF3E8;
   font-variant-numeric: tabular-nums;
+  font-size: 0.9rem;
 }
 
 .sumo-stamina-track {
   width: 100%;
-  height: 14px;
+  height: 16px;
   background: #120F0D;
   border: 1px solid #3B2F26;
   border-radius: 999px;
@@ -646,11 +893,11 @@
 }
 
 .sumo-btn-guard {
-  background: #3B2F26;
+  background: #1F1A17;
   color: #FAF3E8;
   border: 2px solid #F59E0B;
-  border-bottom: 5px solid #78350F;
-  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.25);
+  border-bottom: 4px solid #0A0807;
+  box-shadow: 0 4px 0 #0A0807, 0 8px 18px rgba(0, 0, 0, 0.25);
 }
 
 .sumo-btn-guard:active:not(:disabled) {
@@ -699,18 +946,22 @@
   opacity: 0.95;
 }
 
-@media (max-height: 760px) {
+/* Short-height viewport: tighten joystick & action buttons */
+@media (max-height: 760px) and (orientation: landscape) {
+  .sumo-dpad-pad {
+    width: 180px;
+    height: 180px;
+  }
   .sumo-joystick-zone {
-    width: 200px;
-    height: 200px;
-    margin: 14px auto 4px;
+    width: 160px;
+    height: 160px;
   }
   .sumo-joystick-knob {
-    width: 72px;
-    height: 72px;
+    width: 66px;
+    height: 66px;
   }
   .sumo-btn-charge,
   .sumo-btn-guard {
-    min-height: 72px;
+    min-height: 70px;
   }
 }

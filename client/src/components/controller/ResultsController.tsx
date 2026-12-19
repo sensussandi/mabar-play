@@ -27,7 +27,7 @@ export function ResultsController({
       <header className="play-topbar">
         {onBackToRemote && (
           <button type="button" className="btn btn-indigo" onClick={onBackToRemote}>
-            ← Remote
+            Remote
           </button>
         )}
         <span style={{ fontWeight: 900, color: 'var(--amber)', flex: 1, textAlign: 'center' }}>🏆 HASIL RONDE</span>

@@ -27,7 +27,7 @@ export function LaunchController({
           onClick={onBackToRemote}
           disabled={!me.isHost}
         >
-          ← Remote
+          Remote
         </button>
         <span className="pill pill-sky">CONTROLLER AKTIF</span>
       </header>

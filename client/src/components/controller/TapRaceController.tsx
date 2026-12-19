@@ -36,7 +36,7 @@ export function TapRaceController({
       <header className="play-topbar">
         {onBackToRemote && (
           <button type="button" className="btn btn-indigo" onClick={onBackToRemote}>
-            ← Remote
+            Remote
           </button>
         )}
         <span style={{ fontWeight: 900, color: 'var(--emerald)', flex: 1, textAlign: 'center' }}>ADU CEPAT</span>

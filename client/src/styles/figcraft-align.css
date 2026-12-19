@@ -902,6 +902,15 @@ ol.cara-main-grid {
   color: #AEC2E2;
 }
 
+.stepper-sep {
+  display: inline-block;
+  width: 18px;
+  height: 1.5px;
+  background: rgba(123, 150, 220, 0.45);
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
 @media (max-width: 960px) {
   .library-cards {
     grid-template-columns: repeat(2, minmax(0, 1fr));

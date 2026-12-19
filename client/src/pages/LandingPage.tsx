@@ -108,7 +108,7 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
               className="btn btn-emerald hero-primary-cta"
               onClick={() => onNavigate('/screen')}
             >
-              ▶ Mulai Main Sekarang
+              Mulai Main Sekarang
             </button>
             <span className="hero-code-pill">
               <span className="hero-code-label">Punya kode room?</span>
@@ -117,7 +117,7 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
                 className="btn btn-indigo hero-code-btn"
                 onClick={() => onNavigate('/play')}
               >
-                Masuk HP →
+                Masuk HP
               </button>
             </span>
           </div>
@@ -147,7 +147,7 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
               ))}
             </div>
             <p className="tv-status">
-              Disorot: <strong>{activePreview.label}</strong> — tekan OK untuk buka room
+              Disorot: <strong>{activePreview.label}</strong> (tekan OK untuk buka room)
             </p>
           </div>
           <div className="tv-remote-float">
@@ -214,7 +214,7 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
                 onNavigate('/catalog');
               }}
             >
-              Lihat Semua Library →
+              Lihat Semua Library
             </a>
           </div>
           <div className="library-cards">

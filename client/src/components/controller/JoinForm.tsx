@@ -189,7 +189,7 @@ export function JoinForm({
           style={{ width: '100%', padding: '15px', fontSize: '1.05rem' }}
           disabled={joining}
         >
-          {joining ? 'Menghubungkan...' : 'Masuk & Buka Remote →'}
+          {joining ? 'Menghubungkan...' : 'Masuk & Buka Remote'}
         </button>
       </form>
       </main>

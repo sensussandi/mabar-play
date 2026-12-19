@@ -85,7 +85,7 @@ export function SumoController({ me, state, onInput, onBackToRemote }: SumoContr
       <header className="play-topbar">
         {onBackToRemote && (
           <button type="button" className="btn btn-indigo" onClick={onBackToRemote}>
-            ← Remote
+            Remote
           </button>
         )}
         <span style={{ fontWeight: 900, color: 'var(--cyan)', letterSpacing: '0.04em', flex: 1, textAlign: 'center' }}>

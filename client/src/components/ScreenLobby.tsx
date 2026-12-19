@@ -98,7 +98,7 @@ export function ScreenLobby(props: ScreenLobbyProps) {
           >
             1. Hubungkan HP
           </div>
-          <span className="stepper-arrow" aria-hidden="true">→</span>
+          <span className="stepper-sep" aria-hidden="true" />
           <div
             className={`stepper-step ${
               room.lobbyStage === 'crew'
@@ -110,7 +110,7 @@ export function ScreenLobby(props: ScreenLobbyProps) {
           >
             2. Kru Masuk ({room.players.length}/{MAX_PLAYERS})
           </div>
-          <span className="stepper-arrow" aria-hidden="true">→</span>
+          <span className="stepper-sep" aria-hidden="true" />
           <div className={`stepper-step ${room.lobbyStage === 'launch' ? 'is-active' : ''}`}>
             3. Siap Main
           </div>
@@ -263,7 +263,7 @@ export function ScreenLobby(props: ScreenLobbyProps) {
                   className="btn btn-emerald"
                   onClick={() => onSetLobbyStage('launch')}
                 >
-                  Lanjut ke Briefing →
+                  Lanjut ke Briefing
                 </button>
               </div>
             </div>
@@ -323,9 +323,9 @@ export function ScreenLobby(props: ScreenLobbyProps) {
 
             <div className="launch-deck-strip">
               <div className="launch-checklist">
-                <span>✓ 100% Gratis Tanpa Iklan</span>
+                <span>100% Gratis Tanpa Iklan</span>
                 <span>•</span>
-                <span>✓ Bebas Ganti Game dari Remote HP</span>
+                <span>Bebas Ganti Game dari Remote HP</span>
               </div>
               <div className="launch-actions">
                 <button
@@ -341,7 +341,7 @@ export function ScreenLobby(props: ScreenLobbyProps) {
                   onClick={onStartGame}
                   disabled={room.players.length < MIN_PLAYERS}
                 >
-                  ▶ Mulai Ronde Sekarang
+                  Mulai Ronde Sekarang
                 </button>
               </div>
               {room.players.length < MIN_PLAYERS && (

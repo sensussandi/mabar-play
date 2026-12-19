@@ -2,6 +2,8 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { GAME_CATALOG } from '../../../shared/constants';
 import type {
   GameState,
+  QuizCategory,
+  QuizDurationOption,
   RemoteDirection,
   RoomState,
   RoundResult,
@@ -191,6 +193,18 @@ export function PlayPage({ onNavigate }: PlayPageProps) {
     getSocket().emit('controller:quizAnswer', { optionIndex });
   }, []);
 
+  const handleQuizSelectCategory = useCallback((category: QuizCategory) => {
+    getSocket().emit('quiz:selectCategory', { category });
+  }, []);
+
+  const handleQuizSelectDuration = useCallback((duration: QuizDurationOption) => {
+    getSocket().emit('quiz:selectDuration', { duration });
+  }, []);
+
+  const handleQuizStart = useCallback(() => {
+    getSocket().emit('quiz:startQuiz');
+  }, []);
+
   const handleTap = useCallback(() => {
     getSocket().emit('controller:tap');
   }, []);
@@ -264,7 +278,16 @@ export function PlayPage({ onNavigate }: PlayPageProps) {
     }
     if (gameState.gameId === 'quiz') {
       return (
-        <QuizController me={me} state={gameState} onAnswer={handleQuizAnswer} onBackToRemote={onBack} />
+        <QuizController
+          roomCode={room.code}
+          me={me}
+          state={gameState}
+          onAnswer={handleQuizAnswer}
+          onSelectCategory={handleQuizSelectCategory}
+          onSelectDuration={handleQuizSelectDuration}
+          onStartQuiz={handleQuizStart}
+          onBackToRemote={onBack}
+        />
       );
     }
     return (
@@ -293,3 +316,6 @@ export function PlayPage({ onNavigate }: PlayPageProps) {
 
   return null;
 }
+
+
+

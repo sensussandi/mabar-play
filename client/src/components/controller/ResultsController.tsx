@@ -1,6 +1,7 @@
 import { MIN_PLAYERS } from '../../../../shared/constants';
 import type { Player, RoomState, RoundResult } from '../../../../shared/types';
 import '../../styles/sumo3d-mobile.css';
+import '../../styles/quiz-mobile.css';
 
 interface ResultsControllerProps {
   room: RoomState;
@@ -112,6 +113,50 @@ export function ResultsController({
     );
   }
 
+  if (results?.gameId === 'quiz') {
+    return (
+      <div className="qm-shell qm-shell--final">
+        <header className="qm-topbar">
+          <span className="qm-topbar-title qm-topbar-title--left">KUIS KILAT • HASIL AKHIR</span>
+          <span className="qm-pill">ROOM {room.code}</span>
+        </header>
+
+        <section className="qm-result-card qm-result-card--final">
+          <span className={`qm-result-pill ${myStanding?.rank === 1 ? 'is-correct' : 'is-neutral'}`}>
+            {myStanding?.rank === 1 ? 'JUARA #1 KUIS!' : `PERINGKAT #${myStanding?.rank ?? '-'}`}
+          </span>
+          <div className="qm-result-score">+{myStanding?.pointsEarned ?? 0} pts</div>
+          <div className="qm-result-meta">
+            {myStanding?.detail ?? ''} • Total {me.score} pts
+          </div>
+        </section>
+
+        {me.isHost ? (
+          <section className="qm-host-actions">
+            <button
+              type="button"
+              className="qm-btn-primary"
+              onClick={onPlayAgain}
+              disabled={!canPlayAgain}
+            >
+              MAIN LAGI
+            </button>
+            <button type="button" className="qm-btn-secondary" onClick={onReturnToLobby}>
+              GANTI GAME
+            </button>
+            {!canPlayAgain && (
+              <div className="qm-footer">Butuh minimal {MIN_PLAYERS} pemain.</div>
+            )}
+          </section>
+        ) : (
+          <div className="qm-wait-card">
+            <div className="qm-wait-text">Menunggu Host...</div>
+          </div>
+        )}
+      </div>
+    );
+  }
+
   return (
     <div className="play-shell" style={{ justifyContent: 'space-between' }}>
       <header className="play-topbar">
@@ -120,7 +165,7 @@ export function ResultsController({
             Remote
           </button>
         )}
-        <span style={{ fontWeight: 900, color: 'var(--amber)', flex: 1, textAlign: 'center' }}>🏆 HASIL RONDE</span>
+        <span style={{ fontWeight: 900, color: 'var(--amber)', flex: 1, textAlign: 'center' }}>🎉 HASIL RONDE</span>
         <span className="pill">ROOM {room.code}</span>
       </header>
 
@@ -177,7 +222,7 @@ export function ResultsController({
             disabled={!canPlayAgain}
             onClick={onPlayAgain}
           >
-            🔄 Main Lagi
+            🔁 Main Lagi
           </button>
           <button
             type="button"
@@ -216,3 +261,4 @@ function useMemoSessionRank(
   }
   return rank;
 }
+

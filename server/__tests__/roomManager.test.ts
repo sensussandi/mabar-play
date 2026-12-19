@@ -3,6 +3,8 @@ import {
   AVATARS,
   MAX_NAME_LENGTH,
   MAX_PLAYERS,
+  PLAYER_COLORS,
+  PROFILE_COLORS,
   ROOM_CODE_ALPHABET,
   ROOM_CODE_LENGTH,
 } from '../../shared/constants';
@@ -154,5 +156,75 @@ describe('RoomManager', () => {
     }
     expect(rm.getRoom(room.code)?.players).toHaveLength(0);
     expect(rm.getRoomBySocket('screen-1')?.role).toBe('screen');
+  });
+
+  it('transitions lobbyStage station -> crew on join and -> station when all leave', () => {
+    const rm = new RoomManager();
+    const room = rm.createRoom('screen-1');
+    expect(room.lobbyStage).toBe('station');
+
+    rm.joinRoom(room.code, 'p1', 'Satu');
+    expect(rm.getRoom(room.code)?.lobbyStage).toBe('crew');
+
+    rm.joinRoom(room.code, 'p2', 'Dua');
+    expect(rm.getRoom(room.code)?.lobbyStage).toBe('crew');
+
+    rm.leaveSocket('p1');
+    rm.leaveSocket('p2');
+    expect(rm.getRoom(room.code)?.lobbyStage).toBe('station');
+  });
+
+  it('navigateGame wraps selection around catalog and rejects non-host', () => {
+    const rm = new RoomManager();
+    const room = rm.createRoom('screen-1');
+    rm.joinRoom(room.code, 'p1', 'Host');
+    rm.joinRoom(room.code, 'p2', 'Tamu');
+
+    // Host moves right: sumo -> quiz
+    expect(rm.navigateGame(room.code, 'p1', 'right')).toBe(true);
+    expect(rm.getRoom(room.code)?.selectedGame).toBe('quiz');
+
+    // Host moves right again: quiz -> tap-race
+    rm.navigateGame(room.code, 'p1', 'down');
+    expect(rm.getRoom(room.code)?.selectedGame).toBe('tap-race');
+
+    // Wrap around forward: tap-race -> sumo
+    rm.navigateGame(room.code, 'p1', 'right');
+    expect(rm.getRoom(room.code)?.selectedGame).toBe('sumo');
+
+    // Host moves left: sumo -> tap-race (wrap backward)
+    rm.navigateGame(room.code, 'p1', 'left');
+    expect(rm.getRoom(room.code)?.selectedGame).toBe('tap-race');
+
+    // Non-host cannot navigate
+    expect(rm.navigateGame(room.code, 'p2', 'up')).toBe(false);
+    expect(rm.getRoom(room.code)?.selectedGame).toBe('tap-race');
+  });
+
+  it('navigateGame rejects invalid direction and ignores outside lobby', () => {
+    const rm = new RoomManager();
+    const room = rm.createRoom('screen-1');
+    rm.joinRoom(room.code, 'p1', 'Host');
+    rm.joinRoom(room.code, 'p2', 'Tamu');
+
+    expect(rm.navigateGame(room.code, 'p1', 'diagonal' as never)).toBe(false);
+    rm.setPhase(room.code, 'playing');
+    expect(rm.navigateGame(room.code, 'p1', 'right')).toBe(false);
+  });
+
+  it('assigns custom PROFILE_COLORS color on join', () => {
+    const rm = new RoomManager();
+    const room = rm.createRoom('screen-1');
+
+    const p1 = rm.joinRoom(room.code, 'p1', 'Abyan', undefined, PROFILE_COLORS[0]);
+    expect(p1.ok).toBe(true);
+    if (!p1.ok) return;
+    expect(p1.player.color).toBe(PROFILE_COLORS[0]);
+
+    // Backward-compatible 3-arg call still works and auto-assigns PLAYER_COLORS
+    const p2 = rm.joinRoom(room.code, 'p2', 'Rara');
+    expect(p2.ok).toBe(true);
+    if (!p2.ok) return;
+    expect(PLAYER_COLORS).toContain(p2.player.color);
   });
 });

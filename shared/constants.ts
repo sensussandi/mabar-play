@@ -29,10 +29,13 @@ export const PLAYER_COLORS: readonly string[] = [
   '#F472B6', // Hot Pink
 ];
 
+export const PROFILE_COLORS: readonly string[] = ['#A5D7E8', '#6E86E5', '#4ADE80', '#F4F8FB'];
+
 export const GAME_CATALOG: readonly GameCatalogItem[] = [
   {
     id: 'sumo',
     title: 'Sumo Arena',
+    category: 'Aksi & Arena',
     tagline: 'Dorong lawan keluar ring!',
     description:
       'Adu tabrak di arena melingkar yang makin mengecil. Bertahan paling lama untuk jadi juara!',
@@ -45,6 +48,7 @@ export const GAME_CATALOG: readonly GameCatalogItem[] = [
   {
     id: 'quiz',
     title: 'Kuis Kilat',
+    category: 'Kuis & Trivia',
     tagline: 'Jawab cepat, raih poin tertinggi!',
     description:
       '5 pertanyaan seru seputar pengetahuan umum, sains, dan budaya pop. Makin cepat menjawab benar, makin besar poinnya!',
@@ -57,6 +61,7 @@ export const GAME_CATALOG: readonly GameCatalogItem[] = [
   {
     id: 'tap-race',
     title: 'Adu Cepat',
+    category: 'Party',
     tagline: 'Tap secepat mungkin menuju garis finis!',
     description:
       'Balapan adu jempol di lintasan neon. Manfaatkan tombol Boost di waktu yang tepat untuk menyalip lawan!',
@@ -67,3 +72,12 @@ export const GAME_CATALOG: readonly GameCatalogItem[] = [
     maxPlayers: MAX_PLAYERS,
   },
 ];
+
+export const UPCOMING_GAMES = [
+  { id: 'tebak-gambar', title: 'Tebak Gambar', subtitle: 'Tebak gambar seru', category: 'Party', playersLabel: '2–8 Pemain' },
+  { id: 'bom-waktu', title: 'Bom Waktu', subtitle: 'Tegangan Cepat • Oper HP', category: 'Party', playersLabel: '2–8 Pemain' },
+  { id: 'lompat-awan', title: 'Lompat Awan', subtitle: 'Platformer • Pad HP', category: 'Party', playersLabel: '2–4 Pemain' },
+  { id: 'lomba-ketik', title: 'Lomba Ketik', subtitle: 'Adu Kata • Keyboard HP', category: 'Party', playersLabel: '2–8 Pemain' },
+  { id: 'menara-orbit', title: 'Menara Orbit', subtitle: 'Kerja Sama • Timing Tap', category: 'Party', playersLabel: '2–8 Pemain' },
+];
+

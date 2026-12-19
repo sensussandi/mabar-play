@@ -4,12 +4,15 @@ import {
   MAX_NAME_LENGTH,
   MAX_PLAYERS,
   PLAYER_COLORS,
+  PROFILE_COLORS,
   ROOM_CODE_ALPHABET,
   ROOM_CODE_LENGTH,
 } from '../shared/constants';
 import type {
   GameId,
+  LobbyStage,
   Player,
+  RemoteDirection,
   RoomPhase,
   RoomState,
   RoundResult,
@@ -37,6 +40,7 @@ export class RoomManager {
       code,
       screenSocketId,
       phase: 'lobby',
+      lobbyStage: 'station',
       selectedGame: 'sumo',
       players: [],
       lastResults: null,
@@ -76,6 +80,7 @@ export class RoomManager {
     socketId: string,
     name: string,
     avatar?: string,
+    color?: string,
   ): { ok: true; room: RoomState; player: Player } | { ok: false; error: string } {
     if (typeof code !== 'string') {
       return { ok: false, error: 'Kode room tidak valid.' };
@@ -122,7 +127,10 @@ export class RoomManager {
     }
 
     const usedColors = new Set(room.players.map((p) => p.color));
-    const color =
+    const allowedColors = new Set<string>([...PROFILE_COLORS, ...PLAYER_COLORS]);
+    const requestedColor = typeof color === 'string' && allowedColors.has(color) ? color : undefined;
+    const assignedColor =
+      requestedColor ??
       PLAYER_COLORS.find((c) => !usedColors.has(c)) ??
       PLAYER_COLORS[room.players.length % PLAYER_COLORS.length];
 
@@ -137,6 +145,7 @@ export class RoomManager {
       const existing = room.players[existingIndex];
       existing.name = safeName;
       existing.avatar = chosenAvatar;
+      if (requestedColor) existing.color = requestedColor;
       return { ok: true, room, player: existing };
     }
 
@@ -145,7 +154,7 @@ export class RoomManager {
       id: socketId,
       name: safeName,
       avatar: chosenAvatar,
-      color,
+      color: assignedColor,
       score: 0,
       isHost,
       joinedAt: ++this.joinCounter,
@@ -153,6 +162,9 @@ export class RoomManager {
 
     room.players.push(player);
     this.socketIndex.set(socketId, { code: normalizedCode, role: 'player' });
+    if (room.lobbyStage === 'station') {
+      room.lobbyStage = 'crew';
+    }
 
     return { ok: true, room, player };
   }
@@ -199,6 +211,8 @@ export class RoomManager {
         }
       }
       oldest.isHost = true;
+    } else if (room.players.length === 0) {
+      room.lobbyStage = 'station';
     }
 
     return {
@@ -237,6 +251,41 @@ export class RoomManager {
     room.phase = phase;
     if (phase === 'lobby') {
       room.lastResults = null;
+      room.lobbyStage = room.players.length > 0 ? 'crew' : 'station';
+    }
+    return room;
+  }
+
+  navigateGame(code: string, socketId: string, direction: RemoteDirection): boolean {
+    const room = this.getRoom(code);
+    if (!room) return false;
+    if (room.phase !== 'lobby') return false;
+    if (!this.isHost(room.code, socketId)) return false;
+    if (direction !== 'up' && direction !== 'down' && direction !== 'left' && direction !== 'right') {
+      return false;
+    }
+
+    const currentIndex = GAME_CATALOG.findIndex((g) => g.id === room.selectedGame);
+    const idx = currentIndex === -1 ? 0 : currentIndex;
+    const step = direction === 'right' || direction === 'down' ? 1 : -1;
+    room.selectedGame = GAME_CATALOG[(idx + step + GAME_CATALOG.length) % GAME_CATALOG.length].id;
+    return true;
+  }
+
+  setLobbyStage(code: string, stage: LobbyStage): RoomState | undefined {
+    const room = this.getRoom(code);
+    if (!room) return undefined;
+    if (stage === 'station' || stage === 'crew' || stage === 'launch') {
+      room.lobbyStage = stage;
+    }
+    return room;
+  }
+
+  selectGameByScreen(code: string, gameId: GameId): RoomState | undefined {
+    const room = this.getRoom(code);
+    if (!room) return undefined;
+    if (VALID_GAME_IDS.has(gameId)) {
+      room.selectedGame = gameId;
     }
     return room;
   }

@@ -203,7 +203,7 @@ export function registerSocketHandlers(
         handleSocketLeave(socket);
       }
 
-      const res = roomManager.joinRoom(code, socket.id, name, avatar);
+      const res = roomManager.joinRoom(code, socket.id, name, avatar, payload.color);
       if (!res.ok) {
         if (typeof callback === 'function') {
           callback(res);
@@ -263,6 +263,77 @@ export function registerSocketHandlers(
       stopRoomGame(info.room.code);
       roomManager.setPhase(info.room.code, 'lobby');
       emitRoomUpdate(info.room);
+    });
+
+    socket.on('remote:navigate', (payload) => {
+      const info = roomManager.getRoomBySocket(socket.id);
+      if (!info || info.role !== 'player') return;
+      if (!roomManager.isHost(info.room.code, socket.id)) return;
+      if (info.room.phase !== 'lobby') return;
+      if (info.room.lobbyStage === 'launch') return;
+      if (!payload || typeof payload !== 'object') return;
+
+      if (roomManager.navigateGame(info.room.code, socket.id, payload.direction)) {
+        emitRoomUpdate(info.room);
+      }
+    });
+
+    socket.on('remote:confirm', () => {
+      const info = roomManager.getRoomBySocket(socket.id);
+      if (!info || info.role !== 'player') return;
+      if (!roomManager.isHost(info.room.code, socket.id)) return;
+      if (info.room.phase !== 'lobby') return;
+      if (info.room.players.length < 1) return;
+
+      roomManager.setLobbyStage(info.room.code, 'launch');
+      emitRoomUpdate(info.room);
+      io.to(info.room.code).emit('game:sfx', 'join');
+    });
+
+    socket.on('remote:back', () => {
+      const info = roomManager.getRoomBySocket(socket.id);
+      if (!info || info.role !== 'player') return;
+      if (!roomManager.isHost(info.room.code, socket.id)) return;
+      if (info.room.phase === 'lobby') {
+        roomManager.setLobbyStage(info.room.code, 'crew');
+        emitRoomUpdate(info.room);
+      } else if (info.room.phase === 'results') {
+        stopRoomGame(info.room.code);
+        roomManager.setPhase(info.room.code, 'lobby');
+        roomManager.setLobbyStage(info.room.code, 'crew');
+        emitRoomUpdate(info.room);
+      }
+    });
+
+    socket.on('screen:selectGame', (payload) => {
+      const info = roomManager.getRoomBySocket(socket.id);
+      if (!info || info.role !== 'screen') return;
+      if (!payload || typeof payload !== 'object') return;
+
+      const updated = roomManager.selectGameByScreen(info.room.code, payload.gameId);
+      if (updated) {
+        emitRoomUpdate(updated);
+      }
+    });
+
+    socket.on('screen:setLobbyStage', (payload) => {
+      const info = roomManager.getRoomBySocket(socket.id);
+      if (!info || info.role !== 'screen') return;
+      if (!payload || typeof payload !== 'object') return;
+
+      const updated = roomManager.setLobbyStage(info.room.code, payload.stage);
+      if (updated) {
+        emitRoomUpdate(updated);
+      }
+    });
+
+    socket.on('screen:startGame', () => {
+      const info = roomManager.getRoomBySocket(socket.id);
+      if (!info || info.role !== 'screen') return;
+      if (info.room.phase !== 'lobby') return;
+      if (info.room.players.length < MIN_PLAYERS) return;
+
+      startRoomGame(info.room);
     });
 
     socket.on('controller:sumoInput', (payload) => {

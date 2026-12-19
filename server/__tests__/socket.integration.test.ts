@@ -317,4 +317,56 @@ describe('Socket.IO & Express integration', () => {
     expect(eventOrder[0]).toBe('game:state');
     expect(eventOrder[1]).toBe('room:update');
   });
+
+  it('handles remote navigate/confirm/back and ignores non-host spoofing', async () => {
+    const screen = await connectSocket();
+    const p1 = await connectSocket();
+    const p2 = await connectSocket();
+
+    const created = await new Promise<{ ok: true; room: RoomState }>((resolve) => {
+      screen.emit('screen:createRoom', resolve);
+    });
+    const code = created.room.code;
+
+    await new Promise<any>((resolve) => {
+      p1.emit('player:joinRoom', { code, name: 'Host', avatar: '🦊', color: '#A5D7E8' }, resolve);
+    });
+    const crewStage = await waitForEvent<RoomState>(screen, 'room:update', (r) => r.players.length === 1);
+    expect(crewStage.lobbyStage).toBe('crew');
+
+    await new Promise<any>((resolve) => {
+      p2.emit('player:joinRoom', { code, name: 'Tamu', avatar: '🐼' }, resolve);
+    });
+    await waitForEvent<RoomState>(screen, 'room:update', (r) => r.players.length === 2);
+
+    // non-host navigate ignored
+    p2.emit('remote:navigate', { direction: 'right' });
+    await new Promise((r) => setTimeout(r, 80));
+    // host navigate works
+    const nav = waitForEvent<RoomState>(screen, 'room:update', (r) => r.selectedGame === 'quiz');
+    p1.emit('remote:navigate', { direction: 'right' });
+    const afterNav = await nav;
+    expect(afterNav.selectedGame).toBe('quiz');
+
+    // host confirm -> launch
+    const launch = waitForEvent<RoomState>(screen, 'room:update', (r) => r.lobbyStage === 'launch');
+    p1.emit('remote:confirm');
+    const afterConfirm = await launch;
+    expect(afterConfirm.lobbyStage).toBe('launch');
+
+    // host back -> crew
+    const back = waitForEvent<RoomState>(screen, 'room:update', (r) => r.lobbyStage === 'crew');
+    p1.emit('remote:back');
+    const afterBack = await back;
+    expect(afterBack.lobbyStage).toBe('crew');
+
+    // non-host spoofing confirm ignored
+    p2.emit('remote:confirm');
+    await new Promise((r) => setTimeout(r, 80));
+    // verify still crew by doing a valid host nav and checking stage
+    const stillCrew = waitForEvent<RoomState>(screen, 'room:update', (r) => r.selectedGame === 'tap-race');
+    p1.emit('remote:navigate', { direction: 'right' });
+    const after = await stillCrew;
+    expect(after.lobbyStage).toBe('crew');
+  });
 });

@@ -2,6 +2,10 @@ export type GameId = 'sumo' | 'quiz' | 'tap-race';
 
 export type RoomPhase = 'lobby' | 'playing' | 'results';
 
+export type LobbyStage = 'station' | 'crew' | 'launch';
+
+export type RemoteDirection = 'up' | 'down' | 'left' | 'right';
+
 export type SfxType =
   | 'join'
   | 'start'
@@ -22,8 +26,17 @@ export interface GameCatalogItem {
   controlsHint: string;
   icon: string;
   accentColor: string;
+  category?: string;
   minPlayers: number;
   maxPlayers: number;
+}
+
+export interface UpcomingGameItem {
+  id: string;
+  title: string;
+  subtitle: string;
+  category: string;
+  playersLabel: string;
 }
 
 export interface Player {
@@ -60,6 +73,7 @@ export interface RoomState {
   selectedGame: GameId;
   players: Player[];
   lastResults: RoundResult | null;
+  lobbyStage: LobbyStage;
 }
 
 // --- Sumo Arena ---
@@ -166,7 +180,7 @@ export type JoinRoomAck =
 export interface ClientToServerEvents {
   'screen:createRoom': (callback?: (res: CreateRoomAck) => void) => void;
   'player:joinRoom': (
-    payload: { code: string; name: string; avatar?: string },
+    payload: { code: string; name: string; avatar?: string; color?: string },
     callback?: (res: JoinRoomAck) => void,
   ) => void;
   'room:leave': () => void;
@@ -178,6 +192,12 @@ export interface ClientToServerEvents {
   'controller:quizAnswer': (payload: { optionIndex: number }) => void;
   'controller:tap': () => void;
   'controller:boost': () => void;
+  'remote:navigate': (payload: { direction: RemoteDirection }) => void;
+  'remote:confirm': () => void;
+  'remote:back': () => void;
+  'screen:selectGame': (payload: { gameId: GameId }) => void;
+  'screen:setLobbyStage': (payload: { stage: LobbyStage }) => void;
+  'screen:startGame': () => void;
 }
 
 export interface ServerToClientEvents {

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { LandingPage } from './pages/LandingPage';
+import { PlayPage } from './pages/PlayPage';
 import { ScreenPage } from './pages/ScreenPage';
 
 function getCurrentRoute(): string {
@@ -25,14 +26,7 @@ export function App() {
   }
 
   if (pathname.startsWith('/play')) {
-    return (
-      <div className="play-shell">
-        <div className="panel-card" style={{ textAlign: 'center' }}>
-          <h2>Controller HP</h2>
-          <p style={{ color: 'var(--text-secondary)' }}>Menyiapkan gamepad...</p>
-        </div>
-      </div>
-    );
+    return <PlayPage onNavigate={navigate} />;
   }
 
   return <LandingPage onNavigate={navigate} />;

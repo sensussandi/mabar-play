@@ -5,6 +5,7 @@ interface TapRaceControllerProps {
   state: TapRaceState;
   onTap: () => void;
   onBoost: () => void;
+  onBackToRemote?: () => void;
 }
 
 export function TapRaceController({
@@ -12,6 +13,7 @@ export function TapRaceController({
   state,
   onTap,
   onBoost,
+  onBackToRemote,
 }: TapRaceControllerProps) {
   const myRacer = state.players.find((p) => p.id === me.id);
   const progress = Math.min(100, Math.max(0, myRacer?.progress ?? 0));
@@ -32,7 +34,12 @@ export function TapRaceController({
   return (
     <div className="play-shell">
       <header className="play-topbar">
-        <span style={{ fontWeight: 900, color: 'var(--emerald)' }}>ADU CEPAT</span>
+        {onBackToRemote && (
+          <button type="button" className="btn btn-indigo" onClick={onBackToRemote}>
+            ← Remote
+          </button>
+        )}
+        <span style={{ fontWeight: 900, color: 'var(--emerald)', flex: 1, textAlign: 'center' }}>ADU CEPAT</span>
         <span style={{ fontWeight: 900, color: 'var(--cyan)', fontSize: '0.86rem' }}>
           POSISI #{rank || 1} • {Math.round(progress)}%
         </span>

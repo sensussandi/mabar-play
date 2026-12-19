@@ -7,6 +7,7 @@ interface ResultsControllerProps {
   results: RoundResult | null;
   onPlayAgain: () => void;
   onReturnToLobby: () => void;
+  onBackToRemote?: () => void;
 }
 
 export function ResultsController({
@@ -15,6 +16,7 @@ export function ResultsController({
   results,
   onPlayAgain,
   onReturnToLobby,
+  onBackToRemote,
 }: ResultsControllerProps) {
   const myStanding = results?.standings.find((s) => s.playerId === me.id);
   const host = room.players.find((p) => p.isHost);
@@ -23,7 +25,12 @@ export function ResultsController({
   return (
     <div className="play-shell" style={{ justifyContent: 'space-between' }}>
       <header className="play-topbar">
-        <span style={{ fontWeight: 900, color: 'var(--amber)' }}>🏆 HASIL RONDE</span>
+        {onBackToRemote && (
+          <button type="button" className="btn btn-indigo" onClick={onBackToRemote}>
+            ← Remote
+          </button>
+        )}
+        <span style={{ fontWeight: 900, color: 'var(--amber)', flex: 1, textAlign: 'center' }}>🏆 HASIL RONDE</span>
         <span className="pill">ROOM {room.code}</span>
       </header>
 
@@ -75,7 +82,7 @@ export function ResultsController({
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
           <button
             type="button"
-            className="btn btn-cyan"
+            className="btn btn-emerald"
             style={{ width: '100%', padding: '15px', fontSize: '1.05rem' }}
             disabled={!canPlayAgain}
             onClick={onPlayAgain}
@@ -84,7 +91,7 @@ export function ResultsController({
           </button>
           <button
             type="button"
-            className="btn btn-magenta"
+            className="btn btn-sky"
             style={{ width: '100%', padding: '14px', fontSize: '1rem' }}
             onClick={onReturnToLobby}
           >

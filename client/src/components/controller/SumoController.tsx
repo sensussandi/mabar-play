@@ -5,11 +5,12 @@ interface SumoControllerProps {
   me: Player;
   state: SumoState;
   onInput: (dx: number, dy: number) => void;
+  onBackToRemote?: () => void;
 }
 
 const MAX_KNOB_OFFSET = 76;
 
-export function SumoController({ me, state, onInput }: SumoControllerProps) {
+export function SumoController({ me, state, onInput, onBackToRemote }: SumoControllerProps) {
   const baseRef = useRef<HTMLDivElement | null>(null);
   const pointerIdRef = useRef<number | null>(null);
   const vectorRef = useRef<{ dx: number; dy: number }>({ dx: 0, dy: 0 });
@@ -82,7 +83,12 @@ export function SumoController({ me, state, onInput }: SumoControllerProps) {
   return (
     <div className="play-shell">
       <header className="play-topbar">
-        <span style={{ fontWeight: 900, color: 'var(--cyan)', letterSpacing: '0.04em' }}>
+        {onBackToRemote && (
+          <button type="button" className="btn btn-indigo" onClick={onBackToRemote}>
+            ← Remote
+          </button>
+        )}
+        <span style={{ fontWeight: 900, color: 'var(--cyan)', letterSpacing: '0.04em', flex: 1, textAlign: 'center' }}>
           SUMO ARENA
         </span>
         <span className={`pill ${alive ? 'pill-emerald' : 'pill-danger'}`}>

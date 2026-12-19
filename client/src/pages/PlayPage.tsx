@@ -1,13 +1,15 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { GAME_CATALOG } from '../../../shared/constants';
 import type {
-  GameId,
   GameState,
+  RemoteDirection,
   RoomState,
   RoundResult,
 } from '../../../shared/types';
 import { JoinForm } from '../components/controller/JoinForm';
-import { LobbyController } from '../components/controller/LobbyController';
+import { LaunchController } from '../components/controller/LaunchController';
 import { QuizController } from '../components/controller/QuizController';
+import { RemoteController } from '../components/controller/RemoteController';
 import { ResultsController } from '../components/controller/ResultsController';
 import { SumoController } from '../components/controller/SumoController';
 import { TapRaceController } from '../components/controller/TapRaceController';
@@ -93,7 +95,7 @@ export function PlayPage({ onNavigate }: PlayPageProps) {
   }, []);
 
   const handleJoin = useCallback(
-    (payload: { code: string; name: string; avatar: string }) => {
+    (payload: { code: string; name: string; avatar: string; color: string }) => {
       const socket = getSocket();
       setError(null);
       setJoining(true);
@@ -113,8 +115,27 @@ export function PlayPage({ onNavigate }: PlayPageProps) {
     [],
   );
 
-  const handleSelectGame = useCallback((gameId: GameId) => {
-    getSocket().emit('host:selectGame', { gameId });
+  const handleRemoteNavigate = useCallback(
+    (dir: RemoteDirection) => {
+      getSocket().emit('remote:navigate', { direction: dir });
+    },
+    [],
+  );
+
+  const handleRemoteConfirm = useCallback(() => {
+    getSocket().emit('remote:confirm');
+  }, []);
+
+  const handleRemoteBack = useCallback(() => {
+    getSocket().emit('remote:back');
+  }, []);
+
+  const handleLeaveRoom = useCallback(() => {
+    getSocket().emit('room:leave');
+    setRoom(null);
+    setMyId(null);
+    setGameState(null);
+    setResults(null);
   }, []);
 
   const handleStartGame = useCallback(() => {
@@ -146,6 +167,9 @@ export function PlayPage({ onNavigate }: PlayPageProps) {
   }, []);
 
   const me = room && myId ? room.players.find((p) => p.id === myId) ?? null : null;
+  const selectedGame = room
+    ? GAME_CATALOG.find((g) => g.id === room.selectedGame)
+    : undefined;
 
   if (!room || !me) {
     return (
@@ -159,15 +183,39 @@ export function PlayPage({ onNavigate }: PlayPageProps) {
     );
   }
 
+  if (room.phase === 'lobby') {
+    if (room.lobbyStage === 'launch') {
+      return (
+        <LaunchController
+          room={room}
+          me={me}
+          selectedGame={selectedGame ?? GAME_CATALOG[0]}
+          onBackToRemote={handleRemoteBack}
+          onStartGame={handleStartGame}
+        />
+      );
+    }
+    return (
+      <RemoteController
+        room={room}
+        me={me}
+        onNavigate={handleRemoteNavigate}
+        onConfirm={handleRemoteConfirm}
+        onLeave={handleLeaveRoom}
+      />
+    );
+  }
+
   if (room.phase === 'playing' && gameState) {
+    const onBack = me.isHost ? handleReturnToLobby : undefined;
     if (gameState.gameId === 'sumo') {
       return (
-        <SumoController me={me} state={gameState} onInput={handleSumoInput} />
+        <SumoController me={me} state={gameState} onInput={handleSumoInput} onBackToRemote={onBack} />
       );
     }
     if (gameState.gameId === 'quiz') {
       return (
-        <QuizController me={me} state={gameState} onAnswer={handleQuizAnswer} />
+        <QuizController me={me} state={gameState} onAnswer={handleQuizAnswer} onBackToRemote={onBack} />
       );
     }
     return (
@@ -176,6 +224,7 @@ export function PlayPage({ onNavigate }: PlayPageProps) {
         state={gameState}
         onTap={handleTap}
         onBoost={handleBoost}
+        onBackToRemote={onBack}
       />
     );
   }
@@ -188,16 +237,10 @@ export function PlayPage({ onNavigate }: PlayPageProps) {
         results={results ?? room.lastResults}
         onPlayAgain={handlePlayAgain}
         onReturnToLobby={handleReturnToLobby}
+        onBackToRemote={me.isHost ? handleReturnToLobby : undefined}
       />
     );
   }
 
-  return (
-    <LobbyController
-      room={room}
-      me={me}
-      onSelectGame={handleSelectGame}
-      onStartGame={handleStartGame}
-    />
-  );
+  return null;
 }

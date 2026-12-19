@@ -5,11 +5,12 @@ interface QuizControllerProps {
   me: Player;
   state: QuizState;
   onAnswer: (optionIndex: number) => void;
+  onBackToRemote?: () => void;
 }
 
 const LETTERS = ['A', 'B', 'C', 'D'] as const;
 
-export function QuizController({ me, state, onAnswer }: QuizControllerProps) {
+export function QuizController({ me, state, onAnswer, onBackToRemote }: QuizControllerProps) {
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
 
   // Reset local selection whenever a new question round starts
@@ -31,7 +32,12 @@ export function QuizController({ me, state, onAnswer }: QuizControllerProps) {
   return (
     <div className="play-shell">
       <header className="play-topbar">
-        <span style={{ fontWeight: 900, color: 'var(--amber)' }}>
+        {onBackToRemote && (
+          <button type="button" className="btn btn-indigo" onClick={onBackToRemote}>
+            ← Remote
+          </button>
+        )}
+        <span style={{ fontWeight: 900, color: 'var(--amber)', flex: 1, textAlign: 'center' }}>
           KUIS KILAT • SOAL {state.round}/{state.totalRounds}
         </span>
         <span className="pill pill-cyan">⏱️ {Math.ceil(state.timeLeft)}d</span>

@@ -39,10 +39,10 @@ export function SumoScreen({
 
     ctx.clearRect(0, 0, size, size);
 
-    // Subtle deep space vignette
+    // Deep space vignette (Galaxy Console)
     const bgGrad = ctx.createRadialGradient(cx, cy, 20, cx, cy, size * 0.52);
-    bgGrad.addColorStop(0, '#162044');
-    bgGrad.addColorStop(1, '#0b0f1f');
+    bgGrad.addColorStop(0, '#11274E');
+    bgGrad.addColorStop(1, '#0B2447');
     ctx.fillStyle = bgGrad;
     ctx.fillRect(0, 0, size, size);
 
@@ -53,15 +53,15 @@ export function SumoScreen({
     ctx.save();
     ctx.beginPath();
     ctx.arc(cx, cy, outerPx, 0, Math.PI * 2);
-    ctx.fillStyle = 'rgba(255, 46, 147, 0.08)';
+    ctx.fillStyle = 'rgba(255, 107, 157, 0.08)';
     ctx.fill();
 
-    // Outer magenta danger ring
+    // Outer danger ring
     ctx.beginPath();
     ctx.arc(cx, cy, outerPx, 0, Math.PI * 2);
-    ctx.strokeStyle = '#FF2E93';
+    ctx.strokeStyle = '#FF6B9D';
     ctx.lineWidth = 3.5;
-    ctx.shadowColor = 'rgba(255, 46, 147, 0.7)';
+    ctx.shadowColor = 'rgba(255, 107, 157, 0.7)';
     ctx.shadowBlur = 16;
     ctx.stroke();
     ctx.restore();
@@ -70,27 +70,27 @@ export function SumoScreen({
     ctx.save();
     ctx.beginPath();
     ctx.arc(cx, cy, activePx, 0, Math.PI * 2);
-    ctx.fillStyle = 'rgba(14, 24, 52, 0.92)';
+    ctx.fillStyle = '#11274E';
     ctx.fill();
 
     // Subtle inner concentric guide ring
     ctx.beginPath();
     ctx.arc(cx, cy, activePx * 0.55, 0, Math.PI * 2);
-    ctx.strokeStyle = 'rgba(42, 54, 96, 0.55)';
+    ctx.strokeStyle = 'rgba(87, 108, 188, 0.55)';
     ctx.lineWidth = 1.5;
     ctx.setLineDash([6, 6]);
     ctx.stroke();
     ctx.setLineDash([]);
 
-    // Active cyan boundary ring
+    // Active sky boundary ring
     const isShrinking = state.arenaRadius < state.initialRadius - 0.5;
     ctx.beginPath();
     ctx.arc(cx, cy, activePx, 0, Math.PI * 2);
-    ctx.strokeStyle = '#00E5FF';
+    ctx.strokeStyle = '#A5D7E8';
     ctx.lineWidth = isShrinking ? 4.5 : 3.5;
     ctx.shadowColor = isShrinking
-      ? 'rgba(0, 229, 255, 0.9)'
-      : 'rgba(0, 229, 255, 0.55)';
+      ? 'rgba(165, 215, 232, 0.9)'
+      : 'rgba(165, 215, 232, 0.55)';
     ctx.shadowBlur = isShrinking ? 22 : 12;
     ctx.stroke();
     ctx.restore();

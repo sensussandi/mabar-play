@@ -147,23 +147,21 @@ describe('SumoEngine', () => {
   });
 
   it('dash() burst velocity, 2.5s cooldown, and amplified knockback', () => {
-    // Burst velocity + cooldown
     const engine = new SumoEngine(makePlayers(2));
     const before = engine.getState().players.find((p) => p.id === 'p1')!;
-    expect(before.dashCooldownLeft).toBe(0);
-    expect(before.facingAngle).toBeCloseTo(Math.atan2(-before.y, -before.x), 5);
+    expect(before.vx).toBe(0);
+    expect(before.dashActiveLeft).toBe(0);
 
-    const ok = engine.dash('p1');
-    expect(ok).toBe(true);
-    const dashed = engine.getState().players.find((p) => p.id === 'p1')!;
-    const speed = Math.hypot(dashed.vx, dashed.vy);
-    expect(speed).toBeGreaterThan(400); // burst applied
-    expect(dashed.dashActiveLeft).toBeGreaterThan(0);
-    expect(dashed.dashCooldownLeft).toBeCloseTo(2.5, 2);
+    expect(engine.dash('p1')).toBe(true);
+    const afterDash = engine.getState().players.find((p) => p.id === 'p1')!;
+    expect(afterDash.vx).toBeCloseTo(-420, 5); // inward toward center-left
+    expect(afterDash.dashActiveLeft).toBeCloseTo(0.22, 5);
+    expect(afterDash.dashCooldownLeft).toBeCloseTo(2.5, 5);
 
-    expect(engine.dash('p1')).toBe(false); // cooldown enforced
+    // Cooldown prevents immediate re-dash
+    expect(engine.dash('p1')).toBe(false);
 
-    // Cooldown ticks down (dt clamped to 0.1 per tick, same as engine)
+    // After 0.5s the dash window is over, cooldown counting down
     for (let i = 0; i < 5; i++) engine.tick(0.1);
     const mid = engine.getState().players.find((p) => p.id === 'p1')!;
     expect(mid.dashCooldownLeft).toBeCloseTo(2.0, 2);
@@ -291,5 +289,246 @@ describe('SumoEngine', () => {
     expect(res.result?.mode).toBe('sudden-death');
     expect(res.result?.round).toBe(1);
     expect(res.result?.totalRounds).toBe(1);
+  });
+
+  it('Charge Dash scaling & movement slowdown: holding charge slows movement to ~45%, reaches 1.0 in 1.0s, full charge release is faster and costs more stamina than tap', () => {
+    const e = new SumoEngine(makePlayers(2), { initialSubphase: 'active' });
+    // measure baseline movement
+    const base = new SumoEngine(makePlayers(2), { initialSubphase: 'active' });
+    base.setInput('p1', 1, 0);
+    for (let i = 0; i < 10; i++) base.tick(0.1);
+    const baseX = base.getState().players[0].x;
+
+    // charging slows movement
+    e.startCharge('p1');
+    e.setInput('p1', 1, 0);
+    for (let i = 0; i < 10; i++) e.tick(0.1); // 1s
+    const chargedP = e.getState().players[0];
+    expect(chargedP.chargeLevel).toBeCloseTo(1, 1);
+    expect(chargedP.x).toBeLessThan(baseX * 0.7); // slowed ~45%
+
+    // release full charge
+    expect(e.releaseCharge('p1')).toBe(true);
+    const after = e.getState().players[0];
+    const fullSpeed = Math.hypot(after.vx, after.vy);
+    expect(fullSpeed).toBeGreaterThan(900); // 420 * 2.2
+    expect(after.stamina).toBe(60); // 100 - 40
+
+    // tap dash comparison
+    const tap = new SumoEngine(makePlayers(2), { initialSubphase: 'active' });
+    tap.startCharge('p1');
+    tap.releaseCharge('p1'); // immediate tap
+    const tapP = tap.getState().players[0];
+    const tapSpeed = Math.hypot(tapP.vx, tapP.vy);
+    expect(tapSpeed).toBeLessThan(fullSpeed);
+    expect(tapP.stamina).toBe(75); // 100 - 25
+  });
+
+  it('Perfect Counter reflection + stun: guard window 0.28s, attacker rebounds, stunned, defender no knockback, counter event', () => {
+    const e = new SumoEngine(makePlayers(2), { initialSubphase: 'active' });
+    (e as any).players[0].x = 20;
+    (e as any).players[0].y = 0;
+    (e as any).players[1].x = -20;
+    (e as any).players[1].y = 0;
+    (e as any).players[0].vx = 0;
+    (e as any).players[1].vx = 0;
+
+    expect(e.setGuard('p2', true)).toBe(true);
+    expect(e.getState().players[1].perfectCounterLeft).toBeCloseTo(0.28, 2);
+
+    // p1 dashes into guarding p2
+    e.setInput('p1', -1, 0);
+    expect(e.dash('p1')).toBe(true);
+    let sawCounter = false;
+    for (let i = 0; i < 20; i++) {
+      const r = e.tick(1 / 60);
+      if (r.events.includes('counter')) sawCounter = true;
+    }
+    expect(sawCounter).toBe(true);
+    const p1 = e.getState().players.find((p) => p.id === 'p1')!;
+    const p2 = e.getState().players.find((p) => p.id === 'p2')!;
+    expect(p1.stunLeft).toBeGreaterThan(0);
+    expect(p1.vx).toBeGreaterThan(0); // rebounded backward (to right)
+    expect(Math.abs(p2.vx)).toBeLessThan(10); // defender stood solid
+  });
+
+  it('Regular Guard knockback reduction after 0.28s: guarded hit ~70% less knockback than unguarded', () => {
+    const guarded = new SumoEngine(makePlayers(2), { initialSubphase: 'active' });
+    (guarded as any).players[0].x = 20;
+    (guarded as any).players[0].y = 0;
+    (guarded as any).players[1].x = -20;
+    (guarded as any).players[1].y = 0;
+    guarded.setGuard('p2', true);
+    guarded.tick(0.3); // expire perfect counter window
+    expect(guarded.getState().players[1].perfectCounterLeft).toBe(0);
+    guarded.setInput('p1', -1, 0);
+    guarded.dash('p1');
+    for (let i = 0; i < 20; i++) guarded.tick(1 / 60);
+    const guardedV = Math.abs(guarded.getState().players[1].vx);
+
+    const unguarded = new SumoEngine(makePlayers(2), { initialSubphase: 'active' });
+    (unguarded as any).players[0].x = 20;
+    (unguarded as any).players[0].y = 0;
+    (unguarded as any).players[1].x = -20;
+    (unguarded as any).players[1].y = 0;
+    unguarded.setInput('p1', -1, 0);
+    unguarded.dash('p1');
+    for (let i = 0; i < 20; i++) unguarded.tick(1 / 60);
+    const unguardedV = Math.abs(unguarded.getState().players[1].vx);
+
+    expect(guardedV).toBeLessThan(unguardedV * 0.4);
+  });
+
+  it('Stamina drain & Exhaustion: drains to 0 triggers 1.5s exhausted, blocks actions, 1.4x incoming knockback, regenerates idle', () => {
+    const e = new SumoEngine(makePlayers(2), { initialSubphase: 'active' });
+    // drain stamina manually by repeated dashes/cost simulation
+    const p = (e as any).players[0];
+    p.stamina = 10;
+    e.startCharge('p1');
+    e.releaseCharge('p1'); // costs 25 -> drains to 0
+    const after = e.getState().players[0];
+    expect(after.stamina).toBe(0);
+    expect(after.exhaustedLeft).toBe(1.5);
+    expect(e.startCharge('p1')).toBe(false);
+    expect(e.setGuard('p1', true)).toBe(false);
+    expect(e.dash('p1')).toBe(false);
+
+    // 1.4x knockback when exhausted
+    const ex = new SumoEngine(makePlayers(2), { initialSubphase: 'active' });
+    (ex as any).players[0].x = 20;
+    (ex as any).players[0].y = 0;
+    (ex as any).players[1].x = -20;
+    (ex as any).players[1].y = 0;
+    (ex as any).players[1].exhaustedLeft = 1.0;
+    (ex as any).players[1].stamina = 0;
+    ex.setInput('p1', -1, 0);
+    ex.dash('p1');
+    for (let i = 0; i < 20; i++) ex.tick(1 / 60);
+    const exV = Math.abs(ex.getState().players[1].vx);
+
+    const fresh = new SumoEngine(makePlayers(2), { initialSubphase: 'active' });
+    (fresh as any).players[0].x = 20;
+    (fresh as any).players[0].y = 0;
+    (fresh as any).players[1].x = -20;
+    (fresh as any).players[1].y = 0;
+    fresh.setInput('p1', -1, 0);
+    fresh.dash('p1');
+    for (let i = 0; i < 20; i++) fresh.tick(1 / 60);
+    const freshV = Math.abs(fresh.getState().players[1].vx);
+    expect(exV).toBeGreaterThan(freshV * 1.2);
+
+    // regen after exhaustion expires
+    for (let i = 0; i < 20; i++) e.tick(0.1); // 2s
+    const regen = e.getState().players[0];
+    expect(regen.exhaustedLeft).toBe(0);
+    expect(regen.stamina).toBeGreaterThan(30);
+  });
+
+  it('Clash detection: two dashing players rebound evenly, emit clash, hitstopMs 70 and screenShake 1.0', () => {
+    const e = new SumoEngine(makePlayers(2), { initialSubphase: 'active' });
+    (e as any).players[0].x = 30;
+    (e as any).players[0].y = 0;
+    (e as any).players[1].x = -30;
+    (e as any).players[1].y = 0;
+    e.setInput('p1', -1, 0);
+    e.setInput('p2', 1, 0);
+    expect(e.dash('p1')).toBe(true);
+    expect(e.dash('p2')).toBe(true);
+    let sawClash = false;
+    let clashState: any = null;
+    for (let i = 0; i < 30; i++) {
+      const r = e.tick(1 / 60);
+      if (r.events.includes('clash')) {
+        sawClash = true;
+        clashState = r.state;
+      }
+    }
+    expect(sawClash).toBe(true);
+    expect(clashState.hitstopMs).toBe(70);
+    expect(clashState.screenShake).toBe(1);
+    const p1 = e.getState().players[0];
+    const p2 = e.getState().players[1];
+    // rebounded apart
+    expect(p1.vx).toBeGreaterThan(0);
+    expect(p2.vx).toBeLessThan(0);
+  });
+
+  it('KO Attribution (+25 pts): knocking opponent out within 4s increments killer.kos, logs koBonus 25, adds +25 to results', () => {
+    const e = new SumoEngine(makePlayers(2), { initialSubphase: 'active' });
+    // put p2 near edge, p1 hits p2 out
+    (e as any).players[0].x = 200;
+    (e as any).players[0].y = 0;
+    (e as any).players[1].x = 240;
+    (e as any).players[1].y = 0;
+    e.setInput('p1', 1, 0);
+    e.dash('p1');
+    let result: any;
+    for (let i = 0; i < 120; i++) {
+      const r = e.tick(1 / 60);
+      if (r.finished) {
+        result = r.result;
+        break;
+      }
+    }
+    expect(result).toBeDefined();
+    const p1Standing = result.standings.find((s: any) => s.playerId === 'p1');
+    const p2Log = e.getState().eliminationLog.find((l: any) => l.playerId === 'p2');
+    expect(p1Standing.kos).toBe(1);
+    expect(p1Standing.pointsEarned).toBe(125); // 100 + 25
+    expect(p2Log?.pushedByName).toBe('Pemain 1');
+    expect(p2Log?.koBonus).toBe(25);
+    expect(result.deltas.p1).toBe(125);
+  });
+
+  it('Power-Ups (giant & shiko): giant gives 5s buff with heavier mass & stronger knockback; shiko blasts nearby within 160 and emits shiko', () => {
+    // Giant
+    const g = new SumoEngine(makePlayers(2), { initialSubphase: 'active' });
+    (g as any).players[0].x = 0;
+    (g as any).players[0].y = 0;
+    (g as any).spawnPowerUp('giant', 0, 0);
+    g.tick(0.016);
+    expect(g.getState().players[0].giantLeft).toBeGreaterThan(4.9);
+    expect(g.getState().powerUps).toHaveLength(0); // picked up
+
+    // giant heavier: compare knockback received
+    const heavy = new SumoEngine(makePlayers(2), { initialSubphase: 'active' });
+    (heavy as any).players[0].x = 20;
+    (heavy as any).players[0].y = 0;
+    (heavy as any).players[0].giantLeft = 5;
+    (heavy as any).players[1].x = -20;
+    (heavy as any).players[1].y = 0;
+    heavy.setInput('p2', 1, 0);
+    heavy.dash('p2');
+    for (let i = 0; i < 20; i++) heavy.tick(1 / 60);
+    const heavyV = Math.abs(heavy.getState().players[0].vx);
+
+    const light = new SumoEngine(makePlayers(2), { initialSubphase: 'active' });
+    (light as any).players[0].x = 20;
+    (light as any).players[0].y = 0;
+    (light as any).players[1].x = -20;
+    (light as any).players[1].y = 0;
+    light.setInput('p2', 1, 0);
+    light.dash('p2');
+    for (let i = 0; i < 20; i++) light.tick(1 / 60);
+    const lightV = Math.abs(light.getState().players[0].vx);
+    expect(heavyV).toBeLessThan(lightV); // heavier => less knockback
+
+    // Shiko
+    const s = new SumoEngine(makePlayers(3), { initialSubphase: 'active' });
+    (s as any).players[0].x = 0;
+    (s as any).players[0].y = 0;
+    (s as any).players[1].x = 80;
+    (s as any).players[1].y = 0; // within 160
+    (s as any).players[2].x = 200;
+    (s as any).players[2].y = 0; // outside 160
+    (s as any).spawnPowerUp('shiko', 0, 0);
+    let sawShiko = false;
+    for (let i = 0; i < 5; i++) {
+      const r = s.tick(0.016);
+      if (r.events.includes('shiko')) sawShiko = true;
+    }
+    expect(sawShiko).toBe(true);
+    expect(s.getState().players[1].vx).toBeGreaterThan(50); // blasted away
+    expect(s.getState().players[2].vx).toBe(0); // unaffected
   });
 });

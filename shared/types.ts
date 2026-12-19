@@ -17,6 +17,10 @@ export type SfxType =
   | 'fall'
   | 'tap'
   | 'boost'
+  | 'counter'
+  | 'clash'
+  | 'shiko'
+  | 'powerup'
   | 'correct'
   | 'wrong'
   | 'win'
@@ -62,6 +66,7 @@ export interface RoundStanding {
   pointsEarned: number;
   totalScore?: number;
   detail?: string;
+  kos?: number;
 }
 
 export interface RoundResult {
@@ -84,6 +89,24 @@ export interface RoomState {
 }
 
 // --- Sumo Arena ---
+export type SumoPowerUpType = 'giant' | 'shiko';
+
+export interface SumoPowerUp {
+  id: string;
+  type: SumoPowerUpType;
+  x: number;
+  y: number;
+  spawnedAt: number;
+}
+
+export interface SumoEffectEvent {
+  id: string;
+  type: 'clash' | 'counter' | 'shiko' | 'ko';
+  x: number;
+  y: number;
+  text?: string;
+}
+
 export interface SumoPlayerState {
   id: string;
   name: string;
@@ -99,6 +122,16 @@ export interface SumoPlayerState {
   dashActiveLeft: number;
   facingAngle: number;
   lastHitBy: string | null;
+  stamina: number;
+  exhaustedLeft: number;
+  charging: boolean;
+  chargeLevel: number;
+  dashPower: number;
+  guarding: boolean;
+  perfectCounterLeft: number;
+  stunLeft: number;
+  giantLeft: number;
+  kos: number;
 }
 
 export interface SumoEliminationEntry {
@@ -107,6 +140,7 @@ export interface SumoEliminationEntry {
   avatar: string;
   time: number;
   pushedByName?: string | null;
+  koBonus?: number;
 }
 
 export interface SumoState {
@@ -118,6 +152,10 @@ export interface SumoState {
   elapsed: number;
   players: SumoPlayerState[];
   eliminationLog: SumoEliminationEntry[];
+  powerUps: SumoPowerUp[];
+  hitstopMs: number;
+  screenShake: number;
+  effects: SumoEffectEvent[];
   subphase: SumoSubphase;
   mode: SumoMode;
   round: number;
@@ -208,6 +246,9 @@ export interface ClientToServerEvents {
   'host:returnToLobby': () => void;
   'controller:sumoInput': (payload: { dx: number; dy: number }) => void;
   'controller:sumoDash': () => void;
+  'controller:sumoChargeStart': () => void;
+  'controller:sumoChargeRelease': () => void;
+  'controller:sumoGuard': (payload: { active: boolean }) => void;
   'sumo:selectMode': (payload: { mode: SumoMode }) => void;
   'sumo:startRound': () => void;
   'controller:quizAnswer': (payload: { optionIndex: number }) => void;

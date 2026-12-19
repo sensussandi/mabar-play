@@ -33,6 +33,10 @@ const KNOWN_SFX = new Set<string>([
   'fall',
   'tap',
   'boost',
+  'counter',
+  'clash',
+  'shiko',
+  'powerup',
   'correct',
   'wrong',
   'win',
@@ -343,6 +347,40 @@ export function registerSocketHandlers(
         const accepted = active.engine.dash(socket.id);
         if (accepted) {
           io.to(info.room.code).emit('game:sfx', 'boost');
+          io.to(info.room.code).emit('game:state', active.engine.getState());
+        }
+      }
+    });
+
+    socket.on('controller:sumoChargeStart', () => {
+      const info = roomManager.getRoomBySocket(socket.id);
+      if (!info || info.role !== 'player') return;
+      const active = activeGames.get(info.room.code);
+      if (active?.engine instanceof SumoEngine) {
+        if (active.engine.startCharge(socket.id)) {
+          io.to(info.room.code).emit('game:state', active.engine.getState());
+        }
+      }
+    });
+
+    socket.on('controller:sumoChargeRelease', () => {
+      const info = roomManager.getRoomBySocket(socket.id);
+      if (!info || info.role !== 'player') return;
+      const active = activeGames.get(info.room.code);
+      if (active?.engine instanceof SumoEngine) {
+        if (active.engine.releaseCharge(socket.id)) {
+          io.to(info.room.code).emit('game:sfx', 'boost');
+          io.to(info.room.code).emit('game:state', active.engine.getState());
+        }
+      }
+    });
+
+    socket.on('controller:sumoGuard', (payload) => {
+      const info = roomManager.getRoomBySocket(socket.id);
+      if (!info || info.role !== 'player') return;
+      const active = activeGames.get(info.room.code);
+      if (active?.engine instanceof SumoEngine) {
+        if (active.engine.setGuard(socket.id, Boolean(payload?.active))) {
           io.to(info.room.code).emit('game:state', active.engine.getState());
         }
       }

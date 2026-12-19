@@ -22,6 +22,7 @@ const DASH_ACTIVE_SECONDS = 0.22;
 const FACING_INPUT_THRESHOLD = 0.1;
 const FACING_SPEED_THRESHOLD = 25;
 const LAST_HIT_WINDOW_SECONDS = 4.0;
+const MAX_PHYSICS_SPEED = 1150;
 
 interface InputVec { dx: number; dy: number; }
 
@@ -137,7 +138,7 @@ export class SumoEngine {
 
   tick(dtSeconds: number): { state: SumoState; finished: boolean; result?: RoundResult; events: string[] } {
     if (this.finished) return { state: this.getState(), finished: true, result: this.finalResult, events: [] };
-    const dt = Math.min(Math.max(typeof dtSeconds === 'number' && Number.isFinite(dtSeconds) ? dtSeconds : 0, 0), 0.1);
+    const dt = Math.min(Math.max(typeof dtSeconds === 'number' && Number.isFinite(dtSeconds) ? dtSeconds : 0, 0), 0.5);
     this.hitstopMs = 0; this.screenShake = 0;
     this.effects = this.effects.filter(e => (this.elapsed - parseFloat(e.id)) < 0.9);
     if (this.subphase === 'title') return { state: this.getState(), finished: false, events: [] };
@@ -168,16 +169,30 @@ export class SumoEngine {
     for (const p of this.players) {
       if (!p.alive) continue;
       const input = this.inputs.get(p.id) ?? { dx: 0, dy: 0 };
-      const moveScale = p.charging ? 0.45 : (p.guarding ? 0.35 : 1.0);
+      const moveScale = p.charging ? 0.35 : (p.guarding ? 0.35 : 1.0);
       const canMove = p.stunLeft <= 0 && p.exhaustedLeft <= 0;
       const dist = Math.hypot(p.x, p.y); const onRim = dist > this.arenaRadius * 0.82;
       const effectiveDamping = onRim ? Math.exp(-DAMPING * 0.55 * dt) : dampingFactor;
-      if (canMove) { p.vx += input.dx * ACCELERATION * dt * moveScale; p.vy += input.dy * ACCELERATION * dt * moveScale; }
-      if (onRim && dist > 0) { p.vx += (p.x / dist) * 55 * dt; p.vy += (p.y / dist) * 55 * dt; }
+      const moveCap = MAX_SPEED * moveScale;
+      const speedBefore = Math.hypot(p.vx, p.vy);
+      // damping first: knockback/dash decelerates naturally, no hard clamp
       p.vx *= effectiveDamping; p.vy *= effectiveDamping;
-      const speedCap = p.dashActiveLeft > 0 ? DASH_MAX_SPEED * (1.35 + (p.dashPower - 1) * 0.5) : (MAX_SPEED * moveScale);
+      // input steering: only cap normal movement at moveCap; let knockback/dash velocity exceed it (safety ceiling MAX_PHYSICS_SPEED)
+      if (canMove && (input.dx !== 0 || input.dy !== 0)) {
+        const candidateX = p.vx + input.dx * ACCELERATION * dt * moveScale;
+        const candidateY = p.vy + input.dy * ACCELERATION * dt * moveScale;
+        if (speedBefore <= moveCap) {
+          const candSpeed = Math.hypot(candidateX, candidateY);
+          if (candSpeed > moveCap && candSpeed > 0) { const s = moveCap / candSpeed; p.vx += input.dx * ACCELERATION * dt * moveScale * s; p.vy += input.dy * ACCELERATION * dt * moveScale * s; }
+          else { p.vx = candidateX; p.vy = candidateY; }
+        } else {
+          // already above moveCap (knockback/dash): allow steering/braking, clamp only to safety ceiling
+          p.vx = candidateX; p.vy = candidateY;
+        }
+      }
+      if (onRim && dist > 0) { p.vx += (p.x / dist) * 55 * dt; p.vy += (p.y / dist) * 55 * dt; }
       const speed = Math.hypot(p.vx, p.vy);
-      if (speed > speedCap && speed > 0) { const s = speedCap / speed; p.vx *= s; p.vy *= s; }
+      if (speed > MAX_PHYSICS_SPEED && speed > 0) { const s = MAX_PHYSICS_SPEED / speed; p.vx *= s; p.vy *= s; }
       const inputMag = Math.hypot(input.dx, input.dy);
       if (inputMag > FACING_INPUT_THRESHOLD) p.facingAngle = Math.atan2(input.dy, input.dx);
       else if (speed > FACING_SPEED_THRESHOLD) p.facingAngle = Math.atan2(p.vy, p.vx);
@@ -221,8 +236,8 @@ export class SumoEngine {
             const aD = a.dashActiveLeft > 0; const bD = b.dashActiveLeft > 0;
             const midX = (a.x + b.x) / 2; const midY = (a.y + b.y) / 2;
             if (aD && bD) {
-              const impulse = Math.max(240, 180 * Math.max(a.dashPower, b.dashPower));
-              a.vx -= nx * impulse; a.vy -= ny * impulse; b.vx += nx * impulse; b.vy += ny * impulse;
+              const rebound = Math.max(260, Math.abs(velAlongNormal) + 120, 180 * Math.max(a.dashPower, b.dashPower));
+              a.vx -= nx * rebound; a.vy -= ny * rebound; b.vx += nx * rebound; b.vy += ny * rebound;
               a.dashActiveLeft = 0; b.dashActiveLeft = 0; a.lastHitBy = b.id; b.lastHitBy = a.id;
               this.lastHitAt.set(a.id, this.elapsed); this.lastHitAt.set(b.id, this.elapsed);
               events.push('clash'); this.hitstopMs = 70; this.screenShake = 1.0; this.addEffect('clash', midX, midY, 'CLASH!');

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { GAME_CATALOG, UPCOMING_GAMES } from '../../../shared/constants';
 import type { GameId } from '../../../shared/types';
-import { BrandMark } from '../components/BrandMark';
+import { BrandLogo } from '../components/BrandLogo';
 import { GameCardThumbnail, GamePreviewShowcase } from '../components/GamePreviewShowcase';
 
 interface CatalogPageProps {
@@ -30,7 +30,7 @@ export function CatalogPage({ onNavigate }: CatalogPageProps) {
   return (
     <div className="catalog-page">
       <header className="catalog-topbar">
-        <BrandMark label="MabarPlay Library" onClick={() => onNavigate('/')} />
+        <BrandLogo size="md" suffix="Library" onClick={() => onNavigate('/')} />
 
         <nav className="catalog-filters" aria-label="Filter kategori game">
           {CATEGORIES.map((cat) => (

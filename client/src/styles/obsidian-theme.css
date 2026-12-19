@@ -471,3 +471,64 @@ button.btn-ghost:active:not(:disabled),
   background-color: #1F1A17 !important;
   border: 1px solid #3B2F26 !important;
 }
+
+/* ==================== BRAND LOGO ==================== */
+.brand-logo-btn,
+.brand-logo-wrap {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+  cursor: pointer !important;
+  text-decoration: none !important;
+  font-family: inherit !important;
+}
+
+.brand-logo-btn:hover {
+  filter: brightness(1.12) !important;
+  transform: scale(1.01) !important;
+}
+
+.brand-logo-btn:active {
+  transform: scale(0.99) !important;
+}
+
+.brand-logo-text {
+  display: inline-flex !important;
+  align-items: center !important;
+  font-weight: 900 !important;
+  letter-spacing: -0.02em !important;
+}
+
+.brand-name-mabar {
+  color: #FAF3E8 !important;
+}
+
+.brand-name-play {
+  color: #F59E0B !important;
+}
+
+.brand-name-suffix {
+  color: #C2B5A3 !important;
+  font-weight: 700 !important;
+  margin-left: 0.35em !important;
+  opacity: 0.9 !important;
+}
+
+.brand-logo-btn.size-sm .brand-logo-text,
+.brand-logo-wrap.size-sm .brand-logo-text {
+  font-size: 17px !important;
+}
+
+.brand-logo-btn.size-md .brand-logo-text,
+.brand-logo-wrap.size-md .brand-logo-text {
+  font-size: 21px !important;
+}
+
+.brand-logo-btn.size-lg .brand-logo-text,
+.brand-logo-wrap.size-lg .brand-logo-text {
+  font-size: 28px !important;
+}
+

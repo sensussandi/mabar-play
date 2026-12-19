@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import QRCode from 'qrcode';
 import { GAME_CATALOG, MAX_PLAYERS, MIN_PLAYERS } from '../../../shared/constants';
 import type { GameId, LobbyStage, RoomState } from '../../../shared/types';
-import { BrandMark } from './BrandMark';
+import { BrandLogo } from './BrandLogo';
 import { GamePreviewShowcase } from './GamePreviewShowcase';
 import { GameMediaCarousel } from './GameMediaCarousel';
 
@@ -61,7 +61,7 @@ export function ScreenLobby(props: ScreenLobbyProps) {
   return (
     <div className="screen-shell">
       <header className="screen-topbar">
-        <BrandMark onClick={onNavigateHome} />
+        <BrandLogo size="md" onClick={onNavigateHome} />
 
         <nav className="stepper" aria-label="Tahap persiapan room">
           <div

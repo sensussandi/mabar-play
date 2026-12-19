@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { GAME_CATALOG } from '../../../shared/constants';
 import type { GameId } from '../../../shared/types';
-import { BrandMark } from '../components/BrandMark';
+import { BrandLogo } from '../components/BrandLogo';
 import { GameCardThumbnail } from '../components/GamePreviewShowcase';
 
 interface LandingPageProps {
@@ -60,7 +60,7 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
   return (
     <div className="landing-page">
       <header className="landing-nav">
-        <BrandMark onClick={() => onNavigate('/')} />
+        <BrandLogo size="md" onClick={() => onNavigate('/')} />
 
         <nav className="landing-nav-links" aria-label="Navigasi utama">
           <a href="#cara-main">Cara Main</a>

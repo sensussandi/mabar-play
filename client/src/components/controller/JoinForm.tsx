@@ -12,7 +12,7 @@ import {
   ROOM_CODE_LENGTH,
   PROFILE_COLORS,
 } from '../../../../shared/constants';
-import { BrandMark } from '../BrandMark';
+import { BrandLogo } from '../BrandLogo';
 
 interface JoinFormProps {
   initialRoomCode: string;
@@ -86,7 +86,7 @@ export function JoinForm({
   return (
     <div className="play-shell">
       <header className="play-topbar">
-        <BrandMark compact onClick={onNavigateHome} />
+        <BrandLogo size="sm" onClick={onNavigateHome} />
         <span className="pill pill-magenta">CONTROLLER HP</span>
       </header>
 

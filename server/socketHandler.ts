@@ -1,0 +1,305 @@
+import type { Server } from 'socket.io';
+import { MIN_PLAYERS } from '../shared/constants';
+import type {
+  ClientToServerEvents,
+  GameId,
+  GameState,
+  RoomState,
+  RoundResult,
+  ServerToClientEvents,
+  SfxType,
+} from '../shared/types';
+import { QuizEngine } from './games/quizEngine';
+import { SumoEngine } from './games/sumoEngine';
+import { TapRaceEngine } from './games/tapRaceEngine';
+import type { RoomManager } from './roomManager';
+
+type TypedIO = Server<ClientToServerEvents, ServerToClientEvents>;
+
+type AnyEngine = SumoEngine | QuizEngine | TapRaceEngine;
+
+interface ActiveGame {
+  gameId: GameId;
+  engine: AnyEngine;
+  interval: ReturnType<typeof setInterval>;
+  lastTickMs: number;
+}
+
+const KNOWN_SFX = new Set<string>([
+  'join',
+  'start',
+  'bump',
+  'fall',
+  'tap',
+  'boost',
+  'correct',
+  'wrong',
+  'win',
+  'reveal',
+]);
+
+export function registerSocketHandlers(
+  io: TypedIO,
+  roomManager: RoomManager,
+): { stopAllLoops: () => void } {
+  const activeGames = new Map<string, ActiveGame>();
+
+  const stopRoomGame = (code: string) => {
+    const active = activeGames.get(code);
+    if (active) {
+      clearInterval(active.interval);
+      activeGames.delete(code);
+    }
+  };
+
+  const stopAllLoops = () => {
+    for (const code of Array.from(activeGames.keys())) {
+      stopRoomGame(code);
+    }
+  };
+
+  const emitRoomUpdate = (room: RoomState) => {
+    io.to(room.code).emit('room:update', room);
+  };
+
+  const emitEventsAsSfx = (code: string, events: string[]) => {
+    for (const ev of events) {
+      if (KNOWN_SFX.has(ev)) {
+        io.to(code).emit('game:sfx', ev as SfxType);
+      }
+    }
+  };
+
+  const finishGame = (room: RoomState, finalState: GameState, result: RoundResult) => {
+    stopRoomGame(room.code);
+    roomManager.addScores(room.code, result.deltas);
+
+    const scoreMap = new Map(room.players.map((p) => [p.id, p.score]));
+    const enrichedResult: RoundResult = {
+      ...result,
+      standings: result.standings.map((s) => ({
+        ...s,
+        totalScore: scoreMap.get(s.playerId) ?? s.pointsEarned,
+      })),
+    };
+
+    roomManager.setLastResults(room.code, enrichedResult);
+    roomManager.setPhase(room.code, 'results');
+
+    io.to(room.code).emit('game:state', finalState);
+    io.to(room.code).emit('game:results', enrichedResult);
+    emitRoomUpdate(room);
+  };
+
+  const startRoomGame = (room: RoomState) => {
+    stopRoomGame(room.code);
+
+    let engine: AnyEngine;
+    let tickIntervalMs: number;
+
+    if (room.selectedGame === 'sumo') {
+      engine = new SumoEngine(room.players);
+      tickIntervalMs = Math.round(1000 / 30); // 30 Hz
+    } else if (room.selectedGame === 'quiz') {
+      engine = new QuizEngine(room.players);
+      tickIntervalMs = 100; // 10 Hz
+    } else {
+      engine = new TapRaceEngine(room.players);
+      tickIntervalMs = 100; // 10 Hz
+    }
+
+    roomManager.setLastResults(room.code, null);
+    roomManager.setPhase(room.code, 'playing');
+
+    emitRoomUpdate(room);
+    io.to(room.code).emit('game:sfx', 'start');
+    io.to(room.code).emit('game:state', engine.getState());
+
+    const active: ActiveGame = {
+      gameId: room.selectedGame,
+      engine,
+      lastTickMs: Date.now(),
+      interval: setInterval(() => {
+        const currentRoom = roomManager.getRoom(room.code);
+        if (!currentRoom || currentRoom.phase !== 'playing') {
+          stopRoomGame(room.code);
+          return;
+        }
+
+        const now = Date.now();
+        const dtSeconds = Math.max(0, (now - active.lastTickMs) / 1000);
+        active.lastTickMs = now;
+
+        const tickRes =
+          active.engine instanceof TapRaceEngine
+            ? active.engine.tick(dtSeconds, now)
+            : active.engine.tick(dtSeconds);
+
+        emitEventsAsSfx(room.code, tickRes.events);
+
+        if (tickRes.finished && tickRes.result) {
+          finishGame(currentRoom, tickRes.state, tickRes.result);
+        } else {
+          io.to(room.code).emit('game:state', tickRes.state);
+        }
+      }, tickIntervalMs),
+    };
+
+    activeGames.set(room.code, active);
+  };
+
+  io.on('connection', (socket) => {
+    socket.on('screen:createRoom', (callback) => {
+      const room = roomManager.createRoom(socket.id);
+      socket.join(room.code);
+      if (typeof callback === 'function') {
+        callback({ ok: true, room });
+      }
+      emitRoomUpdate(room);
+    });
+
+    socket.on('player:joinRoom', (payload, callback) => {
+      const code = payload && typeof payload === 'object' ? payload.code : '';
+      const name = payload && typeof payload === 'object' ? payload.name : '';
+      const avatar = payload && typeof payload === 'object' ? payload.avatar : undefined;
+
+      const res = roomManager.joinRoom(code, socket.id, name, avatar);
+      if (!res.ok) {
+        if (typeof callback === 'function') {
+          callback(res);
+        }
+        return;
+      }
+
+      socket.join(res.room.code);
+      if (typeof callback === 'function') {
+        callback(res);
+      }
+      io.to(res.room.code).emit('game:sfx', 'join');
+      emitRoomUpdate(res.room);
+    });
+
+    socket.on('host:selectGame', (payload) => {
+      const info = roomManager.getRoomBySocket(socket.id);
+      if (!info || info.role !== 'player') return;
+      if (info.room.phase !== 'lobby') return;
+      if (!payload || typeof payload !== 'object') return;
+
+      const res = roomManager.selectGame(info.room.code, socket.id, payload.gameId);
+      if (res.ok) {
+        emitRoomUpdate(res.room);
+      }
+    });
+
+    socket.on('host:startGame', () => {
+      const info = roomManager.getRoomBySocket(socket.id);
+      if (!info || info.role !== 'player') return;
+      if (!roomManager.isHost(info.room.code, socket.id)) return;
+      if (info.room.phase !== 'lobby') return;
+      if (info.room.players.length < MIN_PLAYERS) return;
+
+      startRoomGame(info.room);
+    });
+
+    socket.on('host:playAgain', () => {
+      const info = roomManager.getRoomBySocket(socket.id);
+      if (!info || info.role !== 'player') return;
+      if (!roomManager.isHost(info.room.code, socket.id)) return;
+      if (info.room.phase !== 'results') return;
+      if (info.room.players.length < MIN_PLAYERS) return;
+
+      startRoomGame(info.room);
+    });
+
+    socket.on('host:returnToLobby', () => {
+      const info = roomManager.getRoomBySocket(socket.id);
+      if (!info || info.role !== 'player') return;
+      if (!roomManager.isHost(info.room.code, socket.id)) return;
+
+      stopRoomGame(info.room.code);
+      roomManager.setPhase(info.room.code, 'lobby');
+      emitRoomUpdate(info.room);
+    });
+
+    socket.on('controller:sumoInput', (payload) => {
+      const info = roomManager.getRoomBySocket(socket.id);
+      if (!info || info.role !== 'player') return;
+      if (!payload || typeof payload !== 'object') return;
+
+      const active = activeGames.get(info.room.code);
+      if (active?.engine instanceof SumoEngine) {
+        active.engine.setInput(socket.id, payload.dx, payload.dy);
+      }
+    });
+
+    socket.on('controller:quizAnswer', (payload) => {
+      const info = roomManager.getRoomBySocket(socket.id);
+      if (!info || info.role !== 'player') return;
+      if (!payload || typeof payload !== 'object') return;
+
+      const active = activeGames.get(info.room.code);
+      if (active?.engine instanceof QuizEngine) {
+        const accepted = active.engine.submitAnswer(socket.id, payload.optionIndex);
+        if (accepted) {
+          io.to(info.room.code).emit('game:state', active.engine.getState());
+        }
+      }
+    });
+
+    socket.on('controller:tap', () => {
+      const info = roomManager.getRoomBySocket(socket.id);
+      if (!info || info.role !== 'player') return;
+
+      const active = activeGames.get(info.room.code);
+      if (active?.engine instanceof TapRaceEngine) {
+        const accepted = active.engine.tap(socket.id);
+        if (accepted) {
+          io.to(info.room.code).emit('game:sfx', 'tap');
+        }
+      }
+    });
+
+    socket.on('controller:boost', () => {
+      const info = roomManager.getRoomBySocket(socket.id);
+      if (!info || info.role !== 'player') return;
+
+      const active = activeGames.get(info.room.code);
+      if (active?.engine instanceof TapRaceEngine) {
+        const accepted = active.engine.boost(socket.id);
+        if (accepted) {
+          io.to(info.room.code).emit('game:sfx', 'boost');
+          io.to(info.room.code).emit('game:state', active.engine.getState());
+        }
+      }
+    });
+
+    socket.on('disconnect', () => {
+      const res = roomManager.leaveSocket(socket.id);
+      if (!res.room) return;
+
+      if (res.roomClosed) {
+        stopRoomGame(res.room.code);
+        io.to(res.room.code).emit('room:closed', {
+          reason: 'Layar utama terputus. Sesi room telah ditutup.',
+        });
+        return;
+      }
+
+      if (res.removedPlayer) {
+        const active = activeGames.get(res.room.code);
+        if (active) {
+          active.engine.removePlayer(res.removedPlayer.id);
+        }
+
+        if (res.room.players.length === 0 && res.room.phase !== 'lobby') {
+          stopRoomGame(res.room.code);
+          roomManager.setPhase(res.room.code, 'lobby');
+        }
+
+        emitRoomUpdate(res.room);
+      }
+    });
+  });
+
+  return { stopAllLoops };
+}

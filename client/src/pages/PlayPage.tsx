@@ -167,6 +167,18 @@ export function PlayPage({ onNavigate }: PlayPageProps) {
     getSocket().emit('sumo:startRound');
   }, []);
 
+  const handleSumoChargeStart = useCallback(() => {
+    getSocket().emit('controller:sumoChargeStart');
+  }, []);
+
+  const handleSumoChargeRelease = useCallback(() => {
+    getSocket().emit('controller:sumoChargeRelease');
+  }, []);
+
+  const handleSumoGuard = useCallback((active: boolean) => {
+    getSocket().emit('controller:sumoGuard', { active });
+  }, []);
+
   const handleQuizAnswer = useCallback((optionIndex: number) => {
     getSocket().emit('controller:quizAnswer', { optionIndex });
   }, []);
@@ -229,6 +241,9 @@ export function PlayPage({ onNavigate }: PlayPageProps) {
           state={gameState}
           onInput={handleSumoInput}
           onDash={handleSumoDash}
+          onChargeStart={handleSumoChargeStart}
+          onChargeRelease={handleSumoChargeRelease}
+          onGuard={handleSumoGuard}
           onSelectMode={handleSumoSelectMode}
           onStartRound={handleSumoStartRound}
           onBackToRemote={onBack}

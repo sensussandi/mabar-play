@@ -490,3 +490,227 @@
   font-weight: 700;
   color: #C2B5A3;
 }
+
+/* ---- Sumo v2: stamina + charge/guard actions ---- */
+.sumo-stamina-wrap {
+  width: 100%;
+  background: #1F1A17;
+  border: 1px solid #3B2F26;
+  border-radius: 12px;
+  padding: 10px 12px;
+  box-sizing: border-box;
+}
+
+.sumo-stamina-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+  font-size: 0.76rem;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+}
+
+.sumo-stamina-label {
+  color: #C2B5A3;
+  text-transform: uppercase;
+}
+
+.sumo-stamina-label--exhausted {
+  color: #DC2626;
+}
+
+.sumo-stamina-label--stun {
+  color: #F59E0B;
+}
+
+.sumo-stamina-label--giant {
+  color: #F59E0B;
+}
+
+.sumo-stamina-value {
+  color: #FAF3E8;
+  font-variant-numeric: tabular-nums;
+}
+
+.sumo-stamina-track {
+  width: 100%;
+  height: 14px;
+  background: #120F0D;
+  border: 1px solid #3B2F26;
+  border-radius: 999px;
+  overflow: hidden;
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.45);
+}
+
+.sumo-stamina-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #16A34A, #4ADE80);
+  box-shadow: 0 0 10px rgba(22, 163, 74, 0.35);
+  transition: width 120ms linear, background-color 120ms linear;
+}
+
+.sumo-stamina-fill--low {
+  background: linear-gradient(90deg, #D97706, #FBBF24);
+  box-shadow: 0 0 10px rgba(245, 158, 11, 0.35);
+}
+
+.sumo-stamina-fill--exhausted {
+  background: linear-gradient(90deg, #DC2626, #F87171);
+  box-shadow: 0 0 10px rgba(220, 38, 38, 0.45);
+  animation: sumo-stamina-pulse 0.7s ease-in-out infinite;
+}
+
+.sumo-stamina-fill--giant {
+  background: linear-gradient(90deg, #F59E0B, #FDE68A);
+  box-shadow: 0 0 12px rgba(245, 158, 11, 0.5);
+}
+
+@keyframes sumo-stamina-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+
+.sumo-action-row {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 12px;
+  width: 100%;
+  margin-top: 4px;
+}
+
+.sumo-btn-charge,
+.sumo-btn-guard {
+  position: relative;
+  overflow: hidden;
+  min-height: 76px;
+  border-radius: 14px;
+  padding: 10px 12px;
+  font-family: inherit;
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.sumo-btn-charge {
+  background: #DC2626;
+  color: #fff;
+  border: none;
+  border-bottom: 5px solid #7F1D1D;
+  box-shadow: 0 8px 18px rgba(220, 38, 38, 0.22);
+}
+
+.sumo-btn-charge:active:not(:disabled) {
+  border-bottom-width: 2px;
+  transform: translateY(3px);
+}
+
+.sumo-btn-charge.is-charging {
+  border-color: #F59E0B;
+  box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.35), 0 8px 18px rgba(245, 158, 11, 0.2);
+}
+
+.sumo-btn-charge.is-cooldown,
+.sumo-btn-charge.is-disabled,
+.sumo-btn-charge:disabled {
+  opacity: 0.78;
+  cursor: not-allowed;
+}
+
+.sumo-btn-charge.is-cooldown {
+  background: #5A1D1D;
+}
+
+.sumo-charge-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 0%;
+  background: linear-gradient(90deg, rgba(245, 158, 11, 0.35), rgba(251, 191, 36, 0.95));
+  box-shadow: 0 0 24px rgba(245, 158, 11, 0.45);
+  transition: width 60ms linear;
+  pointer-events: none;
+}
+
+.sumo-charge-cooldown-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 0%;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0.55));
+  transition: width 120ms linear;
+  pointer-events: none;
+}
+
+.sumo-btn-guard {
+  background: #3B2F26;
+  color: #FAF3E8;
+  border: 2px solid #F59E0B;
+  border-bottom: 5px solid #78350F;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.25);
+}
+
+.sumo-btn-guard:active:not(:disabled) {
+  border-bottom-width: 2px;
+  transform: translateY(3px);
+}
+
+.sumo-btn-guard.is-guarding {
+  background: #B45309;
+  color: #1F1308;
+  box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.45), 0 0 18px rgba(245, 158, 11, 0.35);
+}
+
+.sumo-btn-guard.is-disabled,
+.sumo-btn-guard:disabled {
+  opacity: 0.72;
+  cursor: not-allowed;
+}
+
+.sumo-action-inner {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  text-align: center;
+  min-height: 52px;
+}
+
+.sumo-action-title {
+  display: block;
+  font-size: 1rem;
+  font-weight: 900;
+  line-height: 1.1;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.sumo-action-sub {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.2;
+  opacity: 0.95;
+}
+
+@media (max-height: 760px) {
+  .sumo-joystick-zone {
+    width: 200px;
+    height: 200px;
+    margin: 14px auto 4px;
+  }
+  .sumo-joystick-knob {
+    width: 72px;
+    height: 72px;
+  }
+  .sumo-btn-charge,
+  .sumo-btn-guard {
+    min-height: 72px;
+  }
+}

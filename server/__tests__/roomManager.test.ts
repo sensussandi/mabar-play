@@ -142,4 +142,17 @@ describe('RoomManager', () => {
     expect(updated.players.find((p) => p.id === 'p1')?.score).toBe(150);
     expect(updated.players.find((p) => p.id === 'p2')?.score).toBe(150);
   });
+
+  it('rejects a screen socket attempting to join its own room as a player', () => {
+    const rm = new RoomManager();
+    const room = rm.createRoom('screen-1');
+
+    const res = rm.joinRoom(room.code, 'screen-1', 'Layar');
+    expect(res.ok).toBe(false);
+    if (!res.ok) {
+      expect(res.error.toLowerCase()).toContain('layar utama');
+    }
+    expect(rm.getRoom(room.code)?.players).toHaveLength(0);
+    expect(rm.getRoomBySocket('screen-1')?.role).toBe('screen');
+  });
 });

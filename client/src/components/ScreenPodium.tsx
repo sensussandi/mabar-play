@@ -20,6 +20,7 @@ export function ScreenPodium({
   const podiumOrder = [top3[1], top3[0], top3[2]].filter(Boolean);
 
   const sessionLeaderboard = [...room.players].sort((a, b) => b.score - a.score);
+  const connectedIds = new Set(room.players.map((p) => p.id));
 
   return (
     <div className="screen-shell">
@@ -67,6 +68,18 @@ export function ScreenPodium({
                   </div>
                   <div style={{ fontWeight: 800, textAlign: 'center' }}>
                     {entry.name}
+                    {!connectedIds.has(entry.playerId) && (
+                      <span
+                        style={{
+                          display: 'block',
+                          fontSize: '0.72rem',
+                          color: 'var(--text-secondary)',
+                          fontWeight: 600,
+                        }}
+                      >
+                        (Terputus)
+                      </span>
+                    )}
                   </div>
                   <div className={`podium-bar rank-${entry.rank}`}>
                     <div style={{ fontSize: '1.7rem' }}>#{entry.rank}</div>

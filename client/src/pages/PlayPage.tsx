@@ -41,6 +41,8 @@ export function PlayPage({ onNavigate }: PlayPageProps) {
       if (nextRoom.phase === 'lobby') {
         setGameState(null);
         setResults(null);
+      } else if (nextRoom.phase === 'playing') {
+        setResults(null);
       } else if (nextRoom.phase === 'results' && nextRoom.lastResults) {
         setResults(nextRoom.lastResults);
       }
@@ -62,16 +64,31 @@ export function PlayPage({ onNavigate }: PlayPageProps) {
       setError(payload.reason || 'Room telah ditutup oleh layar utama.');
     };
 
+    const handleDisconnect = () => {
+      setRoom((currentRoom) => {
+        if (currentRoom) {
+          setError('Koneksi ke server terputus. Silakan gabung kembali ke room.');
+        }
+        return null;
+      });
+      setMyId(null);
+      setGameState(null);
+      setResults(null);
+      setJoining(false);
+    };
+
     socket.on('room:update', handleRoomUpdate);
     socket.on('game:state', handleGameState);
     socket.on('game:results', handleResults);
     socket.on('room:closed', handleRoomClosed);
+    socket.on('disconnect', handleDisconnect);
 
     return () => {
       socket.off('room:update', handleRoomUpdate);
       socket.off('game:state', handleGameState);
       socket.off('game:results', handleResults);
       socket.off('room:closed', handleRoomClosed);
+      socket.off('disconnect', handleDisconnect);
     };
   }, []);
 

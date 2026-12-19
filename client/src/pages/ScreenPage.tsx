@@ -50,6 +50,8 @@ export function ScreenPage({ onNavigate }: ScreenPageProps) {
       if (nextRoom.phase === 'lobby') {
         setGameState(null);
         setResults(null);
+      } else if (nextRoom.phase === 'playing') {
+        setResults(null);
       } else if (nextRoom.phase === 'results' && nextRoom.lastResults) {
         setResults(nextRoom.lastResults);
       }
@@ -175,7 +177,10 @@ export function ScreenPage({ onNavigate }: ScreenPageProps) {
       joinUrl={joinUrl}
       muted={muted}
       onToggleMute={toggleMute}
-      onNavigateHome={() => onNavigate('/')}
+      onNavigateHome={() => {
+        getSocket().emit('room:leave');
+        onNavigate('/');
+      }}
     />
   );
 }

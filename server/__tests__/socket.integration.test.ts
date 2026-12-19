@@ -237,4 +237,84 @@ describe('Socket.IO & Express integration', () => {
     expect(resetRoom.phase).toBe('lobby');
     expect(resetRoom.players).toHaveLength(0);
   });
+
+  it('cleans up old room and notifies players when screen creates a new room or host joins another room', async () => {
+    const screen1 = await connectSocket();
+    const screen2 = await connectSocket();
+    const p1 = await connectSocket();
+    const p2 = await connectSocket();
+
+    const r1 = await new Promise<{ ok: true; room: RoomState }>((resolve) => {
+      screen1.emit('screen:createRoom', resolve);
+    });
+    const r2 = await new Promise<{ ok: true; room: RoomState }>((resolve) => {
+      screen2.emit('screen:createRoom', resolve);
+    });
+
+    await new Promise<any>((resolve) => {
+      p1.emit('player:joinRoom', { code: r1.room.code, name: 'Host1' }, resolve);
+    });
+    await new Promise<any>((resolve) => {
+      p2.emit('player:joinRoom', { code: r1.room.code, name: 'Pemain2' }, resolve);
+    });
+
+    // Host p1 joins room 2 directly -> p2 in room 1 must inherit Host!
+    const hostTransferred = waitForEvent<RoomState>(
+      p2,
+      'room:update',
+      (r) => r.code === r1.room.code && r.players.length === 1 && r.players[0].isHost,
+    );
+    const joinR2 = await new Promise<any>((resolve) => {
+      p1.emit('player:joinRoom', { code: r2.room.code, name: 'Host1' }, resolve);
+    });
+    expect(joinR2.ok).toBe(true);
+    const updatedR1 = await hostTransferred;
+    expect(updatedR1.players[0].name).toBe('Pemain2');
+
+    // Screen 1 creates a brand new room -> remaining player p2 in old room receives room:closed
+    const closedPromise = waitForEvent<{ reason: string }>(p2, 'room:closed');
+    const r1New = await new Promise<{ ok: true; room: RoomState }>((resolve) => {
+      screen1.emit('screen:createRoom', resolve);
+    });
+    expect(r1New.room.code).not.toBe(r1.room.code);
+    const closedPayload = await closedPromise;
+    expect(closedPayload.reason.length).toBeGreaterThan(0);
+  });
+
+  it('emits fresh game:state before room:update when starting a game', async () => {
+    const screen = await connectSocket();
+    const p1 = await connectSocket();
+    const p2 = await connectSocket();
+
+    const created = await new Promise<{ ok: true; room: RoomState }>((resolve) => {
+      screen.emit('screen:createRoom', resolve);
+    });
+    await new Promise<any>((resolve) => {
+      p1.emit('player:joinRoom', { code: created.room.code, name: 'A' }, resolve);
+    });
+    await new Promise<any>((resolve) => {
+      p2.emit('player:joinRoom', { code: created.room.code, name: 'B' }, resolve);
+    });
+
+    const eventOrder: string[] = [];
+    const bothReceived = new Promise<void>((resolve) => {
+      const onState = () => {
+        eventOrder.push('game:state');
+        if (eventOrder.includes('room:update')) resolve();
+      };
+      const onRoom = (r: RoomState) => {
+        if (r.phase === 'playing') {
+          eventOrder.push('room:update');
+          if (eventOrder.includes('game:state')) resolve();
+        }
+      };
+      screen.once('game:state', onState);
+      screen.on('room:update', onRoom);
+    });
+
+    p1.emit('host:startGame');
+    await bothReceived;
+    expect(eventOrder[0]).toBe('game:state');
+    expect(eventOrder[1]).toBe('room:update');
+  });
 });

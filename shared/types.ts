@@ -169,6 +169,7 @@ export interface ClientToServerEvents {
     payload: { code: string; name: string; avatar?: string },
     callback?: (res: JoinRoomAck) => void,
   ) => void;
+  'room:leave': () => void;
   'host:selectGame': (payload: { gameId: GameId }) => void;
   'host:startGame': () => void;
   'host:playAgain': () => void;

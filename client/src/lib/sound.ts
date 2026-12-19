@@ -2,6 +2,7 @@ import type { SfxType } from '../../../shared/types';
 
 let audioCtx: AudioContext | null = null;
 let muted = false;
+let lastTapPlayedMs = 0;
 
 function getAudioContext(): AudioContext | null {
   if (typeof window === 'undefined') return null;
@@ -15,7 +16,7 @@ function getAudioContext(): AudioContext | null {
     audioCtx = new Ctx();
   }
   if (audioCtx.state === 'suspended') {
-    void audioCtx.resume();
+    audioCtx.resume().catch(() => {});
   }
   return audioCtx;
 }
@@ -79,9 +80,13 @@ export function playSfx(type: SfxType): void {
     case 'fall':
       playTone(ctx, 520, 95, 0.38, 'sawtooth', 0.14, 0);
       break;
-    case 'tap':
+    case 'tap': {
+      const now = performance.now();
+      if (now - lastTapPlayedMs < 80) return;
+      lastTapPlayedMs = now;
       playTone(ctx, 520, 720, 0.05, 'sine', 0.07, 0);
       break;
+    }
     case 'boost':
       playTone(ctx, 320, 980, 0.24, 'sawtooth', 0.14, 0);
       playTone(ctx, 640, 1280, 0.22, 'triangle', 0.12, 0.06);

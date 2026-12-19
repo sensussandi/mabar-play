@@ -43,6 +43,7 @@ export function registerSocketHandlers(
   roomManager: RoomManager,
 ): { stopAllLoops: () => void } {
   const activeGames = new Map<string, ActiveGame>();
+  const lastTapSfxByRoom = new Map<string, number>();
 
   const stopRoomGame = (code: string) => {
     const active = activeGames.get(code);
@@ -50,6 +51,7 @@ export function registerSocketHandlers(
       clearInterval(active.interval);
       activeGames.delete(code);
     }
+    lastTapSfxByRoom.delete(code);
   };
 
   const stopAllLoops = () => {
@@ -111,9 +113,9 @@ export function registerSocketHandlers(
     roomManager.setLastResults(room.code, null);
     roomManager.setPhase(room.code, 'playing');
 
+    io.to(room.code).emit('game:state', engine.getState());
     emitRoomUpdate(room);
     io.to(room.code).emit('game:sfx', 'start');
-    io.to(room.code).emit('game:state', engine.getState());
 
     const active: ActiveGame = {
       gameId: room.selectedGame,
@@ -148,8 +150,40 @@ export function registerSocketHandlers(
     activeGames.set(room.code, active);
   };
 
+  const handleSocketLeave = (
+    socket: Parameters<Parameters<TypedIO['on']>[1]>[0],
+  ) => {
+    const res = roomManager.leaveSocket(socket.id);
+    if (!res.room) return;
+
+    socket.leave(res.room.code);
+
+    if (res.roomClosed) {
+      stopRoomGame(res.room.code);
+      io.to(res.room.code).emit('room:closed', {
+        reason: 'Layar utama terputus. Sesi room telah ditutup.',
+      });
+      return;
+    }
+
+    if (res.removedPlayer) {
+      const active = activeGames.get(res.room.code);
+      if (active) {
+        active.engine.removePlayer(res.removedPlayer.id);
+      }
+
+      if (res.room.players.length === 0 && res.room.phase !== 'lobby') {
+        stopRoomGame(res.room.code);
+        roomManager.setPhase(res.room.code, 'lobby');
+      }
+
+      emitRoomUpdate(res.room);
+    }
+  };
+
   io.on('connection', (socket) => {
     socket.on('screen:createRoom', (callback) => {
+      handleSocketLeave(socket);
       const room = roomManager.createRoom(socket.id);
       socket.join(room.code);
       if (typeof callback === 'function') {
@@ -162,6 +196,12 @@ export function registerSocketHandlers(
       const code = payload && typeof payload === 'object' ? payload.code : '';
       const name = payload && typeof payload === 'object' ? payload.name : '';
       const avatar = payload && typeof payload === 'object' ? payload.avatar : undefined;
+
+      const normalizedCode = typeof code === 'string' ? code.trim().toUpperCase() : '';
+      const prevInfo = roomManager.getRoomBySocket(socket.id);
+      if (prevInfo && prevInfo.room.code !== normalizedCode) {
+        handleSocketLeave(socket);
+      }
 
       const res = roomManager.joinRoom(code, socket.id, name, avatar);
       if (!res.ok) {
@@ -177,6 +217,10 @@ export function registerSocketHandlers(
       }
       io.to(res.room.code).emit('game:sfx', 'join');
       emitRoomUpdate(res.room);
+    });
+
+    socket.on('room:leave', () => {
+      handleSocketLeave(socket);
     });
 
     socket.on('host:selectGame', (payload) => {
@@ -254,7 +298,12 @@ export function registerSocketHandlers(
       if (active?.engine instanceof TapRaceEngine) {
         const accepted = active.engine.tap(socket.id);
         if (accepted) {
-          io.to(info.room.code).emit('game:sfx', 'tap');
+          const now = Date.now();
+          const last = lastTapSfxByRoom.get(info.room.code) ?? 0;
+          if (now - last >= 80) {
+            lastTapSfxByRoom.set(info.room.code, now);
+            io.to(info.room.code).emit('game:sfx', 'tap');
+          }
         }
       }
     });
@@ -274,30 +323,7 @@ export function registerSocketHandlers(
     });
 
     socket.on('disconnect', () => {
-      const res = roomManager.leaveSocket(socket.id);
-      if (!res.room) return;
-
-      if (res.roomClosed) {
-        stopRoomGame(res.room.code);
-        io.to(res.room.code).emit('room:closed', {
-          reason: 'Layar utama terputus. Sesi room telah ditutup.',
-        });
-        return;
-      }
-
-      if (res.removedPlayer) {
-        const active = activeGames.get(res.room.code);
-        if (active) {
-          active.engine.removePlayer(res.removedPlayer.id);
-        }
-
-        if (res.room.players.length === 0 && res.room.phase !== 'lobby') {
-          stopRoomGame(res.room.code);
-          roomManager.setPhase(res.room.code, 'lobby');
-        }
-
-        emitRoomUpdate(res.room);
-      }
+      handleSocketLeave(socket);
     });
   });
 

@@ -179,7 +179,9 @@ export class QuizEngine {
       duration:
         this.subphase === 'question' ? this.questionDuration : this.revealDuration,
       correctIndex: this.subphase === 'reveal' ? q.correctIndex : null,
-      answeredPlayerIds: Array.from(this.answers.keys()),
+      answeredPlayerIds: Array.from(this.answers.keys()).filter((id) =>
+        this.activePlayerIds.has(id),
+      ),
       lastRoundAwards: { ...this.lastRoundAwards },
       scores: { ...this.scores },
     };

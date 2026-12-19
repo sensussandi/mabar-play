@@ -87,6 +87,13 @@ export class RoomManager {
       return { ok: false, error: 'Room tidak ditemukan. Periksa lagi kode room-nya!' };
     }
 
+    if (room.screenSocketId === socketId) {
+      return {
+        ok: false,
+        error: 'Tab ini sedang menjadi Layar Utama. Buka tab baru untuk Controller HP!',
+      };
+    }
+
     if (room.phase !== 'lobby') {
       return {
         ok: false,

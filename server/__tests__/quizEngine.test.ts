@@ -172,4 +172,19 @@ describe('QuizEngine', () => {
     expect(res.state.subphase).toBe('reveal');
     expect(res.events).toContain('reveal');
   });
+
+  it('excludes disconnected players from answeredPlayerIds', () => {
+    const engine = new QuizEngine(makePlayers(3), {
+      totalRounds: 1,
+      questionDuration: 15,
+      revealDuration: 2,
+      questions: SAMPLE_QUESTIONS,
+    });
+
+    expect(engine.submitAnswer('p1', 1)).toBe(true);
+    expect(engine.getState().answeredPlayerIds).toEqual(['p1']);
+
+    engine.removePlayer('p1');
+    expect(engine.getState().answeredPlayerIds).toEqual([]);
+  });
 });

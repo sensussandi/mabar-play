@@ -59,7 +59,6 @@ export function ScreenPage({ onNavigate }: ScreenPageProps) {
         setResults(nextRoom.lastResults);
       }
     };
-
     socket.on('connect', createRoom);
     socket.on('room:update', handleRoomUpdate);
     socket.on('game:state', (s) => setGameState(s));
@@ -88,7 +87,19 @@ export function ScreenPage({ onNavigate }: ScreenPageProps) {
   if (!room) return <div className="screen-shell">Menyiapkan...</div>;
 
   if (room.phase === 'playing' && gameState) {
-    if (gameState.gameId === 'sumo') return <SumoScreen roomCode={room.code} state={gameState} muted={muted} onToggleMute={() => setMuted(s => { setSfxMuted(!s); return !s; })} />;
+    if (gameState.gameId === 'sumo') {
+      return (
+        <SumoScreen
+          room={room}
+          state={gameState}
+          muted={muted}
+          onToggleMute={() => setMuted((s) => { setSfxMuted(!s); return !s; })}
+          onSelectMode={(mode) => getSocket().emit('sumo:selectMode', { mode })}
+          onStartRound={() => getSocket().emit('sumo:startRound')}
+          onReturnToLobby={() => { getSocket().emit('room:leave'); onNavigate('/catalog'); }}
+        />
+      );
+    }
     if (gameState.gameId === 'quiz') return <QuizScreen roomCode={room.code} state={gameState} players={room.players} muted={muted} onToggleMute={() => setMuted(s => { setSfxMuted(!s); return !s; })} />;
     return <TapRaceScreen roomCode={room.code} state={gameState} muted={muted} onToggleMute={() => setMuted(s => { setSfxMuted(!s); return !s; })} />;
   }

@@ -1,277 +1,254 @@
-import { useEffect, useRef } from 'react';
-import type { SumoState } from '../../../../shared/types';
+import { useState, useEffect } from 'react';
+import type { RoomState, SumoState, SumoMode } from '../../../../shared/types';
+import { SumoArena3DScene } from './SumoArena3DScene';
+import '../../styles/sumo3d.css';
+
+function SpeakerIcon({ muted }: { muted: boolean }) {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M11 5 6 9H2v6h4l5 4V5Z" />
+      {muted ? (
+        <>
+          <line x1="22" y1="9" x2="16" y2="15" />
+          <line x1="16" y1="9" x2="22" y2="15" />
+        </>
+      ) : (
+        <>
+          <path d="M15.5 8.5a5 5 0 0 1 0 7" />
+          <path d="M19 5a9 9 0 0 1 0 14" />
+        </>
+      )}
+    </svg>
+  );
+}
+
+function BackIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ marginRight: 6 }}>
+      <path d="M15 18l-6-6 6-6" />
+    </svg>
+  );
+}
 
 interface SumoScreenProps {
-  roomCode: string;
+  room: RoomState;
   state: SumoState;
   muted: boolean;
   onToggleMute: () => void;
+  onSelectMode: (mode: SumoMode) => void;
+  onStartRound: () => void;
+  onReturnToLobby: () => void;
 }
 
 function formatClock(seconds: number): string {
   const total = Math.max(0, Math.floor(seconds));
-  const mins = Math.floor(total / 60)
-    .toString()
-    .padStart(2, '0');
+  const mins = Math.floor(total / 60).toString().padStart(2, '0');
   const secs = (total % 60).toString().padStart(2, '0');
   return `${mins}:${secs}`;
 }
 
 export function SumoScreen({
-  roomCode,
+  room,
   state,
   muted,
   onToggleMute,
+  onSelectMode,
+  onStartRound,
+  onReturnToLobby,
 }: SumoScreenProps) {
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const trailsRef = useRef<Map<string, Array<{ x: number; y: number }>>>(new Map());
+  const [ticker, setTicker] = useState(0);
+
+  // Keep ticking for clock & countdown updates
+  useEffect(() => {
+    const id = setInterval(() => setTicker((n) => n + 1), 250);
+    return () => clearInterval(id);
+  }, []);
+
+  const alivePlayers = state.players.filter((p) => p.alive);
+  const aliveCount = alivePlayers.length;
+  const totalCount = state.players.length;
+  const host = room.players.find((p) => p.isHost);
+
+  // Latest elimination from log
+  const latestElimination = state.eliminationLog.length > 0 ? state.eliminationLog[state.eliminationLog.length - 1] : null;
+  const [showToast, setShowToast] = useState(false);
 
   useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-
-    const size = 640;
-    const cx = size / 2;
-    const cy = size / 2;
-    const scale = (size * 0.43) / state.initialRadius;
-
-    ctx.clearRect(0, 0, size, size);
-
-    // Deep space vignette (Galaxy Console)
-    const bgGrad = ctx.createRadialGradient(cx, cy, 20, cx, cy, size * 0.52);
-    bgGrad.addColorStop(0, '#11274E');
-    bgGrad.addColorStop(1, '#0B2447');
-    ctx.fillStyle = bgGrad;
-    ctx.fillRect(0, 0, size, size);
-
-    const outerPx = state.initialRadius * scale;
-    const activePx = state.arenaRadius * scale;
-
-    // Danger zone tint between initial radius and shrinking active ring
-    ctx.save();
-    ctx.beginPath();
-    ctx.arc(cx, cy, outerPx, 0, Math.PI * 2);
-    ctx.fillStyle = 'rgba(255, 107, 157, 0.08)';
-    ctx.fill();
-
-    // Outer danger ring
-    ctx.beginPath();
-    ctx.arc(cx, cy, outerPx, 0, Math.PI * 2);
-    ctx.strokeStyle = '#FF6B9D';
-    ctx.lineWidth = 3.5;
-    ctx.shadowColor = 'rgba(255, 107, 157, 0.7)';
-    ctx.shadowBlur = 16;
-    ctx.stroke();
-    ctx.restore();
-
-    // Active safe arena floor
-    ctx.save();
-    ctx.beginPath();
-    ctx.arc(cx, cy, activePx, 0, Math.PI * 2);
-    ctx.fillStyle = '#11274E';
-    ctx.fill();
-
-    // Subtle inner concentric guide ring
-    ctx.beginPath();
-    ctx.arc(cx, cy, activePx * 0.55, 0, Math.PI * 2);
-    ctx.strokeStyle = 'rgba(87, 108, 188, 0.55)';
-    ctx.lineWidth = 1.5;
-    ctx.setLineDash([6, 6]);
-    ctx.stroke();
-    ctx.setLineDash([]);
-
-    // Active sky boundary ring
-    const isShrinking = state.arenaRadius < state.initialRadius - 0.5;
-    ctx.beginPath();
-    ctx.arc(cx, cy, activePx, 0, Math.PI * 2);
-    ctx.strokeStyle = '#A5D7E8';
-    ctx.lineWidth = isShrinking ? 4.5 : 3.5;
-    ctx.shadowColor = isShrinking
-      ? 'rgba(165, 215, 232, 0.9)'
-      : 'rgba(165, 215, 232, 0.55)';
-    ctx.shadowBlur = isShrinking ? 22 : 12;
-    ctx.stroke();
-    ctx.restore();
-
-    // Update trails and draw players
-    const trails = trailsRef.current;
-    const radiusPx = state.playerRadius * scale;
-
-    for (const p of state.players) {
-      if (!p.alive) {
-        trails.delete(p.id);
-        continue;
-      }
-
-      const px = cx + p.x * scale;
-      const py = cy + p.y * scale;
-      const speed = Math.hypot(p.vx, p.vy);
-
-      const history = trails.get(p.id) ?? [];
-      history.push({ x: px, y: py });
-      if (history.length > 7) history.shift();
-      trails.set(p.id, history);
-
-      // Velocity trail
-      if (speed > 45 && history.length > 1) {
-        for (let i = 0; i < history.length - 1; i++) {
-          const pt = history[i];
-          const alpha = ((i + 1) / history.length) * 0.28;
-          const r = radiusPx * (0.45 + (i / history.length) * 0.45);
-          ctx.beginPath();
-          ctx.arc(pt.x, pt.y, r, 0, Math.PI * 2);
-          ctx.fillStyle = p.color;
-          ctx.globalAlpha = alpha;
-          ctx.fill();
-        }
-        ctx.globalAlpha = 1;
-      }
-
-      // Player body circle
-      ctx.save();
-      ctx.beginPath();
-      ctx.arc(px, py, radiusPx, 0, Math.PI * 2);
-      ctx.fillStyle = p.color;
-      ctx.shadowColor = p.color;
-      ctx.shadowBlur = 14;
-      ctx.fill();
-      ctx.lineWidth = 3.5;
-      ctx.strokeStyle = '#FFFFFF';
-      ctx.stroke();
-      ctx.restore();
-
-      // Avatar emoji
-      ctx.font = `${Math.round(radiusPx * 1.15)}px "Segoe UI Emoji", "Apple Color Emoji", sans-serif`;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(p.avatar, px, py + 1);
-
-      // Nameplate underneath
-      ctx.font = '700 13px Inter, "Segoe UI", sans-serif';
-      ctx.fillStyle = '#F8FAFC';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'top';
-      ctx.fillText(p.name, px, py + radiusPx + 6);
+    if (latestElimination) {
+      setShowToast(true);
+      const timer = setTimeout(() => setShowToast(false), 3500);
+      return () => clearTimeout(timer);
     }
-  }, [state]);
-
-  const aliveCount = state.players.filter((p) => p.alive).length;
-  const totalCount = state.players.length;
-
-  // Compute elimination placement numbers for sidebar display
-  const eliminatedIds = [...state.players]
-    .filter((p) => !p.alive)
-    .sort((a, b) => (a.eliminatedAt ?? 0) - (b.eliminatedAt ?? 0))
-    .map((p) => p.id);
-
-  const sortedSidebar = [...state.players].sort((a, b) => {
-    if (a.alive !== b.alive) return a.alive ? -1 : 1;
-    return (b.eliminatedAt ?? 0) - (a.eliminatedAt ?? 0);
-  });
+  }, [state.eliminationLog.length]);
 
   return (
-    <div className="screen-shell">
-      <header className="game-hud">
-        <h1 className="game-hud-title">SUMO ARENA</h1>
-        <span className="pill pill-magenta" style={{ fontSize: '0.88rem', padding: '8px 18px' }}>
-          {aliveCount} / {totalCount} BERTAHAN • RING MENYUSUT {formatClock(state.elapsed)}
-        </span>
-        <div className="screen-topbar-right">
-          <span className="pill">ROOM: {roomCode}</span>
-          <button type="button" className="btn btn-ghost" onClick={onToggleMute}>
-            {muted ? '🔇 Suara: OFF' : '🔊 Suara: ON'}
-          </button>
-        </div>
-      </header>
+    <div className="sumo-3d-screen">
+      {/* G1: Title Screen */}
+      {state.subphase === 'title' && (
+        <>
+          <header className="sumo-topbar">
+            <div className="sumo-topbar-left">
+              <button type="button" className="btn btn-ghost" onClick={onReturnToLobby} style={{ display: 'inline-flex', alignItems: 'center' }}>
+                <BackIcon />
+                Kembali ke Library
+              </button>
+              <span className="sumo-brand-subtitle">MABARPLAY • GAME 3D</span>
+            </div>
+            <div className="sumo-topbar-right">
+              <div className="sumo-pill">ROOM: {room.code}</div>
+              <div className="sumo-pill sumo-pill-emerald">{room.players.length} PEMAIN SIAP</div>
+              <button type="button" className="btn btn-ghost" onClick={onToggleMute} aria-label={muted ? 'Nyalakan suara' : 'Matikan suara'} style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
+                <SpeakerIcon muted={muted} />
+              </button>
+            </div>
+          </header>
 
-      <div className="sumo-layout">
-        <section className="panel-card sumo-canvas-card">
-          <canvas ref={canvasRef} width={640} height={640} />
-        </section>
+          <div className="sumo-g1-container">
+            <div className="sumo-g1-info">
+              <div className="sumo-pill sumo-pill-gold" style={{ width: 'fit-content' }}>
+                AKSI ARENA 3D • 2–8 PEMAIN
+              </div>
+              <h1>SUMO ARENA 3D</h1>
+              <p className="sumo-g1-description">
+                Dorong semua lawan keluar dari Dohyo sebelum ring menyusut. Kendalikan pegulatmu dengan Joystick dan tombol Dash di HP.
+              </p>
 
-        <aside className="panel-card" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-          <div className="panel-heading" style={{ marginBottom: 0 }}>
-            <h2>Status Pemain</h2>
+              <div style={{ marginTop: '0.5rem' }}>
+                <div style={{ fontSize: '0.85rem', fontWeight: 800, color: 'var(--sumo-text-secondary)', marginBottom: 8 }}>
+                  PILIH MODE PERMAINAN (REMOTE HP HOST)
+                </div>
+                <div className="sumo-mode-grid">
+                  <div
+                    className={`sumo-mode-card ${state.mode === 'classic' ? 'selected' : ''}`}
+                    onClick={() => onSelectMode('classic')}
+                  >
+                    <h3>Klasik (3 Ronde)</h3>
+                    <p>Kumpulkan skor terbanyak dalam 3 ronde pertarungan sumo.</p>
+                  </div>
+                  <div
+                    className={`sumo-mode-card ${state.mode === 'sudden-death' ? 'selected' : ''}`}
+                    onClick={() => onSelectMode('sudden-death')}
+                  >
+                    <h3>Sudden Death (1 Ronde)</h3>
+                    <p>Sekali jatuh langsung kalah, ring menyusut dua kali lebih cepat!</p>
+                  </div>
+                </div>
+              </div>
+
+              <button type="button" className="sumo-cta-button" onClick={onStartRound}>
+                Mulai Ronde 1 (OK di HP)
+              </button>
+            </div>
+
+            <div className="sumo-g1-preview">
+              <SumoArena3DScene state={state} previewMode={true} />
+              <div className="sumo-preview-caption">Preview 3D Stadion Dohyo &amp; Pegulat Sumo</div>
+            </div>
           </div>
 
-          <div className="status-list">
-            {sortedSidebar.map((p) => {
-              const elimIdx = eliminatedIds.indexOf(p.id);
-              const elimRank = elimIdx !== -1 ? totalCount - elimIdx : null;
+          <div className="sumo-ready-strip">
+            {room.players.map((p) => (
+              <div key={p.id} className="sumo-ready-chip">
+                <span className="sumo-ready-dot" style={{ background: p.color }} />
+                <span>{p.avatar} {p.name}</span>
+                {p.isHost && <span style={{ color: 'var(--sumo-gold)', fontSize: '0.75rem' }}>(Host)</span>}
+                <span style={{ color: 'var(--sumo-emerald-light)', fontSize: '0.75rem', marginLeft: 4 }}>• Siap</span>
+              </div>
+            ))}
+          </div>
+        </>
+      )}
+
+      {/* G2: Countdown Phase */}
+      {state.subphase === 'countdown' && (
+        <div style={{ position: 'relative', width: '100vw', height: '100vh', overflow: 'hidden' }}>
+          <SumoArena3DScene state={state} previewMode={false} />
+
+          <div className="sumo-overlay-center">
+            <div className="sumo-pill sumo-pill-gold" style={{ fontSize: '1.1rem', padding: '12px 28px' }}>
+              RONDE {state.round} DARI {state.totalRounds} • SIAP-SIAP!
+            </div>
+            <div className="sumo-countdown-badge">
+              {Math.max(1, Math.ceil(state.countdownLeft))}
+            </div>
+          </div>
+
+          <div className="sumo-hint-pill">
+            Geser Joystick HP untuk bergerak • Tekan tombol DASH untuk mendorong lawan!
+          </div>
+        </div>
+      )}
+
+      {/* G3: Active Game Phase */}
+      {state.subphase === 'active' && (
+        <div style={{ position: 'relative', width: '100vw', height: '100vh', overflow: 'hidden' }}>
+          <SumoArena3DScene state={state} previewMode={false} />
+
+          {/* Top HUD bar */}
+          <div className="sumo-hud-bar">
+            <div className="sumo-hud-left">
+              <div className="sumo-pill">
+                SUMO ARENA 3D • RONDE {state.round}/{state.totalRounds}
+              </div>
+            </div>
+
+            <div className="sumo-hud-center">
+              <div className="sumo-pill sumo-pill-gold" style={{ fontSize: '1rem', padding: '10px 24px' }}>
+                {aliveCount} / {totalCount} BERTAHAN • {formatClock(state.elapsed)}
+              </div>
+            </div>
+
+            <div className="sumo-hud-right" style={{ display: 'flex', gap: 10 }}>
+              <div className="sumo-pill" style={{ borderColor: state.shrinkStartsIn > 0 ? 'rgba(255,255,255,0.1)' : 'var(--sumo-crimson)' }}>
+                {state.shrinkStartsIn > 0
+                  ? `RING MENYUSUT DALAM 00:${Math.ceil(state.shrinkStartsIn).toString().padStart(2, '0')}`
+                  : 'RING SEDANG MENYUSUT!'}
+              </div>
+              <button type="button" className="btn btn-ghost" onClick={onToggleMute} aria-label={muted ? 'Nyalakan suara' : 'Matikan suara'} style={{ background: 'var(--sumo-wood-overlay)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
+                <SpeakerIcon muted={muted} />
+              </button>
+            </div>
+          </div>
+
+          {/* Elimination Toast */}
+          {showToast && latestElimination && (
+            <div className="sumo-elimination-toast">
+              {latestElimination.avatar} {latestElimination.name.toUpperCase()} TERELIMINASI!
+              <div style={{ fontSize: '0.85rem', fontWeight: 600, marginTop: 4, opacity: 0.9 }}>
+                {latestElimination.pushedByName ? `Didorong keluar ring oleh ${latestElimination.pushedByName}` : 'Jatuh keluar batas Dohyo'}
+              </div>
+            </div>
+          )}
+
+          {/* Bottom Player Status Pods */}
+          <div className="sumo-player-pods">
+            {state.players.map((p) => {
+              const isDashReady = p.dashCooldownLeft <= 0.05;
+              const isAlive = p.alive;
               return (
-                <div
-                  key={p.id}
-                  className={`status-item ${p.alive ? '' : 'eliminated'}`}
-                >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
-                    {p.alive ? (
-                      <span
-                        className="status-dot"
-                        style={{ background: p.color, boxShadow: `0 0 8px ${p.color}` }}
-                      />
-                    ) : (
-                      <span style={{ color: 'var(--text-secondary)' }}>✕</span>
-                    )}
-                    <span
-                      style={{
-                        color: p.alive ? p.color : 'var(--text-secondary)',
-                        overflow: 'hidden',
-                        textOverflow: 'ellipsis',
-                        whiteSpace: 'nowrap',
-                      }}
-                    >
+                <div key={p.id} className={`sumo-player-pod ${isAlive ? '' : 'eliminated'}`}>
+                  <div className="sumo-pod-top">
+                    <span className="sumo-ready-dot" style={{ background: p.color }} />
+                    <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                       {p.avatar} {p.name}
                     </span>
                   </div>
-                  <span
-                    style={{
-                      fontSize: '0.78rem',
-                      color: p.alive ? 'var(--emerald)' : 'var(--text-secondary)',
-                      flexShrink: 0,
-                    }}
+                  <div
+                    className="sumo-pod-status"
+                    style={{ color: isAlive ? (isDashReady ? 'var(--sumo-emerald-light)' : 'var(--sumo-gold)') : '#EF4444' }}
                   >
-                    {p.alive ? 'Bertahan' : `Tereliminasi (#${elimRank})`}
-                  </span>
+                    {isAlive
+                      ? isDashReady
+                        ? 'BERTAHAN • DASH SIAP'
+                        : `BERTAHAN • DASH ${p.dashCooldownLeft.toFixed(1)}d`
+                      : 'TERELIMINASI'}
+                  </div>
                 </div>
               );
             })}
           </div>
-
-          {state.eliminationLog.length > 0 && (
-            <div style={{ marginTop: 'auto' }}>
-              <div
-                style={{
-                  fontSize: '0.74rem',
-                  fontWeight: 800,
-                  color: 'var(--text-secondary)',
-                  letterSpacing: '0.08em',
-                  marginBottom: 8,
-                }}
-              >
-                LOG ELIMINASI
-              </div>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                {[...state.eliminationLog].reverse().map((log, i) => (
-                  <div
-                    key={`${log.playerId}-${i}`}
-                    style={{
-                      fontSize: '0.82rem',
-                      color: '#fda4af',
-                      background: 'rgba(239, 68, 68, 0.1)',
-                      padding: '6px 10px',
-                      borderRadius: 8,
-                    }}
-                  >
-                    💥 {log.avatar} {log.name} keluar ring! ({log.time.toFixed(1)} dtk)
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-        </aside>
-      </div>
+        </div>
+      )}
     </div>
   );
 }

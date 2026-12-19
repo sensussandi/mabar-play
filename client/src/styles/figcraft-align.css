@@ -1,6 +1,65 @@
 /* FigCraft alignment overrides. Loaded after global.css. */
 
-/* ==================== SPACE BACKDROP ==================== */
+.station-arena-box {
+  background: #0B2447;
+  border: 1px solid #4A68AA;
+  border-radius: 14px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+.boarding-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+@media (max-width: 680px) {
+  .boarding-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.boarding-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  background: #19376D;
+  border-radius: 12px;
+}
+
+.boarding-initial-box {
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 900;
+  font-size: 1.15rem;
+  color: #06142A;
+  flex-shrink: 0;
+}
+
+.boarding-card.empty-slot {
+  border: 1.5px dashed #4A68AA;
+  background: rgba(11, 36, 71, 0.55);
+  height: 66px;
+  color: #A5D7E8;
+  padding: 12px;
+}
+
+.launch-deck {
+  background: #19376D;
+  border: 1.5px solid #5B79BD;
+  border-radius: 20px;
+  padding: 24px;
+}
+
 .space-backdrop {
   position: fixed;
   inset: 0;
@@ -287,5 +346,88 @@ body,
     margin: 16px auto 0;
     width: auto;
     max-width: 220px;
+  }
+}
+
+.boarding-card-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  text-align: left;
+}
+
+.chip-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.launch-deck-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.launch-deck-copy {
+  flex: 1 1 320px;
+}
+
+.launch-deck-emblem {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.launch-player-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.launch-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.launch-deck-strip {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(91, 121, 189, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.launch-checklist {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  color: #C9D8F2;
+  font-size: 0.9rem;
+}
+
+.launch-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 680px) {
+  .launch-deck-inner {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .launch-deck-emblem {
+    align-self: center;
   }
 }

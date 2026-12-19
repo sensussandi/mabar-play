@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { GAME_CATALOG, UPCOMING_GAMES } from '../../../shared/constants';
 import type { GameId } from '../../../shared/types';
+import { BrandMark } from '../components/BrandMark';
 
 interface CatalogPageProps {
   onNavigate: (path: string) => void;
@@ -13,7 +14,7 @@ function GameEmblem({ id, size = 56 }: { id: string; size?: number }) {
     return (
       <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true">
         <circle cx="32" cy="32" r="27" fill="none" stroke="#A5D7E8" strokeWidth="2.5" strokeDasharray="5 4" />
-        <circle cx="32" cy="32" r="19" fill="#0B2447" stroke="#A5D7E8" strokeWidth="2.5" />
+        <circle cx="32" cy="32" r="19" fill="#11274E" stroke="#A5D7E8" strokeWidth="2.5" />
         <circle cx="25" cy="28" r="6" fill="#A5D7E8" />
         <circle cx="39" cy="36" r="6" fill="#4ADE80" />
       </svg>
@@ -22,10 +23,10 @@ function GameEmblem({ id, size = 56 }: { id: string; size?: number }) {
   if (id === 'quiz') {
     return (
       <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true">
-        <rect x="8" y="10" width="21" height="19" rx="5" fill="#EF4444" />
-        <rect x="35" y="10" width="21" height="19" rx="5" fill="#3B82F6" />
-        <rect x="8" y="35" width="21" height="19" rx="5" fill="#F59E0B" />
-        <rect x="35" y="35" width="21" height="19" rx="5" fill="#22C55E" />
+        <rect x="8" y="10" width="21" height="19" rx="5" fill="#576CBC" />
+        <rect x="35" y="10" width="21" height="19" rx="5" fill="#A5D7E8" />
+        <rect x="8" y="35" width="21" height="19" rx="5" fill="#4ADE80" />
+        <rect x="35" y="35" width="21" height="19" rx="5" fill="#19376D" stroke="#5B79BD" strokeWidth="1.5" />
       </svg>
     );
   }
@@ -37,7 +38,7 @@ function GameEmblem({ id, size = 56 }: { id: string; size?: number }) {
         <rect x="8" y="28" width="48" height="8" rx="4" fill="#0B2447" stroke="#7B96DC" strokeWidth="1.5" />
         <rect x="8" y="28" width="24" height="8" rx="4" fill="#A5D7E8" />
         <rect x="8" y="42" width="48" height="8" rx="4" fill="#0B2447" stroke="#7B96DC" strokeWidth="1.5" />
-        <rect x="8" y="42" width="40" height="8" rx="4" fill="#6E86E5" />
+        <rect x="8" y="42" width="40" height="8" rx="4" fill="#576CBC" />
       </svg>
     );
   }
@@ -69,10 +70,7 @@ export function CatalogPage({ onNavigate }: CatalogPageProps) {
   return (
     <div className="catalog-page">
       <header className="catalog-topbar">
-        <button type="button" className="brand-row" onClick={() => onNavigate('/')}>
-          <span className="brand-badge" aria-hidden="true">M</span>
-          <span>MabarPlay Library</span>
-        </button>
+        <BrandMark label="MabarPlay Library" onClick={() => onNavigate('/')} />
 
         <nav className="catalog-filters" aria-label="Filter kategori game">
           {CATEGORIES.map((cat) => (
@@ -157,24 +155,28 @@ export function CatalogPage({ onNavigate }: CatalogPageProps) {
                   aria-pressed={isSelected}
                   onClick={() => setSelectedGameId(game.id)}
                 >
-                  <div className="pill pill-sky shelf-player-pill">2–8 PEMAIN</div>
-                  <div className="shelf-card-art">
-                    <GameEmblem id={game.id} size={58} />
+                  <div className="shelf-card-cover">
+                    <span className="pill pill-sky" style={{ position: 'absolute', top: 12, left: 12 }}>2–8 PEMAIN</span>
+                    <GameEmblem id={game.id} size={76} />
                   </div>
-                  <div className="shelf-card-title">{game.title}</div>
-                  <div className="shelf-card-sub">{game.tagline}</div>
+                  <div className="shelf-card-footer">
+                    <div className="shelf-card-title">{game.title}</div>
+                    <div className="shelf-card-sub">{game.tagline}</div>
+                  </div>
                 </button>
               );
             })}
 
             {showTebakGambar && (
               <div className="shelf-card dimmed" aria-disabled="true">
-                <span className="upcoming-tag">SEGERA HADIR</span>
-                <div className="shelf-card-art">
-                  <GameEmblem id="upcoming" size={54} />
+                <div className="shelf-card-cover">
+                  <span className="upcoming-tag" style={{ position: 'absolute', top: 12, left: 12 }}>SEGERA HADIR</span>
+                  <GameEmblem id="upcoming" size={76} />
                 </div>
-                <div className="shelf-card-title">Tebak Gambar</div>
-                <div className="shelf-card-sub">Tebak gambar seru (segera hadir)</div>
+                <div className="shelf-card-footer">
+                  <div className="shelf-card-title">Tebak Gambar</div>
+                  <div className="shelf-card-sub">Tebak gambar seru (segera hadir)</div>
+                </div>
               </div>
             )}
           </div>
@@ -190,13 +192,13 @@ export function CatalogPage({ onNavigate }: CatalogPageProps) {
           <div className="shelf-grid">
             {UPCOMING_GAMES.slice(1).map((item) => (
               <div key={item.id} className="shelf-card dimmed" aria-disabled="true">
-                <span className="upcoming-tag">SEGERA HADIR</span>
-                <div className="shelf-card-art">
-                  <GameEmblem id={item.id} size={50} />
+                <div className="shelf-card-cover">
+                    <span className="upcoming-tag" style={{ position: 'absolute', top: 12, left: 12 }}>SEGERA HADIR</span>
+                    <GameEmblem id={item.id} size={76} />
                 </div>
-                <div className="shelf-card-title">{item.title}</div>
-                <div className="shelf-card-sub">
-                  {item.playersLabel} • {item.subtitle}
+                <div className="shelf-card-footer">
+                    <div className="shelf-card-title">{item.title}</div>
+                    <div className="shelf-card-sub">{item.playersLabel} • {item.subtitle}</div>
                 </div>
               </div>
             ))}

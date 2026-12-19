@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import QRCode from 'qrcode';
 import { GAME_CATALOG, MAX_PLAYERS, MIN_PLAYERS } from '../../../shared/constants';
 import type { GameId, LobbyStage, RoomState } from '../../../shared/types';
+import { BrandMark } from './BrandMark';
 
 interface ScreenLobbyProps {
   room: RoomState;
@@ -51,13 +52,43 @@ export function ScreenLobby(props: ScreenLobbyProps) {
   const openController = () =>
     window.open(`${window.location.origin}/play?room=${room.code}`, '_blank', 'noopener');
 
+  const stageEmblem = () => {
+    if (selectedGame.id === 'quiz') {
+      return (
+        <svg width={150} height={150} viewBox="0 0 64 64" aria-hidden="true">
+          <rect x="8" y="10" width="21" height="19" rx="5" fill="#576CBC" />
+          <rect x="35" y="10" width="21" height="19" rx="5" fill="#A5D7E8" />
+          <rect x="8" y="35" width="21" height="19" rx="5" fill="#4ADE80" />
+          <rect x="35" y="35" width="21" height="19" rx="5" fill="#19376D" stroke="#5B79BD" strokeWidth="1.5" />
+        </svg>
+      );
+    }
+    if (selectedGame.id === 'tap-race') {
+      return (
+        <svg width={150} height={150} viewBox="0 0 64 64" aria-hidden="true">
+          <rect x="8" y="14" width="48" height="8" rx="4" fill="#0B2447" stroke="#7B96DC" strokeWidth="1.5" />
+          <rect x="8" y="14" width="34" height="8" rx="4" fill="#4ADE80" />
+          <rect x="8" y="28" width="48" height="8" rx="4" fill="#0B2447" stroke="#7B96DC" strokeWidth="1.5" />
+          <rect x="8" y="28" width="24" height="8" rx="4" fill="#A5D7E8" />
+          <rect x="8" y="42" width="48" height="8" rx="4" fill="#0B2447" stroke="#7B96DC" strokeWidth="1.5" />
+          <rect x="8" y="42" width="40" height="8" rx="4" fill="#576CBC" />
+        </svg>
+      );
+    }
+    return (
+      <svg width={150} height={150} viewBox="0 0 64 64" aria-hidden="true">
+        <circle cx="32" cy="32" r="27" fill="none" stroke="#576CBC" strokeWidth="2.5" strokeDasharray="5 4" />
+        <circle cx="32" cy="32" r="19" fill="#0B2447" stroke="#A5D7E8" strokeWidth="2.5" />
+        <circle cx="25" cy="28" r="6" fill="#A5D7E8" />
+        <circle cx="39" cy="36" r="6" fill="#4ADE80" />
+      </svg>
+    );
+  };
+
   return (
     <div className="screen-shell">
       <header className="screen-topbar">
-        <button type="button" className="brand-row" onClick={onNavigateHome}>
-          <span className="brand-badge" aria-hidden="true">M</span>
-          <span>MabarPlay</span>
-        </button>
+        <BrandMark onClick={onNavigateHome} />
 
         <nav className="stepper" aria-label="Tahap persiapan room">
           <div
@@ -103,60 +134,27 @@ export function ScreenLobby(props: ScreenLobbyProps) {
             aria-pressed={!muted}
             onClick={onToggleMute}
           >
-            <span aria-hidden="true">{muted ? '🔇' : '🔊'}</span>
+            <span aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+                {muted ? (
+                    <path fill="currentColor" d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51A8.92 8.92 0 0 0 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27l7.73 7.73H3v6h4l5 5v-6.73l4.25 4.25c-.67.48-1.42.84-2.25 1.03v2.06c1.38-.28 2.62-.87 3.66-1.68L19.73 21 21 19.73l-9-9L4.27 3z" />
+                ) : (
+                    <path fill="currentColor" d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z" />
+                )}
+              </svg>
+            </span>
+            <span style={{ marginLeft: '4px' }}>{muted ? 'Suara: Mati' : 'Suara: Aktif'}</span>
           </button>
         </div>
       </header>
 
       <main className="screen-main">
         {room.lobbyStage === 'station' && (
-          <section className="station-card">
-            <div className="station-card-left">
-              <span className="station-badge">
-                {selectedGame.title.toUpperCase()} • 2–8 PEMAIN
-              </span>
-              <h1>Stasiun Room Siap Dibuka</h1>
-              <p className="station-sub">
-                Scan QR di kanan memakai kamera HP, atau buka tautan di browser HP. HP otomatis
-                menjadi remote 4 arah untuk memilih dan memulai game.
-              </p>
-              <div className="orbital-preview-box">
-                <div className="station-emblem-ring" aria-hidden="true">
-                  <span className="station-emblem-code">{selectedGame.title}</span>
-                </div>
-              </div>
-              <div className="status-pill-static" role="status">
-                <span className="live-dot" aria-hidden="true" />
-                <span>Menunggu HP pertama terhubung ke Room {room.code}...</span>
-              </div>
-            </div>
-
-            <div className="scan-dock">
-              <h2>Scan dari HP Kamu</h2>
-              <div className="qr-frame">
-                {qrDataUrl ? (
-                  <img
-                    src={qrDataUrl}
-                    width={200}
-                    height={200}
-                    alt={`Kode QR untuk bergabung ke room ${room.code}`}
-                  />
-                ) : (
-                  <div className="qr-loading-placeholder" role="status">
-                    Menyiapkan QR...
-                  </div>
-                )}
-                <span className="qr-caption">Scan pakai kamera HP</span>
-              </div>
-              <div className="scan-code-box" aria-label={`Kode room ${room.code}`}>
-                {room.code}
-              </div>
-              <div className="wifi-hint">
-                Buka di browser HP: <strong>{joinUrl}</strong>
-              </div>
-              <button type="button" className="btn btn-indigo" onClick={openController}>
-                + Buka Controller (Tab Baru)
-              </button>
+          <section className="station-arena-box">
+            {stageEmblem()}
+            <div className="status-pill-static" role="status">
+              <span className="live-dot" aria-hidden="true" />
+              <span>Menunggu HP pertama terhubung ke Room {room.code}...</span>
             </div>
           </section>
         )}
@@ -174,21 +172,23 @@ export function ScreenLobby(props: ScreenLobbyProps) {
                 {room.players.map((p, idx) => (
                   <div key={p.id} className={`boarding-card ${p.isHost ? 'is-host' : ''}`}>
                     <div
-                      className="avatar-circle"
+                      className="boarding-initial-box"
                       style={{ background: p.color }}
                       aria-hidden="true"
                     >
-                      {p.avatar}
+                      {p.name.trim().charAt(0).toUpperCase()}
                     </div>
-                    <div className="player-tile-name">{p.name}</div>
-                    <div className="boarding-meta">
-                      {p.isHost ? 'HOST • REMOTE AKTIF' : `PEMAIN #${idx + 1} • SIAP`}
+                    <div className="boarding-card-info">
+                      <div className="player-tile-name">{p.name}</div>
+                      <div className="boarding-meta" style={{ color: p.isHost ? '#4ADE80' : '#A5D7E8' }}>
+                        {p.isHost ? 'HOST • REMOTE AKTIF' : `PEMAIN #${idx + 1} • SIAP`}
+                      </div>
                     </div>
                   </div>
                 ))}
                 {Array.from({ length: Math.max(0, 4 - room.players.length) }).map((_, i) => (
                   <div key={i} className="boarding-card empty-slot">
-                    + Slot Pemain #{room.players.length + i + 1}
+                    + Slot Pemain #{room.players.length + i + 1} • Scan QR untuk masuk
                   </div>
                 ))}
               </div>
@@ -265,7 +265,7 @@ export function ScreenLobby(props: ScreenLobbyProps) {
                 <div className="launch-player-chips">
                   {room.players.map((p) => (
                     <div key={p.id} className={`launch-chip ${p.isHost ? 'is-host' : ''}`}>
-                      <span aria-hidden="true">{p.avatar}</span>
+                      <span className="chip-dot" style={{ background: p.color }} aria-hidden="true" />
                       <span>
                         {p.name}
                         {p.isHost ? ' (Host)' : ''}
@@ -275,17 +275,15 @@ export function ScreenLobby(props: ScreenLobbyProps) {
                 </div>
               </div>
               <div className="launch-deck-emblem" aria-hidden="true">
-                <div className="station-emblem-ring">
-                  <span className="station-emblem-code">{selectedGame.category ?? 'Party'}</span>
-                </div>
+                {stageEmblem()}
               </div>
             </div>
 
             <div className="launch-deck-strip">
               <div className="launch-checklist">
-                <span>Gratis tanpa iklan</span>
+                <span>✓ 100% Gratis Tanpa Iklan</span>
                 <span>•</span>
-                <span>Ganti game kapan saja dari Remote HP</span>
+                <span>✓ Bebas Ganti Game dari Remote HP</span>
               </div>
               <div className="launch-actions">
                 <button
@@ -301,7 +299,7 @@ export function ScreenLobby(props: ScreenLobbyProps) {
                   onClick={onStartGame}
                   disabled={room.players.length < MIN_PLAYERS}
                 >
-                  Mulai Ronde Sekarang
+                  ▶ Mulai Ronde Sekarang
                 </button>
               </div>
               {room.players.length < MIN_PLAYERS && (

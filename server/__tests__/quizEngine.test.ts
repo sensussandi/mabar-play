@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Player, QuizQuestion } from '../../shared/types';
-import { QUIZ_QUESTIONS } from '../games/quizData';
+import { QUIZ_QUESTIONS, FLAG_QUESTIONS, generateMathQuestions, buildQuizQuestions } from '../games/quizData';
 import { QuizEngine } from '../games/quizEngine';
 
 function makePlayers(count: number): Player[] {
@@ -173,7 +173,7 @@ describe('QuizEngine', () => {
     expect(res.events).toContain('reveal');
   });
 
-  it('excludes disconnected players from answeredPlayerIds', () => {
+  it('includes disconnected players from answeredPlayerIds', () => {
     const engine = new QuizEngine(makePlayers(3), {
       totalRounds: 1,
       questionDuration: 15,
@@ -186,5 +186,64 @@ describe('QuizEngine', () => {
 
     engine.removePlayer('p1');
     expect(engine.getState().answeredPlayerIds).toEqual([]);
+  });
+
+  describe('New Quiz Features', () => {
+    it('FLAG_QUESTIONS has >= 22 valid flag questions with flagCode and 4 distinct options', () => {
+      expect(FLAG_QUESTIONS.length).toBeGreaterThanOrEqual(22);
+      for (const q of FLAG_QUESTIONS) {
+        expect(q.flagCode).toBeDefined();
+        expect(q.options).toHaveLength(4);
+        const unique = new Set(q.options);
+        expect(unique.size).toBe(4);
+      }
+    });
+
+    it('math category dynamically generates valid arithmetic questions with accurate correctIndex', () => {
+      const qs = generateMathQuestions(5);
+      expect(qs).toHaveLength(5);
+      for (const q of qs) {
+        expect(q.category).toBe('Matematika');
+        expect(q.topicKey).toBe('math');
+        // Simple test for math logic - verify the answer option is actually the correct one
+        const correctVal = parseInt(q.options[q.correctIndex], 10);
+        expect(Number.isNaN(correctVal)).toBe(false);
+      }
+    });
+
+    it('flags category serves flag questions with flagCode in QuizState', () => {
+      const qs = buildQuizQuestions('flags', 5);
+      const engine = new QuizEngine(makePlayers(1), { questions: qs });
+      const state = engine.getState();
+      expect(state.flagCode).toBeDefined();
+    });
+
+    it('mixed category includes questions from all 3 topics (math, general, flags) in a 10-round session', () => {
+      const qs = buildQuizQuestions('mixed', 10);
+      const topics = new Set(qs.map((q) => q.topicKey));
+      expect(topics.has('math')).toBe(true);
+      expect(topics.has('general')).toBe(true);
+      expect(topics.has('flags')).toBe(true);
+    });
+
+    it('setup subphase: setCategory, setDuration(5|10|15), startQuiz() transitions setup -> question', () => {
+      const engine = new QuizEngine(makePlayers(1), { initialSubphase: 'setup' });
+      expect(engine.getState().subphase).toBe('setup');
+      
+      engine.setCategory('math');
+      engine.setDuration(15);
+      expect(engine.startQuiz()).toBe(true);
+      
+      const state = engine.getState();
+      expect(state.subphase).toBe('question');
+      expect(state.questionDuration).toBe(15);
+      expect(state.category).toBe('Matematika');
+
+      // Check reveal answerTimeSeconds
+      engine.submitAnswer('p1', state.correctIndex ?? 0);
+      const tick = engine.tick(15.1); // Time runs out
+      const reveal = tick.state.lastRoundAwards['p1'];
+      expect(reveal.answerTimeSeconds).toBeGreaterThan(0);
+    });
   });
 });

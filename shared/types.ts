@@ -166,7 +166,10 @@ export interface SumoState {
 }
 
 // --- Kuis Kilat ---
-export type QuizSubphase = 'question' | 'reveal';
+export type QuizCategory = 'math' | 'general' | 'flags' | 'mixed';
+export type QuizDurationOption = 5 | 10 | 15;
+
+export type QuizSubphase = 'setup' | 'question' | 'reveal';
 
 export interface QuizQuestion {
   id: string;
@@ -174,12 +177,15 @@ export interface QuizQuestion {
   question: string;
   options: [string, string, string, string];
   correctIndex: 0 | 1 | 2 | 3;
+  flagCode?: string;
+  topicKey?: 'math' | 'general' | 'flags';
 }
 
 export interface QuizAnswerAward {
   optionIndex: number;
   correct: boolean;
   points: number;
+  answerTimeSeconds?: number;
 }
 
 export interface QuizState {
@@ -196,6 +202,9 @@ export interface QuizState {
   answeredPlayerIds: string[];
   lastRoundAwards: Record<string, QuizAnswerAward>;
   scores: Record<string, number>;
+  selectedCategory: QuizCategory;
+  questionDuration: QuizDurationOption;
+  flagCode?: string | null;
 }
 
 // --- Adu Cepat ---
@@ -252,6 +261,9 @@ export interface ClientToServerEvents {
   'controller:sumoGuard': (payload: { active: boolean }) => void;
   'sumo:selectMode': (payload: { mode: SumoMode }) => void;
   'sumo:startRound': () => void;
+  'quiz:selectCategory': (payload: { category: QuizCategory }) => void;
+  'quiz:selectDuration': (payload: { duration: QuizDurationOption }) => void;
+  'quiz:startQuiz': () => void;
   'controller:quizAnswer': (payload: { optionIndex: number }) => void;
   'controller:tap': () => void;
   'controller:boost': () => void;

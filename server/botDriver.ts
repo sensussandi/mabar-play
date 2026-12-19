@@ -175,12 +175,14 @@ export class BotDriver {
       this.quizAnswered.clear();
       this.quizDelay.clear();
       for (const id of this.botIds) {
-        // Delay between 1.6s and 5.2s
-        this.quizDelay.set(id, 1.6 + Math.random() * 3.6);
+        // Scaled delay: comfortable within 5s/10s/15s durations
+        const delay = Math.max(0.8, state.duration * (0.22 + Math.random() * 0.45));
+        this.quizDelay.set(id, delay);
       }
     }
 
     const dt = Math.max(0, dtSeconds);
+    const correctIndex = engine.getCurrentCorrectIndex();
     for (const botId of this.botIds) {
       if (this.quizAnswered.has(botId)) continue;
       const answeredList = state.answeredPlayerIds ?? [];
@@ -194,13 +196,13 @@ export class BotDriver {
 
       if (left <= 0) {
         this.quizAnswered.add(botId);
-        // 65% correct accuracy
+        // 65% correct accuracy across all categories
         const isCorrect = Math.random() < 0.65;
         let chosenOption = 0;
-        if (isCorrect && state.correctIndex !== null && state.correctIndex !== undefined) {
-          chosenOption = state.correctIndex;
+        if (isCorrect && correctIndex !== null && correctIndex !== undefined) {
+          chosenOption = correctIndex;
         } else {
-          const wrongOptions = [0, 1, 2, 3].filter((i) => i !== state.correctIndex);
+          const wrongOptions = [0, 1, 2, 3].filter((i) => i !== correctIndex);
           chosenOption = wrongOptions[Math.floor(Math.random() * wrongOptions.length)] ?? 0;
         }
         engine.submitAnswer(botId, chosenOption);

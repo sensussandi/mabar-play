@@ -4,6 +4,7 @@ import type {
   ClientToServerEvents,
   GameId,
   GameState,
+  QuizCategory,
   RoomState,
   RoundResult,
   ServerToClientEvents,
@@ -137,7 +138,12 @@ export function registerSocketHandlers(
       }
       tickIntervalMs = Math.round(1000 / 30); // 30 Hz
     } else if (room.selectedGame === 'quiz') {
-      engine = new QuizEngine(room.players);
+      engine = new QuizEngine(room.players, {
+        initialSubphase: 'setup',
+        totalRounds: 10,
+        questionDuration: 10,
+        category: 'mixed',
+      });
       tickIntervalMs = 100; // 10 Hz
     } else {
       engine = new TapRaceEngine(room.players);
@@ -356,6 +362,20 @@ export function registerSocketHandlers(
       if (!payload || typeof payload !== 'object') return;
 
       const active = activeGames.get(info.room.code);
+      if (info.room.phase === 'playing' && active?.engine instanceof QuizEngine) {
+        const state = active.engine.getState();
+        if (state.subphase === 'setup') {
+          const order: QuizCategory[] = ['mixed', 'math', 'general', 'flags'];
+          const cur = order.indexOf(state.selectedCategory);
+          const next =
+            order[(cur + (payload.direction === 'left' ? -1 : 1) + order.length) % order.length];
+          if (active.engine.setCategory(next)) {
+            io.to(info.room.code).emit('game:state', active.engine.getState());
+          }
+        }
+        return;
+      }
+
       if (info.room.phase === 'playing' && active?.engine instanceof SumoEngine) {
         const state = active.engine.getState();
         if (state.subphase === 'title') {
@@ -487,6 +507,15 @@ export function registerSocketHandlers(
       if (!roomManager.isHost(info.room.code, socket.id)) return;
 
       const active = activeGames.get(info.room.code);
+      if (info.room.phase === 'playing' && active?.engine instanceof QuizEngine) {
+        const state = active.engine.getState();
+        if (state.subphase === 'setup' && active.engine.startQuiz()) {
+          io.to(info.room.code).emit('game:state', active.engine.getState());
+          io.to(info.room.code).emit('game:sfx', 'start');
+        }
+        return;
+      }
+
       if (info.room.phase === 'playing' && active?.engine instanceof SumoEngine) {
         const state = active.engine.getState();
         if (state.subphase === 'title') {
@@ -509,6 +538,16 @@ export function registerSocketHandlers(
       const info = roomManager.getRoomBySocket(socket.id);
       if (!info || info.role !== 'player') return;
       if (!roomManager.isHost(info.room.code, socket.id)) return;
+      if (info.room.phase === 'playing') {
+        const active = activeGames.get(info.room.code);
+        if (active?.engine instanceof QuizEngine && active.engine.getState().subphase === 'setup') {
+          stopRoomGame(info.room.code);
+          roomManager.setPhase(info.room.code, 'lobby');
+          emitRoomUpdate(info.room);
+          return;
+        }
+        return;
+      }
       if (info.room.phase === 'lobby') {
         roomManager.setLobbyStage(info.room.code, 'crew');
         emitRoomUpdate(info.room);
@@ -578,6 +617,55 @@ export function registerSocketHandlers(
         if (accepted) {
           io.to(info.room.code).emit('game:state', active.engine.getState());
         }
+      }
+    });
+
+    socket.on('quiz:selectCategory', (payload) => {
+      const info = roomManager.getRoomBySocket(socket.id);
+      if (!info || info.role !== 'player') return;
+      if (info.role === 'player' && !roomManager.isHost(info.room.code, socket.id)) return;
+      if (!payload || typeof payload !== 'object') return;
+      const category = payload.category;
+      if (!['math', 'general', 'flags', 'mixed'].includes(category)) return;
+
+      const active = activeGames.get(info.room.code);
+      if (!(active?.engine instanceof QuizEngine)) return;
+      if (info.room.phase !== 'playing') return;
+
+      if (active.engine.setCategory(category as QuizCategory)) {
+        io.to(info.room.code).emit('game:state', active.engine.getState());
+      }
+    });
+
+    socket.on('quiz:selectDuration', (payload) => {
+      const info = roomManager.getRoomBySocket(socket.id);
+      if (!info || info.role !== 'player') return;
+      if (info.role === 'player' && !roomManager.isHost(info.room.code, socket.id)) return;
+      if (!payload || typeof payload !== 'object') return;
+      const duration = payload.duration;
+      if (duration !== 5 && duration !== 10 && duration !== 15) return;
+
+      const active = activeGames.get(info.room.code);
+      if (!(active?.engine instanceof QuizEngine)) return;
+      if (info.room.phase !== 'playing') return;
+
+      if (active.engine.setDuration(duration as 5 | 10 | 15)) {
+        io.to(info.room.code).emit('game:state', active.engine.getState());
+      }
+    });
+
+    socket.on('quiz:startQuiz', () => {
+      const info = roomManager.getRoomBySocket(socket.id);
+      if (!info || info.role !== 'player') return;
+      if (info.role === 'player' && !roomManager.isHost(info.room.code, socket.id)) return;
+
+      const active = activeGames.get(info.room.code);
+      if (!(active?.engine instanceof QuizEngine)) return;
+      if (info.room.phase !== 'playing') return;
+
+      if (active.engine.startQuiz()) {
+        io.to(info.room.code).emit('game:state', active.engine.getState());
+        io.to(info.room.code).emit('game:sfx', 'start');
       }
     });
 

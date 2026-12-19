@@ -1,19 +1,23 @@
 import type {
   Player,
   QuizAnswerAward,
+  QuizCategory,
+  QuizDurationOption,
   QuizQuestion,
   QuizState,
   QuizSubphase,
   RoundResult,
   RoundStanding,
 } from '../../shared/types';
-import { QUIZ_QUESTIONS } from './quizData';
+import { QUIZ_QUESTIONS, buildQuizQuestions } from './quizData';
 
 export interface QuizEngineOptions {
   totalRounds?: number;
   questionDuration?: number;
   revealDuration?: number;
   questions?: QuizQuestion[];
+  category?: QuizCategory;
+  initialSubphase?: QuizSubphase;
 }
 
 interface PlayerMeta {
@@ -26,6 +30,7 @@ interface PlayerMeta {
 interface SubmittedAnswer {
   optionIndex: number;
   remainingRatio: number;
+  answerTimeSeconds: number;
 }
 
 function shuffle<T>(items: readonly T[]): T[] {
@@ -37,17 +42,25 @@ function shuffle<T>(items: readonly T[]): T[] {
   return arr;
 }
 
+function normalizeDuration(value: number): QuizDurationOption {
+  if (value <= 5) return 5;
+  if (value >= 15) return 15;
+  return 10;
+}
+
 export class QuizEngine {
   private readonly players: PlayerMeta[];
   private readonly activePlayerIds: Set<string>;
   private readonly scores: Record<string, number> = {};
   private readonly correctCounts: Record<string, number> = {};
-  private readonly questions: QuizQuestion[];
-  private readonly questionDuration: number;
+  private questions: QuizQuestion[];
+  private questionDuration: number;
   private readonly revealDuration: number;
+  private readonly requestedRounds: number;
+  private selectedCategory: QuizCategory;
 
   private roundIndex = 0;
-  private subphase: QuizSubphase = 'question';
+  private subphase: QuizSubphase;
   private timeLeft: number;
   private answers = new Map<string, SubmittedAnswer>();
   private lastRoundAwards: Record<string, QuizAnswerAward> = {};
@@ -70,12 +83,47 @@ export class QuizEngine {
 
     this.questionDuration = options.questionDuration ?? 12;
     this.revealDuration = options.revealDuration ?? 3.5;
+    this.selectedCategory = options.category ?? 'mixed';
+    this.requestedRounds = options.totalRounds ?? 5;
 
-    const requestedRounds = options.totalRounds ?? 5;
     const pool = options.questions ? [...options.questions] : shuffle(QUIZ_QUESTIONS);
-    const total = Math.max(1, Math.min(requestedRounds, pool.length));
+    const total = Math.max(1, Math.min(this.requestedRounds, pool.length));
     this.questions = pool.slice(0, total);
+
+    this.subphase = options.initialSubphase ?? 'question';
+    this.timeLeft = this.subphase === 'setup' ? this.questionDuration : this.questionDuration;
+  }
+
+  setCategory(category: QuizCategory): boolean {
+    if (this.subphase !== 'setup' || this.finished) return false;
+    if (!['math', 'general', 'flags', 'mixed'].includes(category)) return false;
+    this.selectedCategory = category;
+    return true;
+  }
+
+  setDuration(duration: QuizDurationOption): boolean {
+    if (this.subphase !== 'setup' || this.finished) return false;
+    if (duration !== 5 && duration !== 10 && duration !== 15) return false;
+    this.questionDuration = duration;
+    this.timeLeft = duration;
+    return true;
+  }
+
+  startQuiz(): boolean {
+    if (this.subphase !== 'setup' || this.finished) return false;
+    this.questions = buildQuizQuestions(this.selectedCategory, this.requestedRounds);
+    this.roundIndex = 0;
+    this.subphase = 'question';
     this.timeLeft = this.questionDuration;
+    this.answers.clear();
+    this.lastRoundAwards = {};
+    return true;
+  }
+
+  getCurrentCorrectIndex(): number | null {
+    const q = this.questions[this.roundIndex];
+    if (!q) return null;
+    return q.correctIndex;
   }
 
   submitAnswer(playerId: string, optionIndex: number): boolean {
@@ -96,8 +144,9 @@ export class QuizEngine {
       this.questionDuration > 0
         ? Math.min(1, Math.max(0, this.timeLeft / this.questionDuration))
         : 0;
+    const answerTimeSeconds = Number(Math.max(0.1, this.questionDuration - this.timeLeft).toFixed(1));
 
-    this.answers.set(playerId, { optionIndex, remainingRatio });
+    this.answers.set(playerId, { optionIndex, remainingRatio, answerTimeSeconds });
     return true;
   }
 
@@ -127,7 +176,9 @@ export class QuizEngine {
 
     const events: string[] = [];
 
-    if (this.subphase === 'question') {
+    if (this.subphase === 'setup') {
+      // no-op: wait for startQuiz
+    } else if (this.subphase === 'question') {
       this.timeLeft = Math.max(0, this.timeLeft - dt);
 
       const allAnswered =
@@ -172,18 +223,23 @@ export class QuizEngine {
       subphase: this.subphase,
       round: this.roundIndex + 1,
       totalRounds: this.questions.length,
-      category: q.category,
-      question: q.question,
-      options: [...q.options] as [string, string, string, string],
+      category: q?.category ?? 'Quiz',
+      question: q?.question ?? '',
+      options: q ? ([...q.options] as [string, string, string, string]) : ['', '', '', ''],
       timeLeft: Number(this.timeLeft.toFixed(2)),
       duration:
-        this.subphase === 'question' ? this.questionDuration : this.revealDuration,
-      correctIndex: this.subphase === 'reveal' ? q.correctIndex : null,
+        this.subphase === 'question' || this.subphase === 'setup'
+          ? this.questionDuration
+          : this.revealDuration,
+      correctIndex: this.subphase === 'reveal' ? (q?.correctIndex ?? null) : null,
       answeredPlayerIds: Array.from(this.answers.keys()).filter((id) =>
         this.activePlayerIds.has(id),
       ),
       lastRoundAwards: { ...this.lastRoundAwards },
       scores: { ...this.scores },
+      selectedCategory: this.selectedCategory,
+      questionDuration: normalizeDuration(this.questionDuration),
+      flagCode: q?.flagCode ?? null,
     };
   }
 
@@ -204,6 +260,7 @@ export class QuizEngine {
         optionIndex: ans.optionIndex,
         correct,
         points,
+        answerTimeSeconds: ans.answerTimeSeconds,
       };
     }
 

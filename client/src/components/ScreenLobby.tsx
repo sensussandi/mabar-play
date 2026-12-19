@@ -3,6 +3,7 @@ import QRCode from 'qrcode';
 import { GAME_CATALOG, MAX_PLAYERS, MIN_PLAYERS } from '../../../shared/constants';
 import type { GameId, LobbyStage, RoomState } from '../../../shared/types';
 import { BrandMark } from './BrandMark';
+import { GamePreviewShowcase } from './GamePreviewShowcase';
 
 interface ScreenLobbyProps {
   room: RoomState;
@@ -51,39 +52,6 @@ export function ScreenLobby(props: ScreenLobbyProps) {
 
   const openController = () =>
     window.open(`${window.location.origin}/play?room=${room.code}`, '_blank', 'noopener');
-
-  const stageEmblem = () => {
-    if (selectedGame.id === 'quiz') {
-      return (
-        <svg width={150} height={150} viewBox="0 0 64 64" aria-hidden="true">
-          <rect x="8" y="10" width="21" height="19" rx="5" fill="#576CBC" />
-          <rect x="35" y="10" width="21" height="19" rx="5" fill="#A5D7E8" />
-          <rect x="8" y="35" width="21" height="19" rx="5" fill="#4ADE80" />
-          <rect x="35" y="35" width="21" height="19" rx="5" fill="#19376D" stroke="#5B79BD" strokeWidth="1.5" />
-        </svg>
-      );
-    }
-    if (selectedGame.id === 'tap-race') {
-      return (
-        <svg width={150} height={150} viewBox="0 0 64 64" aria-hidden="true">
-          <rect x="8" y="14" width="48" height="8" rx="4" fill="#0B2447" stroke="#7B96DC" strokeWidth="1.5" />
-          <rect x="8" y="14" width="34" height="8" rx="4" fill="#4ADE80" />
-          <rect x="8" y="28" width="48" height="8" rx="4" fill="#0B2447" stroke="#7B96DC" strokeWidth="1.5" />
-          <rect x="8" y="28" width="24" height="8" rx="4" fill="#A5D7E8" />
-          <rect x="8" y="42" width="48" height="8" rx="4" fill="#0B2447" stroke="#7B96DC" strokeWidth="1.5" />
-          <rect x="8" y="42" width="40" height="8" rx="4" fill="#576CBC" />
-        </svg>
-      );
-    }
-    return (
-      <svg width={150} height={150} viewBox="0 0 64 64" aria-hidden="true">
-        <circle cx="32" cy="32" r="27" fill="none" stroke="#576CBC" strokeWidth="2.5" strokeDasharray="5 4" />
-        <circle cx="32" cy="32" r="19" fill="#0B2447" stroke="#A5D7E8" strokeWidth="2.5" />
-        <circle cx="25" cy="28" r="6" fill="#A5D7E8" />
-        <circle cx="39" cy="36" r="6" fill="#4ADE80" />
-      </svg>
-    );
-  };
 
   return (
     <div className="screen-shell">
@@ -155,10 +123,24 @@ export function ScreenLobby(props: ScreenLobbyProps) {
               <span className="station-badge">{selectedGame.title.toUpperCase()} • 2–8 PEMAIN</span>
               <h1>Stasiun Room Siap Dibuka</h1>
               <p className="station-sub">
-                Scan QR di kanan memakai kamera HP, atau buka tautan di browser HP. HP otomatis menjadi remote 4 arah untuk memilih dan memulai game.
+                {selectedGame.description} Scan QR di kanan untuk terhubung dan kendalikan dari HP.
               </p>
-              <div className="station-arena-box">
-                {stageEmblem()}
+              <div className="station-preview-tabs" role="tablist" aria-label="Pilih preview game">
+                {GAME_CATALOG.map((g) => (
+                  <button
+                    key={g.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={room.selectedGame === g.id}
+                    className={`station-preview-tab ${room.selectedGame === g.id ? 'is-active' : ''}`}
+                    onClick={() => onSelectGame(g.id)}
+                  >
+                    {g.title}
+                  </button>
+                ))}
+              </div>
+              <div className="station-arena-box" style={{ padding: 14, gap: 12 }}>
+                <GamePreviewShowcase gameId={selectedGame.id} variant="stage" />
                 <div className="status-pill-static" role="status">
                   <span className="live-dot" aria-hidden="true" />
                   <span>
@@ -316,8 +298,8 @@ export function ScreenLobby(props: ScreenLobbyProps) {
                   ))}
                 </div>
               </div>
-              <div className="launch-deck-emblem" aria-hidden="true">
-                {stageEmblem()}
+              <div className="launch-deck-emblem">
+                <GamePreviewShowcase gameId={selectedGame.id} variant="compact" />
               </div>
             </div>
 

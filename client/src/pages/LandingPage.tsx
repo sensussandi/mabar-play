@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { GAME_CATALOG } from '../../../shared/constants';
 import type { GameId } from '../../../shared/types';
 import { BrandMark } from '../components/BrandMark';
+import { GameCardThumbnail } from '../components/GamePreviewShowcase';
 
 interface LandingPageProps {
   onNavigate: (path: string) => void;
@@ -225,6 +226,9 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
                 className="library-card"
                 onClick={() => onNavigate(`/screen?game=${game.id}`)}
               >
+                <div className="library-card-thumb">
+                  <GameCardThumbnail id={game.id} />
+                </div>
                 <span className="library-card-cat">{game.category ?? 'Party'} • 2–8 Pemain</span>
                 <span className="library-card-title">{game.title}</span>
                 <span className="library-card-sub">{game.tagline}</span>

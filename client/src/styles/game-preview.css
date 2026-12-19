@@ -1,0 +1,390 @@
+/* Live gameplay preview showcase & rich thumbnails for all games */
+
+.gp-showcase {
+  width: 100%;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1.5px solid #4A68AA;
+  background: #0B1933;
+  position: relative;
+}
+
+.gp-showcase--stage {
+  height: 290px;
+}
+
+.gp-showcase--hero {
+  height: 280px;
+}
+
+.gp-showcase--compact {
+  width: 400px;
+  max-width: 100%;
+  height: 235px;
+}
+
+.gp-sumo-stage {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  background: #120F0D;
+}
+
+.gp-corner-badge {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 4;
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  pointer-events: none;
+}
+
+.gp-corner-badge--sumo {
+  background: rgba(18, 15, 13, 0.84);
+  color: #F59E0B;
+  border: 1px solid rgba(245, 158, 11, 0.45);
+}
+
+/* ==================== QUIZ LIVE PREVIEW ==================== */
+.gp-quiz-stage {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(180deg, #10254A 0%, #091730 100%);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.gp-quiz-hud {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.gp-quiz-tag {
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: #A5D7E8;
+  background: rgba(165, 215, 232, 0.12);
+  border: 1px solid rgba(165, 215, 232, 0.35);
+  padding: 3px 9px;
+  border-radius: 999px;
+}
+
+.gp-quiz-timer {
+  font-size: 0.7rem;
+  font-weight: 800;
+  color: #FCD34D;
+  background: rgba(245, 158, 11, 0.14);
+  border: 1px solid rgba(245, 158, 11, 0.4);
+  padding: 3px 9px;
+  border-radius: 999px;
+}
+
+.gp-quiz-bar-track {
+  width: 100%;
+  height: 5px;
+  border-radius: 999px;
+  background: #19376D;
+  overflow: hidden;
+}
+
+.gp-quiz-bar-fill {
+  height: 100%;
+  width: 72%;
+  background: #A5D7E8;
+  border-radius: 999px;
+  transition: width 0.5s ease, background-color 0.3s ease;
+}
+
+.gp-quiz-bar-fill.is-reveal {
+  width: 100%;
+  background: #22C55E;
+}
+
+.gp-quiz-question {
+  background: #163061;
+  border: 1px solid #3B5591;
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 0.84rem;
+  font-weight: 700;
+  line-height: 1.38;
+  color: #F4F8FB;
+  text-align: left;
+}
+
+.gp-quiz-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.gp-quiz-opt {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 9px;
+  border-radius: 9px;
+  background: #132A54;
+  border: 1.5px solid #3B5591;
+  transition: border-color 0.25s ease, opacity 0.25s ease, background-color 0.25s ease;
+}
+
+.gp-quiz-opt.is-correct {
+  border-color: #4ADE80;
+  background: rgba(34, 197, 94, 0.18);
+}
+
+.gp-quiz-opt.is-dim {
+  opacity: 0.48;
+}
+
+.gp-quiz-key {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #FFFFFF;
+  flex-shrink: 0;
+}
+
+.gp-quiz-opt-text {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #F4F8FB;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.gp-quiz-players {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.gp-mini-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: #0D1F40;
+  border: 1px solid #354E85;
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: #C9D8F2;
+}
+
+.gp-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+/* ==================== TAP RACE LIVE PREVIEW ==================== */
+.gp-race-stage {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(180deg, #0D2246 0%, #07142B 100%);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.gp-race-hud {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.gp-race-tag {
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: #4ADE80;
+  background: rgba(34, 197, 94, 0.14);
+  border: 1px solid rgba(34, 197, 94, 0.4);
+  padding: 3px 9px;
+  border-radius: 999px;
+}
+
+.gp-race-clock {
+  font-size: 0.7rem;
+  font-weight: 800;
+  color: #A5D7E8;
+}
+
+.gp-race-lanes {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.gp-race-lane {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.gp-race-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #F4F8FB;
+}
+
+.gp-race-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.gp-race-pct {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #AEC2E2;
+  font-variant-numeric: tabular-nums;
+}
+
+.gp-boost-pill {
+  font-size: 0.62rem;
+  font-weight: 800;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: #F59E0B;
+  color: #1A1205;
+}
+
+.gp-race-track {
+  position: relative;
+  height: 14px;
+  border-radius: 999px;
+  background: #132A54;
+  border: 1px solid #354E85;
+  overflow: hidden;
+}
+
+.gp-race-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.25s linear;
+  opacity: 0.88;
+}
+
+.gp-race-runner {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #F4F8FB;
+  border: 2.5px solid #22C55E;
+  transition: left 0.25s linear;
+}
+
+.gp-race-finish {
+  position: absolute;
+  right: 4px;
+  top: 2px;
+  bottom: 2px;
+  width: 4px;
+  border-radius: 2px;
+  background: repeating-linear-gradient(
+    to bottom,
+    #F4F8FB 0px,
+    #F4F8FB 3px,
+    #0B2447 3px,
+    #0B2447 6px
+  );
+}
+
+.gp-race-hint {
+  font-size: 0.74rem;
+  color: #9BB2D6;
+  text-align: center;
+}
+
+/* ==================== GAME SWITCHER IN SCREEN STAGE 1 ==================== */
+.station-preview-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.station-preview-tab {
+  appearance: none;
+  font-family: inherit;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid #4A68AA;
+  background: #11274E;
+  color: #AEC2E2;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.station-preview-tab:hover {
+  border-color: #A5D7E8;
+  color: #F4F8FB;
+}
+
+.station-preview-tab.is-active {
+  background: #A5D7E8;
+  border-color: #A5D7E8;
+  color: #06142A;
+  font-weight: 800;
+}
+
+/* ==================== RICH CARD THUMBNAILS ==================== */
+.gp-thumb-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+
+.library-card-thumb {
+  width: 100%;
+  height: 148px;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid rgba(91, 121, 189, 0.45);
+  margin-bottom: 4px;
+}
+
+@media (max-width: 680px) {
+  .gp-showcase--stage,
+  .gp-showcase--hero {
+    height: 240px;
+  }
+
+  .gp-showcase--compact {
+    width: 100%;
+    height: 210px;
+  }
+}

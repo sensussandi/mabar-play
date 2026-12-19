@@ -1,4 +1,4 @@
-import { Component, Suspense, useMemo, useRef, type ReactNode } from 'react';
+import { Component, Suspense, useEffect, useMemo, useRef, type ReactNode } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { Html, useGLTF } from '@react-three/drei';
 import * as THREE from 'three';
@@ -97,21 +97,26 @@ function WrestlerMesh({
   scale: number;
   previewMode: boolean;
 }) {
-  const groupRef = useRef<THREE.Group>(null);
+  const posRef = useRef<THREE.Group>(null);
+  const bodyRef = useRef<THREE.Group>(null);
   const dashRingRef = useRef<THREE.Mesh>(null);
 
   const { scene } = useGLTF('/models/sumo-wrestler.glb');
   const wrestler = useMemo(() => {
     const cloned = scene.clone(true);
-    // Clone every mesh's material so MawashiMat tinting never bleeds across players
+    // Clone every material so MawashiMat tinting never bleeds across players
     cloned.traverse((child) => {
       if ((child as THREE.Mesh).isMesh) {
-        child.castShadow = true;
         const mesh = child as THREE.Mesh;
-        mesh.material = (mesh.material as THREE.Material).clone();
+        mesh.castShadow = true;
+        mesh.receiveShadow = true;
+        const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+        mesh.material = mats.map((m) => m.clone());
         // Belt tint: find MawashiMat and set color
-        if (mesh.material instanceof THREE.Material && mesh.material.name === 'MawashiMat') {
-          (mesh.material as THREE.MeshStandardMaterial).color.set(player.color);
+        for (const mat of mesh.material as THREE.Material[]) {
+          if (mat instanceof THREE.Material && (mat.name === 'MawashiMat' || mat.name.startsWith('MawashiMat'))) {
+            (mat as THREE.MeshStandardMaterial).color.set(player.color);
+          }
         }
       }
     });
@@ -128,37 +133,43 @@ function WrestlerMesh({
   );
 
   useFrame((stateFrame, delta) => {
-    const g = groupRef.current;
-    if (!g) return;
+    const body = bodyRef.current;
+    if (!body) return;
     const t = stateFrame.clock.elapsedTime;
 
     if (!player.alive) {
       // Tumble off the dohyo edge
       const lerp = Math.min(1, delta * 1.6);
-      g.position.x += (targetX - g.position.x) * lerp;
-      g.position.z += (targetZ - g.position.z) * lerp;
-      g.position.y += (-2.8 - g.position.y) * lerp;
-      g.rotation.y += shortestAngleDelta(g.rotation.y, targetRotY) * lerp;
-      g.rotation.z = THREE.MathUtils.lerp(g.rotation.z, 0.5, lerp);
-      g.rotation.x = THREE.MathUtils.lerp(g.rotation.x, 0.35, lerp);
+      const pos = posRef.current;
+      if (pos) {
+        pos.position.x += (targetX - pos.position.x) * lerp;
+        pos.position.z += (targetZ - pos.position.z) * lerp;
+        pos.position.y += (-2.8 - pos.position.y) * lerp;
+      }
+      body.rotation.y += shortestAngleDelta(body.rotation.y, targetRotY) * lerp;
+      body.rotation.z = THREE.MathUtils.lerp(body.rotation.z, 0.5, lerp);
+      body.rotation.x = THREE.MathUtils.lerp(body.rotation.x, 0.35, lerp);
       if (dashRingRef.current) dashRingRef.current.visible = false;
       return;
     }
 
     const lerp = Math.min(1, delta * 8);
-    g.position.x += (targetX - g.position.x) * lerp;
-    g.position.z += (targetZ - g.position.z) * lerp;
+    const pos = posRef.current;
+    if (pos) {
+      pos.position.x += (targetX - pos.position.x) * lerp;
+      pos.position.z += (targetZ - pos.position.z) * lerp;
 
-    // Smooth y: back to floor when alive
-    g.position.y += (0 - g.position.y) * Math.min(1, delta * 6);
-    g.rotation.z = THREE.MathUtils.lerp(g.rotation.z, 0, lerp);
-    g.rotation.x = THREE.MathUtils.lerp(g.rotation.x, player.dashActiveLeft > 0 ? 0.22 : 0, lerp);
+      // Smooth y: back to floor when alive
+      pos.position.y += (0 - pos.position.y) * Math.min(1, delta * 6);
 
-    const speed = Math.hypot(player.vx, player.vy);
-    const bob = Math.sin(t * 14) * 0.04 * Math.min(1, speed / 200);
-    g.position.y += bob;
+      const speed = Math.hypot(player.vx, player.vy);
+      const bob = Math.sin(t * 14) * 0.04 * Math.min(1, speed / 200);
+      pos.position.y += bob;
+    }
 
-    g.rotation.y += shortestAngleDelta(g.rotation.y, targetRotY) * Math.min(1, delta * 10);
+    body.rotation.z = THREE.MathUtils.lerp(body.rotation.z, 0, lerp);
+    body.rotation.x = THREE.MathUtils.lerp(body.rotation.x, player.dashActiveLeft > 0 ? 0.22 : 0, lerp);
+    body.rotation.y += shortestAngleDelta(body.rotation.y, targetRotY) * Math.min(1, delta * 10);
 
     // Dash shockwave
     const ring = dashRingRef.current;
@@ -176,8 +187,8 @@ function WrestlerMesh({
   });
 
   return (
-    <group>
-      <group ref={groupRef} scale={0.85}>
+    <group ref={posRef} position={[targetX, 0, targetZ]}>
+      <group ref={bodyRef} scale={0.85}>
         <primitive object={wrestler} />
         <mesh ref={dashRingRef} position={[0, 0.35, 0]} rotation={[-Math.PI / 2, 0, 0]} visible={false}>
           <torusGeometry args={[0.9, 0.06, 8, 48]} />
@@ -185,7 +196,7 @@ function WrestlerMesh({
         </mesh>
       </group>
       {!previewMode && player.alive && (
-        <Html position={[0, 2.05, 0]} center distanceFactor={11} zIndexRange={[10, 0]}>
+        <Html position={[0, 1.95, 0]} center distanceFactor={11} zIndexRange={[10, 0]}>
           <div className="sumo-nameplate" style={{ transform: 'translate(-50%, -50%)' }}>
             <span className="sumo-nameplate-dot" style={{ background: player.color }} />
             {player.name}
@@ -231,10 +242,12 @@ function DangerRingSimple({ state: sumo, scale }: { state: SumoState; scale: num
   return (
     <group ref={groupRef} position={[0, 0.05, 0]} scale={[sumo.arenaRadius * scale, 1, sumo.arenaRadius * scale]}>
       {arcs.map((arc, i) => (
-        <mesh key={i} position={[arc.x, 0, arc.z]} rotation={[-Math.PI / 2, arc.rot, 0]}>
-          <planeGeometry args={[0.08, 0.2]} />
-          <meshBasicMaterial color="#EF4444" transparent opacity={0.9} side={THREE.DoubleSide} depthWrite={false} />
-        </mesh>
+        <group key={i} rotation={[0, -arc.rot, 0]}>
+          <mesh position={[1, 0, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+            <planeGeometry args={[0.022, 0.082]} />
+            <meshBasicMaterial color="#EF4444" transparent opacity={0.92} side={THREE.DoubleSide} depthWrite={false} />
+          </mesh>
+        </group>
       ))}
     </group>
   );
@@ -245,14 +258,21 @@ function CameraRig({ previewMode }: { previewMode: boolean }) {
   const { camera } = useThree();
   const target = useMemo(() => new THREE.Vector3(0, 0.35, 0), []);
 
-  useFrame(({ clock }) => {
-    const t = clock.elapsedTime;
+  useFrame((stateFrame, delta) => {
+    const t = stateFrame.clock.elapsedTime;
     if (previewMode) {
       const angle = t * 0.25;
       const radius = 12.4;
       camera.position.x = Math.sin(angle * 0.5) * radius * 0.9;
       camera.position.z = Math.cos(angle * 0.5) * radius;
       camera.position.y = 7.2 + Math.sin(t * 0.25) * 2.2 * 0.15;
+      camera.lookAt(target);
+    } else {
+      // Glide back to the centered isometric 3/4 gameplay view
+      const lerp = Math.min(1, delta * 5);
+      camera.position.x += (0 - camera.position.x) * lerp;
+      camera.position.z += (9.4 - camera.position.z) * lerp;
+      camera.position.y += (7.2 - camera.position.y) * lerp;
       camera.lookAt(target);
     }
   });
@@ -292,7 +312,9 @@ export function SumoArena3DScene({ state, previewMode = false }: SumoArena3DScen
         <DangerRingSimple state={state} scale={scale} />
 
         {state.players.map((p) => (
-          <WrestlerMesh key={p.id} player={p} scale={scale} previewMode={previewMode} />
+          <Suspense key={p.id} fallback={null}>
+            <WrestlerMesh player={p} scale={scale} previewMode={previewMode} />
+          </Suspense>
         ))}
 
         <CameraRig previewMode={previewMode} />

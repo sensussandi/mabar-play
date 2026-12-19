@@ -3,6 +3,7 @@ import {
   useRef,
   useState,
   type PointerEvent,
+  type ReactNode,
 } from 'react';
 import type { Player, SumoMode, SumoState } from '../../../../shared/types';
 import '../../styles/sumo3d-mobile.css';
@@ -150,7 +151,7 @@ export function SumoController({
     );
   };
 
-  let stage: JSX.Element;
+  let stage: ReactNode;
   if (state.subphase === 'title') {
     stage = me.isHost ? (
       <div className="sumo-title-stage">

@@ -56,18 +56,9 @@ export function SumoScreen({
   onStartRound,
   onReturnToLobby,
 }: SumoScreenProps) {
-  const [ticker, setTicker] = useState(0);
-
-  // Keep ticking for clock & countdown updates
-  useEffect(() => {
-    const id = setInterval(() => setTicker((n) => n + 1), 250);
-    return () => clearInterval(id);
-  }, []);
-
   const alivePlayers = state.players.filter((p) => p.alive);
   const aliveCount = alivePlayers.length;
   const totalCount = state.players.length;
-  const host = room.players.find((p) => p.isHost);
 
   // Latest elimination from log
   const latestElimination = state.eliminationLog.length > 0 ? state.eliminationLog[state.eliminationLog.length - 1] : null;
@@ -118,20 +109,24 @@ export function SumoScreen({
                   PILIH MODE PERMAINAN (REMOTE HP HOST)
                 </div>
                 <div className="sumo-mode-grid">
-                  <div
-                    className={`sumo-mode-card ${state.mode === 'classic' ? 'selected' : ''}`}
+                  <button
+                    type="button"
+                    className={`sumo-mode-card ${state.mode === 'classic' ? 'sumo-mode-card--selected' : ''}`}
+                    aria-pressed={state.mode === 'classic'}
                     onClick={() => onSelectMode('classic')}
                   >
                     <h3>Klasik (3 Ronde)</h3>
                     <p>Kumpulkan skor terbanyak dalam 3 ronde pertarungan sumo.</p>
-                  </div>
-                  <div
-                    className={`sumo-mode-card ${state.mode === 'sudden-death' ? 'selected' : ''}`}
+                  </button>
+                  <button
+                    type="button"
+                    className={`sumo-mode-card ${state.mode === 'sudden-death' ? 'sumo-mode-card--selected' : ''}`}
+                    aria-pressed={state.mode === 'sudden-death'}
                     onClick={() => onSelectMode('sudden-death')}
                   >
                     <h3>Sudden Death (1 Ronde)</h3>
                     <p>Sekali jatuh langsung kalah, ring menyusut dua kali lebih cepat!</p>
-                  </div>
+                  </button>
                 </div>
               </div>
 

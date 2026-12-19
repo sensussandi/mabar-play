@@ -24,6 +24,15 @@
   flex-direction: column;
   font-family: 'Inter', system-ui, -apple-system, sans-serif;
   overflow: hidden;
+  position: relative;
+  z-index: 2;
+  background: #120F0D;
+}
+
+.sumo-podium-screen {
+  position: relative;
+  z-index: 2;
+  background: #120F0D;
 }
 
 .sumo-topbar {
@@ -122,9 +131,13 @@
   cursor: pointer;
   transition: all 0.2s ease;
   text-align: left;
+  width: 100%;
+  font-family: inherit;
+  color: inherit;
 }
 
-.sumo-mode-card.selected {
+.sumo-mode-card.selected,
+.sumo-mode-card--selected {
   border-color: var(--sumo-gold);
   background: rgba(245, 158, 11, 0.05);
 }

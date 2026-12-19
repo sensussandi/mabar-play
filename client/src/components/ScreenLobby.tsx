@@ -150,11 +150,53 @@ export function ScreenLobby(props: ScreenLobbyProps) {
 
       <main className="screen-main">
         {room.lobbyStage === 'station' && (
-          <section className="station-arena-box">
-            {stageEmblem()}
-            <div className="status-pill-static" role="status">
-              <span className="live-dot" aria-hidden="true" />
-              <span>Menunggu HP pertama terhubung ke Room {room.code}...</span>
+          <section className="station-card">
+            <div className="station-card-left">
+              <span className="station-badge">{selectedGame.title.toUpperCase()} • 2–8 PEMAIN</span>
+              <h1>Stasiun Room Siap Dibuka</h1>
+              <p className="station-sub">
+                Scan QR di kanan memakai kamera HP, atau buka tautan di browser HP. HP otomatis menjadi remote 4 arah untuk memilih dan memulai game.
+              </p>
+              <div className="station-arena-box">
+                {stageEmblem()}
+                <div className="status-pill-static" role="status">
+                  <span className="live-dot" aria-hidden="true" />
+                  <span>
+                    Menunggu HP pertama terhubung ke Room {room.code}...
+                  </span>
+                </div>
+              </div>
+            </div>
+            <div className="scan-dock">
+              <h2>Scan dari HP Kamu</h2>
+              <div className="qr-frame">
+                {qrDataUrl ? (
+                  <img
+                    src={qrDataUrl}
+                    width={200}
+                    height={200}
+                    alt={`Kode QR ruangan: ${room.code}`}
+                  />
+                ) : (
+                  <div className="qr-loading-placeholder" role="status">
+                    Menyiapkan QR...
+                  </div>
+                )}
+              </div>
+              <span className="qr-caption">Scan pakai kamera HP</span>
+              <div className="scan-code-box" aria-label={`Kode ruangan ${room.code}`}>
+                {room.code}
+              </div>
+              <div className="wifi-hint">
+                Buka di browser HP: <strong>{joinUrl}</strong>
+              </div>
+              <button
+                type="button"
+                className="btn btn-indigo"
+                onClick={openController}
+              >
+                + Buka Controller (Tab Baru)
+              </button>
             </div>
           </section>
         )}

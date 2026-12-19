@@ -100,7 +100,21 @@ export function ScreenPage({ onNavigate }: ScreenPageProps) {
         />
       );
     }
-    if (gameState.gameId === 'quiz') return <QuizScreen roomCode={room.code} state={gameState} players={room.players} muted={muted} onToggleMute={() => setMuted(s => { setSfxMuted(!s); return !s; })} />;
+    if (gameState.gameId === 'quiz') {
+      return (
+        <QuizScreen
+          roomCode={room.code}
+          state={gameState}
+          players={room.players}
+          muted={muted}
+          onToggleMute={() => setMuted((s) => { setSfxMuted(!s); return !s; })}
+          onSelectCategory={(category) => getSocket().emit('quiz:selectCategory', { category })}
+          onSelectDuration={(duration) => getSocket().emit('quiz:selectDuration', { duration })}
+          onStartQuiz={() => getSocket().emit('quiz:startQuiz')}
+          onReturnToLibrary={() => { getSocket().emit('room:leave'); onNavigate('/catalog'); }}
+        />
+      );
+    }
     return <TapRaceScreen roomCode={room.code} state={gameState} muted={muted} onToggleMute={() => setMuted(s => { setSfxMuted(!s); return !s; })} />;
   }
 

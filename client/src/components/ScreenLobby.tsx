@@ -4,7 +4,7 @@ import { GAME_CATALOG, MAX_PLAYERS, MIN_PLAYERS } from '../../../shared/constant
 import type { GameId, LobbyStage, RoomState } from '../../../shared/types';
 import { BrandMark } from './BrandMark';
 import { GamePreviewShowcase } from './GamePreviewShowcase';
-import { GameReviewGallery } from './GameReviewGallery';
+import { GameMediaCarousel } from './GameMediaCarousel';
 
 interface ScreenLobbyProps {
   room: RoomState;
@@ -119,14 +119,10 @@ export function ScreenLobby(props: ScreenLobbyProps) {
 
       <main className="screen-main">
         {room.lobbyStage === 'station' && (
-          <div className="station-stage-stack">
-            <section className="station-card">
-              <div className="station-card-left">
-                <span className="station-badge">{selectedGame.title.toUpperCase()} • 2–8 PEMAIN</span>
-                <h1>Stasiun Room Siap Dibuka</h1>
-                <p className="station-sub">
-                  {selectedGame.description} Scan QR di kanan untuk terhubung dan kendalikan dari HP.
-                </p>
+          <div className="station-clean-layout">
+            <div className="station-media-col">
+              <div className="station-media-head">
+                <h1 className="station-game-title">{selectedGame.title}</h1>
                 <div className="station-preview-tabs" role="tablist" aria-label="Pilih preview game">
                   {GAME_CATALOG.map((g) => (
                     <button
@@ -141,49 +137,46 @@ export function ScreenLobby(props: ScreenLobbyProps) {
                     </button>
                   ))}
                 </div>
-                <div className="station-arena-box" style={{ padding: 14, gap: 12 }}>
-                  <GamePreviewShowcase gameId={selectedGame.id} variant="stage" />
-                  <div className="status-pill-static" role="status">
-                    <span className="live-dot" aria-hidden="true" />
-                    <span>
-                      Menunggu HP pertama terhubung ke Room {room.code}...
-                    </span>
+              </div>
+              <p className="station-game-sub">{selectedGame.tagline} · 2–8 Pemain</p>
+              <GameMediaCarousel gameId={selectedGame.id} />
+              <div className="station-wait-line" role="status">
+                <span className="live-dot" aria-hidden="true" />
+                <span>Menunggu HP terhubung ke Room {room.code}...</span>
+              </div>
+            </div>
+
+            <div className="station-qr-col">
+              <h2>Gabung dari HP</h2>
+              <div className="qr-frame">
+                {qrDataUrl ? (
+                  <img
+                    src={qrDataUrl}
+                    width={190}
+                    height={190}
+                    alt={`Kode QR ruangan: ${room.code}`}
+                  />
+                ) : (
+                  <div className="qr-loading-placeholder" role="status">
+                    Menyiapkan QR...
                   </div>
-                </div>
+                )}
               </div>
-              <div className="scan-dock">
-                <h2>Scan dari HP Kamu</h2>
-                <div className="qr-frame">
-                  {qrDataUrl ? (
-                    <img
-                      src={qrDataUrl}
-                      width={200}
-                      height={200}
-                      alt={`Kode QR ruangan: ${room.code}`}
-                    />
-                  ) : (
-                    <div className="qr-loading-placeholder" role="status">
-                      Menyiapkan QR...
-                    </div>
-                  )}
-                </div>
-                <span className="qr-caption">Scan pakai kamera HP</span>
-                <div className="scan-code-box" aria-label={`Kode ruangan ${room.code}`}>
-                  {room.code}
-                </div>
-                <div className="wifi-hint">
-                  Buka di browser HP: <strong>{joinUrl}</strong>
-                </div>
-                <button
-                  type="button"
-                  className="btn btn-indigo"
-                  onClick={openController}
-                >
-                  + Buka Controller (Tab Baru)
-                </button>
+              <span className="qr-caption">Scan pakai kamera HP</span>
+              <div className="scan-code-box" aria-label={`Kode ruangan ${room.code}`}>
+                {room.code}
               </div>
-            </section>
-            <GameReviewGallery gameId={selectedGame.id} gameTitle={selectedGame.title} />
+              <div className="wifi-hint">
+                Buka di browser HP: <strong>{joinUrl}</strong>
+              </div>
+              <button
+                type="button"
+                className="btn btn-indigo"
+                onClick={openController}
+              >
+                + Buka Controller (Tab Baru)
+              </button>
+            </div>
           </div>
         )}
 

@@ -23,6 +23,14 @@
   height: 235px;
 }
 
+.gp-showcase--carousel {
+  width: 100%;
+  height: 100%;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+}
+
 .gp-sumo-stage {
   width: 100%;
   height: 100%;
@@ -47,6 +55,153 @@
   background: rgba(18, 15, 13, 0.84);
   color: #F59E0B;
   border: 1px solid rgba(245, 158, 11, 0.45);
+}
+
+/* ==================== GAME MEDIA CAROUSEL ==================== */
+.gmc-root {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.gmc-stage {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #0A0E17;
+  width: 100%;
+}
+
+.gmc-stage-img, .gmc-slide-svg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.gmc-stage-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 5;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: rgba(11, 25, 51, 0.65);
+  border: 1px solid rgba(165, 215, 232, 0.3);
+  color: #F4F8FB;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  opacity: 0.72;
+  transition: opacity 0.2s ease, background-color 0.2s ease;
+  padding: 0;
+}
+
+.gmc-stage-arrow:hover {
+  opacity: 1;
+  background: rgba(21, 46, 94, 0.9);
+  border-color: #A5D7E8;
+}
+
+.gmc-stage-arrow--left {
+  left: 12px;
+}
+
+.gmc-stage-arrow--right {
+  right: 12px;
+}
+
+.gmc-strip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+  width: 100%;
+}
+
+.gmc-strip-nav {
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #15284B;
+  border: 1px solid #3B5591;
+  color: #F4F8FB;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  opacity: 0.75;
+  transition: opacity 0.15s ease, border-color 0.15s ease;
+  padding: 0;
+}
+
+.gmc-strip-nav:hover {
+  opacity: 1;
+  border-color: #A5D7E8;
+}
+
+.gmc-thumbs {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  min-width: 0;
+}
+
+.gmc-thumb {
+  appearance: none;
+  font-family: inherit;
+  aspect-ratio: 16 / 9;
+  border-radius: 8px;
+  overflow: hidden;
+  padding: 0;
+  border: 2px solid transparent;
+  background: #0B1933;
+  opacity: 0.6;
+  cursor: pointer;
+  transition: opacity 0.2s ease, border-color 0.2s ease;
+  position: relative;
+}
+
+.gmc-thumb:hover {
+  opacity: 1;
+}
+
+.gmc-thumb.is-active {
+  border-color: #FFFFFF;
+  opacity: 1;
+}
+
+.gmc-thumb-img, .gmc-thumb-svg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.gmc-thumb-preview-wrap {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  display: block;
+}
+
+.gmc-play-icon {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.3);
+  transition: background-color 0.2s ease;
+}
+
+.gmc-thumb:hover .gmc-play-icon {
+  background: rgba(0, 0, 0, 0.15);
 }
 
 /* ==================== QUIZ LIVE PREVIEW ==================== */
@@ -327,7 +482,66 @@
   text-align: center;
 }
 
-/* ==================== GAME SWITCHER IN SCREEN STAGE 1 ==================== */
+/* ==================== SCREEN STATION LAYOUT (CLEAN) ==================== */
+.station-clean-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(290px, 0.85fr);
+  gap: 32px;
+  align-items: start;
+  width: 100%;
+}
+
+.station-media-col {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.station-media-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.station-game-title {
+  font-size: 1.85rem;
+  font-weight: 800;
+  color: #F4F8FB;
+  margin: 0;
+}
+
+.station-game-sub {
+  margin: 4px 0 16px;
+  color: #9BB2D6;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.station-wait-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+  font-size: 0.88rem;
+  color: #A5D7E8;
+  font-weight: 600;
+}
+
+.station-qr-col {
+  background: #11274E;
+  border: 1.5px solid #4A68AA;
+  border-radius: 18px;
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 14px;
+  width: 100%;
+}
+
 .station-preview-tabs {
   display: flex;
   flex-wrap: wrap;
@@ -377,6 +591,13 @@
   margin-bottom: 4px;
 }
 
+@media (max-width: 960px) {
+  .station-clean-layout {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+}
+
 @media (max-width: 680px) {
   .gp-showcase--stage,
   .gp-showcase--hero {
@@ -389,207 +610,12 @@
   }
 }
 
-/* ==================== 4-BOX GAME REVIEW GALLERY ==================== */
-.station-stage-stack {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-  width: 100%;
-}
-
-.review-gallery-section {
-  background: #11274E;
-  border: 1.5px solid #4A68AA;
-  border-radius: 18px;
-  padding: 20px 22px;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  width: 100%;
-}
-
-.review-gallery-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-
-.review-gallery-header h2 {
-  font-size: 1.05rem;
-  font-weight: 800;
-  color: #F4F8FB;
-  margin: 0;
-}
-
-.review-gallery-helper {
-  font-size: 0.82rem;
-  color: #9BB2D6;
-  font-weight: 600;
-}
-
-.review-gallery-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 14px;
-}
-
-.review-box-card {
-  appearance: none;
-  font-family: inherit;
-  background: #0B1933;
-  border: 1.5px solid #3B5591;
-  border-radius: 14px;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  cursor: pointer;
-  text-align: left;
-  padding: 0;
-  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
-}
-
-.review-box-card:hover {
-  transform: translateY(-2px);
-  border-color: #A5D7E8;
-  box-shadow: 0 8px 24px rgba(11, 25, 51, 0.45);
-}
-
-.review-box-visual {
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  overflow: hidden;
-  background: #0B1933;
-  position: relative;
-}
-
-.review-box-img,
-.review-box-svg {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-
-.review-gallery-caption {
-  padding: 10px 12px;
-  background: #152E5E;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  flex-grow: 1;
-}
-
-.review-caption-title {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  font-size: 0.86rem;
-  font-weight: 800;
-  color: #F4F8FB;
-}
-
-.review-num-badge {
-  background: rgba(165, 215, 232, 0.16);
-  border: 1px solid rgba(165, 215, 232, 0.35);
-  color: #A5D7E8;
-  font-size: 0.7rem;
-  font-weight: 800;
-  padding: 1px 6px;
-  border-radius: 999px;
-  flex-shrink: 0;
-}
-
-.review-caption-desc {
-  font-size: 0.76rem;
-  color: #AEC2E2;
-  margin: 0;
-  line-height: 1.32;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
-/* Lightbox Modal */
-.review-lightbox-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 80;
-  background: rgba(6, 20, 42, 0.84);
-  backdrop-filter: blur(6px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 20px;
-  animation: reviewFadeIn 0.2s ease forwards;
-}
-
-@keyframes reviewFadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-.review-lightbox-modal {
-  background: #11274E;
-  border: 2px solid #4A68AA;
-  border-radius: 20px;
-  max-width: 680px;
-  width: 100%;
-  overflow: hidden;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
-  display: flex;
-  flex-direction: column;
-}
-
-.review-lightbox-media {
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  background: #0B1933;
-  position: relative;
-}
-
-.review-lightbox-content {
-  padding: 20px 24px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.review-lightbox-header {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.review-lightbox-header h3 {
-  font-size: 1.2rem;
-  font-weight: 800;
-  color: #F4F8FB;
-  margin: 0;
-}
-
-.review-lightbox-content p {
-  font-size: 0.9rem;
-  color: #C9D8F2;
-  margin: 0;
-  line-height: 1.45;
-}
-
-.review-close-btn {
-  align-self: flex-end;
-  margin-top: 6px;
-}
-
-@media (max-width: 960px) {
-  .review-gallery-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+@media (max-width: 540px) {
+  .gmc-thumbs {
+    gap: 6px;
   }
-}
-
-@media (max-width: 560px) {
-  .review-gallery-grid {
-    grid-template-columns: 1fr;
+  .gmc-strip-nav {
+    width: 28px;
+    height: 28px;
   }
 }

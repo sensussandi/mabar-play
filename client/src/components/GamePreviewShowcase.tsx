@@ -212,7 +212,7 @@ function TapRaceLivePreview() {
 
 interface GamePreviewShowcaseProps {
   gameId: GameId;
-  variant?: 'stage' | 'hero' | 'compact';
+  variant?: 'stage' | 'hero' | 'compact' | 'carousel';
 }
 
 export function GamePreviewShowcase({ gameId, variant = 'stage' }: GamePreviewShowcaseProps) {
@@ -221,7 +221,7 @@ export function GamePreviewShowcase({ gameId, variant = 'stage' }: GamePreviewSh
       {gameId === 'sumo' && (
         <div className="gp-sumo-stage" aria-label="Preview 3D game Sumo Arena">
           <SumoArena3DScene state={DEMO_SUMO_STATE} previewMode />
-          <span className="gp-corner-badge gp-corner-badge--sumo">LIVE 3D • STADION DOHYO</span>
+          {variant !== 'carousel' && <span className="gp-corner-badge gp-corner-badge--sumo">LIVE 3D • STADION DOHYO</span>}
         </div>
       )}
       {gameId === 'quiz' && <QuizLivePreview />}

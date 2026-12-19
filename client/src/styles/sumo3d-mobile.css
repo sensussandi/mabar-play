@@ -1,5 +1,9 @@
 /* Sumo Arena 3D — Mobile Controller (G5a/G5b) — Dohyo Stadium palette */
+.sumo-mobile-shell,
 .sumo-shell {
+  position: relative;
+  z-index: 2;
+  width: 100%;
   min-height: 100dvh;
   max-width: 480px;
   margin: 0 auto;
@@ -369,6 +373,9 @@
 
 /* ---- G5b Results ---- */
 .sumo-results-shell {
+  position: relative;
+  z-index: 2;
+  width: 100%;
   min-height: 100dvh;
   max-width: 480px;
   margin: 0 auto;

@@ -104,25 +104,32 @@ function WrestlerMesh({
   const { scene } = useGLTF('/models/sumo-wrestler.glb');
   const wrestler = useMemo(() => {
     const cloned = scene.clone(true);
-    // Clone every material so MawashiMat tinting never bleeds across players
+    const tintMat = (m: THREE.Material) => {
+      const c = m.clone();
+      if (c.name === 'MawashiMat' || c.name.startsWith('MawashiMat')) {
+        (c as THREE.MeshStandardMaterial).color.set(player.color);
+      } else if (c.name === 'SkinMat' || c.name.startsWith('SkinMat')) {
+        (c as THREE.MeshStandardMaterial).color.set('#DCA07A');
+      }
+      return c;
+    };
+    // Clone every material so tinting never bleeds across players
     cloned.traverse((child) => {
       if ((child as THREE.Mesh).isMesh) {
         const mesh = child as THREE.Mesh;
         mesh.castShadow = true;
         mesh.receiveShadow = true;
-        const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
-        mesh.material = mats.map((m) => m.clone());
-        // Belt tint: find MawashiMat and set color
-        for (const mat of mesh.material as THREE.Material[]) {
-          if (mat instanceof THREE.Material && (mat.name === 'MawashiMat' || mat.name.startsWith('MawashiMat'))) {
-            (mat as THREE.MeshStandardMaterial).color.set(player.color);
-          }
+        if (Array.isArray(mesh.material)) {
+          mesh.material = mesh.material.map(tintMat);
+        } else if (mesh.material) {
+          mesh.material = tintMat(mesh.material);
         }
       }
     });
     return cloned;
   }, [scene, player.color]);
 
+  const initialPos = useMemo<[number, number, number]>(() => [player.x * scale, 0, player.y * scale], []);
   const targetX = player.x * scale;
   const targetZ = player.y * scale;
   // Model faces +Z. facingAngle=atan2(dy,dx). RotY = atan2(cos(f), sin(f))
@@ -187,8 +194,8 @@ function WrestlerMesh({
   });
 
   return (
-    <group ref={posRef} position={[targetX, 0, targetZ]}>
-      <group ref={bodyRef} scale={0.85}>
+    <group ref={posRef} position={initialPos}>
+      <group ref={bodyRef} scale={1.0}>
         <primitive object={wrestler} />
         <mesh ref={dashRingRef} position={[0, 0.35, 0]} rotation={[-Math.PI / 2, 0, 0]} visible={false}>
           <torusGeometry args={[0.9, 0.06, 8, 48]} />
@@ -196,7 +203,7 @@ function WrestlerMesh({
         </mesh>
       </group>
       {!previewMode && player.alive && (
-        <Html position={[0, 1.95, 0]} center distanceFactor={11} zIndexRange={[10, 0]}>
+        <Html position={[0, 2.2, 0]} center distanceFactor={11} zIndexRange={[10, 0]}>
           <div className="sumo-nameplate" style={{ transform: 'translate(-50%, -50%)' }}>
             <span className="sumo-nameplate-dot" style={{ background: player.color }} />
             {player.name}
@@ -240,11 +247,11 @@ function DangerRingSimple({ state: sumo, scale }: { state: SumoState; scale: num
   });
 
   return (
-    <group ref={groupRef} position={[0, 0.05, 0]} scale={[sumo.arenaRadius * scale, 1, sumo.arenaRadius * scale]}>
+    <group ref={groupRef} position={[0, 0.22, 0]} scale={[sumo.arenaRadius * scale, 1, sumo.arenaRadius * scale]}>
       {arcs.map((arc, i) => (
         <group key={i} rotation={[0, -arc.rot, 0]}>
           <mesh position={[1, 0, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-            <planeGeometry args={[0.022, 0.082]} />
+            <planeGeometry args={[0.028, 0.09]} />
             <meshBasicMaterial color="#EF4444" transparent opacity={0.92} side={THREE.DoubleSide} depthWrite={false} />
           </mesh>
         </group>

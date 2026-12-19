@@ -169,7 +169,7 @@ export class SumoEngine {
     for (const p of this.players) {
       if (!p.alive) continue;
       const input = this.inputs.get(p.id) ?? { dx: 0, dy: 0 };
-      const moveScale = p.charging ? 0.35 : (p.guarding ? 0.35 : 1.0);
+      const moveScale = p.charging ? 0.24 : (p.guarding ? 0.35 : 1.0);
       const canMove = p.stunLeft <= 0 && p.exhaustedLeft <= 0;
       const dist = Math.hypot(p.x, p.y); const onRim = dist > this.arenaRadius * 0.82;
       const effectiveDamping = onRim ? Math.exp(-DAMPING * 0.55 * dt) : dampingFactor;
